@@ -419,7 +419,7 @@
 						class:input-error={form?.field === 'name'}
 					/>
 					<p class="label">
-						<span class="label-text-alt text-base-content/60"
+						<span class="label-text-alt whitespace-normal text-base-content/60"
 							>A friendly name to identify this location</span
 						>
 					</p>
@@ -445,7 +445,7 @@
 						onblur={lookupZipCode}
 					/>
 					<p class="label">
-						<span class="label-text-alt text-base-content/60"
+						<span class="label-text-alt whitespace-normal text-base-content/60"
 							>City will be automatically filled based on ZIP code</span
 						>
 					</p>
