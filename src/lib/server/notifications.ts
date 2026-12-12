@@ -3,6 +3,7 @@ import { db } from '#lib/server/db.js';
 import { businessLocations, businessProfiles, pushSubscriptions } from './schema';
 import { and, eq } from 'drizzle-orm';
 import { PUBLIC_APP_URL, NTFY_SERVER } from '$app/env/private';
+import { isOfflineMode } from './mock/index.js';
 
 interface NotificationPayload {
 	title: string;
@@ -19,6 +20,11 @@ interface NotificationPayload {
 
 export async function sendNotification(topic: string, payload: NotificationPayload) {
 	try {
+		// The demo and tests must never reach the network (NTFY_SERVER may even be empty).
+		if (isOfflineMode() || !NTFY_SERVER) {
+			console.log(`[notifications] skipped "${payload.title}" (offline mode)`);
+			return true;
+		}
 		// Use the simple message format with headers (more compatible)
 		const headers: Record<string, string> = {
 			Title: payload.title,
