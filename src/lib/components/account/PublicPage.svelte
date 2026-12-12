@@ -71,6 +71,7 @@
 		class="mt-10 flex flex-wrap gap-x-5 gap-y-2 border-t border-base-300/70 pt-4 text-sm font-semibold text-base-content/60"
 	>
 		<a class="hover:text-base-content" href={resolve('/(public)/about')}>About</a>
+		<a class="hover:text-base-content" href={resolve('/(public)/changelog')}>Changelog</a>
 		<a class="hover:text-base-content" href={resolve('/(public)/contact')}>Contact</a>
 		<a class="hover:text-base-content" href={resolve('/(public)/terms-of-service')}>Terms</a>
 		<a class="hover:text-base-content" href={resolve('/(public)/privacy-policy')}>Privacy</a>

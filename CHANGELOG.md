@@ -1,0 +1,68 @@
+# Changelog
+
+All notable changes to GoBento are documented in this file. The format is based on
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [Unreleased] - 2026-12-12
+
+### Added
+
+- Changelog page at `/changelog`, rendered from this file.
+- daisyUI-based date picker and dropdown fields, used for offer dates, pickup times and filters.
+- Unit tests for the changelog parser, date helpers, navigation, the mock backend and the demo seed.
+- `bunfig.toml` so `bun fmt` keeps the house style.
+
+### Changed
+
+- Every dependency updated to its latest release; TypeScript stays on 6.0.3.
+- Formatting and linting now run through `bun fmt` and `bun lint` (`bun run fmt`, `bun run lint`).
+- The PWA plugin moved to its `withPwa()` API on `@vite-pwa/sveltekit` 2.
+- CSS output is minified and trimmed; heavy map and chart code loads on demand.
+
+### Fixed
+
+- Lint findings across the auth pages, location page and Telegram login widget.
+- PWA types no longer reference the removed `vite-plugin-pwa` package.
+
+## [0.3.0] - 2026-11-15
+
+### Added
+
+- SvelteKit 3 / Svelte 5 migration with runes and view transitions.
+- PWA: install prompt, automatic updates and an offline shell.
+- Telegram sign-in and company SSO (OpenID Connect).
+- Staff accounts for businesses and charities with signed pickup codes.
+- First-party telemetry with request timing, errors and real-user page speed.
+- Regular gifts from businesses to charities.
+- Link previews for offers, invites and pickup pages.
+- Admin activity stats and a real business dashboard.
+- Motion system with soft entrances, staggered lists and reduced-motion support.
+
+### Changed
+
+- Shared components grouped by feature (`account/`, `admin/`, `offers/`, `ui/`, ...).
+- Navigation grouped by role, with a desktop sidebar and a mobile tab bar.
+
+### Fixed
+
+- Admin overview and telemetry queries on the real database.
+- Location editing, offer deletion and dashboard links.
+
+## [0.2.0] - 2026-07-10
+
+### Added
+
+- Payment checkout with Zarinpal and USDT/Tether, receipts and confirmation.
+- PDF and XLSX exports for businesses and charities.
+- Leaflet maps and postal-code based location search.
+
+### Fixed
+
+- Payment verification and the Tether service.
+
+## [0.1.0] - 2025-10-15
+
+### Added
+
+- First GoBento release: offers, reservations, favourites, impact and profiles.
+- Drizzle/PostgreSQL data layer, Paraglide translations (en, de, fa) and the DaisyUI theme.
