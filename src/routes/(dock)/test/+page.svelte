@@ -74,7 +74,7 @@
 	});
 </script>
 
-<div class="min-h-screen bg-base-200 px-3 py-6 sm:px-4 sm:py-8">
+<div class="bg-base-200 px-3 py-6 sm:px-4 sm:py-8">
 	<div class="mx-auto max-w-2xl">
 		<!-- Header -->
 		<div class="mb-6 text-center sm:mb-8">

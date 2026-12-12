@@ -45,6 +45,7 @@
 					type="text"
 					bind:value={searchQuery}
 					placeholder="Search locations..."
+					aria-label="Search locations"
 					class="input-bordered input w-full pl-10"
 				/>
 			</div>
@@ -76,7 +77,9 @@
 		/>
 	{:else}
 		<!-- Locations Grid -->
-		<div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
+		<div
+			class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5"
+		>
 			{#each filteredLocations as location (location.id)}
 				<div
 					class="card overflow-hidden border border-base-300 bg-base-100 transition-colors hover:border-primary"

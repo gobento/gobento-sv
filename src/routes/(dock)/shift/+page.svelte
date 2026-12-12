@@ -294,6 +294,7 @@
 											autocomplete="one-time-code"
 											maxlength="6"
 											placeholder="6 digits from their app"
+											aria-label="Pickup code"
 											bind:value={digits}
 										/>
 										<button class="btn btn-primary" disabled={digits.length !== 6 || verifying}

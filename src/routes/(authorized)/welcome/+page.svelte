@@ -325,40 +325,38 @@
 <div class="space-y-6">
 	<!-- Progress stepper -->
 	{#if currentStep !== 'intro'}
-		<div class="flex items-center justify-center">
-			{#each flowSteps as s, i (s.id)}
-				<div class="flex items-center gap-2">
-					<div
-						class={`flex size-8 items-center justify-center rounded-full border-2 text-sm font-semibold transition-all ${
-							i < currentFlowIndex
-								? 'border-primary bg-primary text-primary-content'
-								: i === currentFlowIndex
-									? 'border-primary text-primary'
-									: 'border-base-300 text-base-content/40'
-						}`}
-					>
-						{#if i < currentFlowIndex}
-							<IconCheckmark class="size-4" />
-						{:else}
-							{i + 1}
-						{/if}
+		<div class="flex flex-col items-center gap-2">
+			<div class="flex items-center justify-center">
+				{#each flowSteps as s, i (s.id)}
+					<div class="flex items-center">
+						<div
+							class={`flex size-8 items-center justify-center rounded-full border-2 text-sm font-semibold transition-all ${
+								i < currentFlowIndex
+									? 'border-primary bg-primary text-primary-content'
+									: i === currentFlowIndex
+										? 'border-primary text-primary'
+										: 'border-base-300 text-base-content/40'
+							}`}
+						>
+							{#if i < currentFlowIndex}
+								<IconCheckmark class="size-4" />
+							{:else}
+								{i + 1}
+							{/if}
+						</div>
 					</div>
-					<span
-						class={`hidden text-sm font-medium transition-all sm:inline ${
-							i <= currentFlowIndex ? 'text-base-content' : 'text-base-content/40'
-						}`}
-					>
-						{s.label}
-					</span>
-				</div>
-				{#if i < flowSteps.length - 1}
-					<div
-						class={`mx-2 h-0.5 w-8 rounded-full transition-all sm:w-12 ${
-							i < currentFlowIndex ? 'bg-primary' : 'bg-base-300'
-						}`}
-					></div>
-				{/if}
-			{/each}
+					{#if i < flowSteps.length - 1}
+						<div
+							class={`mx-1 h-0.5 w-6 rounded-full transition-all sm:mx-2 sm:w-10 ${
+								i < currentFlowIndex ? 'bg-primary' : 'bg-base-300'
+							}`}
+						></div>
+					{/if}
+				{/each}
+			</div>
+			<p class="text-sm font-medium text-base-content/60">
+				Step {currentFlowIndex + 1} of {flowSteps.length}: {flowSteps[currentFlowIndex]?.label}
+			</p>
 		</div>
 	{/if}
 

@@ -127,7 +127,7 @@
 
 {#if isUser}
 	<!-- Plain settings screen for regular users -->
-	<div class="mx-auto w-full max-w-2xl space-y-8 p-4 pt-6 sm:p-6">
+	<div class="page-narrow space-y-8">
 		<!-- Header -->
 		<div class="flex items-center gap-3">
 			<div class="flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
@@ -301,7 +301,7 @@
 		</section>
 	</div>
 {:else}
-	<div class="mx-auto w-full max-w-3xl space-y-6 p-4 pt-6 sm:p-6">
+	<div class="page-narrow space-y-6">
 		<!-- Business/charity verification status -->
 		{#if (isCharity || isBusiness) && data.profile && 'verificationStatus' in data.profile}
 			{#if data.profile.verificationStatus === 'pending'}

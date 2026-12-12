@@ -32,6 +32,7 @@
 				name="q"
 				value={data.query}
 				placeholder="Search by email…"
+				aria-label="Search accounts by email"
 				class="grow"
 			/>
 		</label>

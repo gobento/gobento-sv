@@ -59,9 +59,8 @@
 		<div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
 			{#each data.favorites as favorite (favorite.locationId)}
 				{@const isRemoving = removingIds.has(favorite.locationId)}
-				<a
-					href={resolve('/(dock)/locations/[id]', { id: favorite.locationId })}
-					class="group hover: card relative overflow-hidden bg-base-100 transition-all duration-200 hover:border-primary/50"
+				<div
+					class="group card relative overflow-hidden bg-base-100 transition-all duration-200 hover:border-primary/50"
 					class:opacity-50={isRemoving}
 					class:pointer-events-none={isRemoving}
 				>
@@ -84,7 +83,7 @@
 							method="POST"
 							action="?/removeFavorite"
 							use:enhance={handleRemove(favorite.locationId)}
-							class="absolute top-3 right-3"
+							class="absolute top-3 right-3 z-10"
 							onclick={(e) => e.stopPropagation()}
 						>
 							<input type="hidden" name="locationId" value={favorite.locationId} />
@@ -154,7 +153,7 @@
 
 					<!-- Hover Arrow -->
 					<div
-						class="absolute right-5 bottom-5 opacity-0 transition-opacity duration-200 group-hover:opacity-100"
+						class="pointer-events-none absolute right-5 bottom-5 opacity-0 transition-opacity duration-200 group-hover:opacity-100"
 					>
 						<div
 							class="flex size-10 items-center justify-center rounded-full bg-primary text-primary-content"
@@ -162,7 +161,14 @@
 							<IconArrowRight class="size-5" />
 						</div>
 					</div>
-				</a>
+
+					<!-- Whole card opens the location; the remove form sits above it. -->
+					<a
+						href={resolve('/(dock)/locations/[id]', { id: favorite.locationId })}
+						class="absolute inset-0 z-0"
+						aria-label={`Open ${favorite.location.name}`}
+					></a>
+				</div>
 			{/each}
 		</div>
 	{/if}
