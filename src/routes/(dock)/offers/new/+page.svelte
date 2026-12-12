@@ -134,6 +134,7 @@
 	title="Create New Offer"
 	description="Create a new surprise bag or discounted offer for your customers"
 	icon={IconTag}
+	width="narrow"
 >
 	<form
 		method="POST"
@@ -145,7 +146,7 @@
 				isSubmitting = false;
 			};
 		}}
-		class="mx-auto max-w-2xl space-y-6 pb-28"
+		class="space-y-6 pb-28"
 	>
 		<!-- Offer Image -->
 		<div class="card border border-base-300 bg-base-100 shadow-sm">
@@ -580,7 +581,7 @@
 
 		<!-- Sticky Action Bar -->
 		<div
-			class="fixed inset-x-0 bottom-0 z-40 border-t border-base-300 bg-base-100/95 p-4 backdrop-blur md:ps-58"
+			class="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-40 border-t border-base-300 bg-base-100/95 p-4 backdrop-blur md:bottom-0 md:ps-60"
 		>
 			<div class="mx-auto flex max-w-2xl gap-3">
 				<a

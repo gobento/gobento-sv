@@ -173,7 +173,7 @@
 								min={minDate}
 								max={maxDate || undefined}
 								onchange={onPickupDateChange}
-								hint={`This offer is recurring until ${formatDate(maxDate)}.`}
+								hint={maxDate ? `This offer is recurring until ${formatDate(maxDate)}.` : undefined}
 							/>
 						</div>
 					</div>
@@ -181,7 +181,6 @@
 			</div>
 
 			<a
-				type="button"
 				class="btn w-full transition-all btn-primary"
 				href={resolve(`/(dock)/offers/[id]/payment?pickupDate=${pickupDate}`, { id: offer.id })}
 			>
@@ -243,7 +242,7 @@
 								min={minDate}
 								max={maxDate || undefined}
 								onchange={onPickupDateChange}
-								hint={`This offer is recurring until ${formatDate(maxDate)}.`}
+								hint={maxDate ? `This offer is recurring until ${formatDate(maxDate)}.` : undefined}
 							/>
 						</div>
 					</div>

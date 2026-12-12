@@ -108,151 +108,155 @@
 	]);
 </script>
 
-<!-- Header -->
-<div class="space-y-3 text-center">
-	<div
-		class="mb-2 inline-flex size-16 items-center justify-center rounded-full bg-linear-to-br from-success to-accent"
-	>
-		<IconLeaf class="size-8 text-white" />
-	</div>
-	<h1 class="text-3xl font-bold">Your Impact Story</h1>
-	<p class="text-lg opacity-70">Every Food rescue makes a difference. One Bento at a time.</p>
-</div>
-
-<!-- Main Impact Cards -->
-<div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
-	{#each impactCards as card, i (card.title)}
-		<Reveal delay={i * 90}>
-			<div
-				class="card bg-base-100 transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl"
-			>
-				<div class="card-body">
-					<div class="inline-flex rounded-xl p-3 {card.bgColor} w-fit">
-						<card.icon class="size-6 {card.color}" />
-					</div>
-					<h3 class="text-sm font-medium opacity-70">{card.title}</h3>
-					<p class="text-lg font-bold">
-						{card.prefix ?? ''}<AnimatedNumber
-							value={card.value}
-							decimals={card.decimals}
-						/>{card.suffix ?? ''}
-					</p>
-					<p class="text-xs opacity-60">{card.subtitle}</p>
-				</div>
-			</div>
-		</Reveal>
-	{/each}
-</div>
-
-<!-- Secondary Metrics -->
-<div class="card bg-base-100">
-	<div class="card-body">
-		<h2 class="card-title flex items-center gap-2 text-2xl">
-			<IconSparkle class="size-6 text-accent" />
-			Additional Impact
-		</h2>
-		<div class="mt-4 grid grid-cols-1 gap-6 md:grid-cols-3">
-			{#each additionalMetrics as metric (metric.label)}
-				<div class="flex items-start gap-4">
-					<div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-accent/10">
-						<metric.icon class="size-6 text-accent" />
-					</div>
-					<div>
-						<p class="text-sm font-medium opacity-70">{metric.label}</p>
-						<p class="text-2xl font-bold">{metric.value}</p>
-						<p class="mt-1 text-xs opacity-60">{metric.description}</p>
-					</div>
-				</div>
-			{/each}
+<div class="page">
+	<!-- Header -->
+	<div class="space-y-3 text-center">
+		<div
+			class="mb-2 inline-flex size-16 items-center justify-center rounded-full bg-linear-to-br from-success to-accent"
+		>
+			<IconLeaf class="size-8 text-white" />
 		</div>
+		<h1 class="text-3xl font-bold">Your Impact Story</h1>
+		<p class="text-lg opacity-70">Every Food rescue makes a difference. One Bento at a time.</p>
 	</div>
-</div>
 
-<!-- Community Impact -->
-<div class="card bg-linear-to-br from-success to-accent text-white">
-	<div class="card-body">
-		<div class="mb-2 flex items-center gap-3">
-			<IconPeople class="size-8" />
-			<h2 class="card-title text-2xl">Community Impact</h2>
-		</div>
-		<p class="mb-4 opacity-90">
-			Together with our community, you've helped prevent food waste and reduce environmental impact.
-			Your {data.stats.totalReservations} rescued meals are part of a larger movement.
-		</p>
-		<div class="grid grid-cols-2 gap-4">
-			<div class="rounded-xl bg-white/10 p-4 backdrop-blur-sm">
-				<p class="mb-1 text-sm text-white/70">Your Rank</p>
-				<p class="text-lg font-bold">Top {data.stats.rankPercentile}%</p>
-				<p class="mt-1 text-xs text-white/70">Of all rescuers</p>
-			</div>
-			<div class="rounded-xl bg-white/10 p-4 backdrop-blur-sm">
-				<p class="mb-1 text-sm text-white/70">Total Reservations</p>
-				<p class="text-lg font-bold">{data.stats.totalReservations}</p>
-				<p class="mt-1 text-xs text-white/70">And counting!</p>
-			</div>
-		</div>
-	</div>
-</div>
-
-<!-- Achievement Badges -->
-<div class="card bg-base-100">
-	<div class="card-body">
-		<h2 class="card-title flex items-center gap-2 text-2xl">
-			<IconTrophy class="size-6 text-warning" />
-			Achievements Unlocked
-		</h2>
-		<div class="mt-4 grid grid-cols-2 gap-4 md:grid-cols-4">
-			{#each achievements as badge (badge.name)}
+	<!-- Main Impact Cards -->
+	<div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
+		{#each impactCards as card, i (card.title)}
+			<Reveal delay={i * 90}>
 				<div
-					class="rounded-xl p-4 text-center transition-all {badge.unlocked
-						? 'border-2 border-warning bg-warning/10'
-						: 'border-2 border-base-300 bg-base-200 opacity-50'}"
+					class="card bg-base-100 transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl"
 				>
-					<div class="mb-2 text-3xl">{badge.emoji}</div>
-					<p class="text-sm font-medium">{badge.name}</p>
+					<div class="card-body">
+						<div class="inline-flex rounded-xl p-3 {card.bgColor} w-fit">
+							<card.icon class="size-6 {card.color}" />
+						</div>
+						<h3 class="text-sm font-medium opacity-70">{card.title}</h3>
+						<p class="text-lg font-bold">
+							{card.prefix ?? ''}<AnimatedNumber
+								value={card.value}
+								decimals={card.decimals}
+							/>{card.suffix ?? ''}
+						</p>
+						<p class="text-xs opacity-60">{card.subtitle}</p>
+					</div>
 				</div>
-			{/each}
-		</div>
+			</Reveal>
+		{/each}
 	</div>
-</div>
 
-<!-- Recent Activity -->
-{#if data.recentActivity.length > 0}
+	<!-- Secondary Metrics -->
 	<div class="card bg-base-100">
 		<div class="card-body">
 			<h2 class="card-title flex items-center gap-2 text-2xl">
-				<IconHeart class="size-6 text-error" />
-				Recent Rescues
+				<IconSparkle class="size-6 text-accent" />
+				Additional Impact
 			</h2>
-			<div class="mt-4 space-y-3">
-				{#each data.recentActivity as activity, i (i)}
-					<div class="flex items-center justify-between rounded-lg bg-base-200 p-3">
-						<div class="flex items-center gap-3">
-							<IconFood class="size-5 text-primary" />
-							<div>
-								<p class="font-medium">{activity.name}</p>
-								{#if activity.claimedAt}
-									<p class="text-xs opacity-60">
-										{formatDate(activity.claimedAt)}
-									</p>
-								{/if}
-							</div>
+			<div class="mt-4 grid grid-cols-1 gap-6 md:grid-cols-3">
+				{#each additionalMetrics as metric (metric.label)}
+					<div class="flex items-start gap-4">
+						<div
+							class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-accent/10"
+						>
+							<metric.icon class="size-6 text-accent" />
 						</div>
-						<div class="badge badge-lg badge-success">
-							Saved {data.stats.currency === 'EUR' ? '€' : ''}{activity.saved}
+						<div>
+							<p class="text-sm font-medium opacity-70">{metric.label}</p>
+							<p class="text-2xl font-bold">{metric.value}</p>
+							<p class="mt-1 text-xs opacity-60">{metric.description}</p>
 						</div>
 					</div>
 				{/each}
 			</div>
 		</div>
 	</div>
-{/if}
 
-<!-- Call to Action -->
-<div class="py-8 text-center">
-	<p class="mb-4 opacity-70">Keep up the amazing work!</p>
-	<a href={resolve('/(dock)/offers')} class="btn btn-primary">
-		<IconFood class="size-5" />
-		Find More Offers
-	</a>
+	<!-- Community Impact -->
+	<div class="card bg-linear-to-br from-success to-accent text-white">
+		<div class="card-body">
+			<div class="mb-2 flex items-center gap-3">
+				<IconPeople class="size-8" />
+				<h2 class="card-title text-2xl">Community Impact</h2>
+			</div>
+			<p class="mb-4 opacity-90">
+				Together with our community, you've helped prevent food waste and reduce environmental
+				impact. Your {data.stats.totalReservations} rescued meals are part of a larger movement.
+			</p>
+			<div class="grid grid-cols-2 gap-4">
+				<div class="rounded-xl bg-white/10 p-4 backdrop-blur-sm">
+					<p class="mb-1 text-sm text-white/70">Your Rank</p>
+					<p class="text-lg font-bold">Top {data.stats.rankPercentile}%</p>
+					<p class="mt-1 text-xs text-white/70">Of all rescuers</p>
+				</div>
+				<div class="rounded-xl bg-white/10 p-4 backdrop-blur-sm">
+					<p class="mb-1 text-sm text-white/70">Total Reservations</p>
+					<p class="text-lg font-bold">{data.stats.totalReservations}</p>
+					<p class="mt-1 text-xs text-white/70">And counting!</p>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<!-- Achievement Badges -->
+	<div class="card bg-base-100">
+		<div class="card-body">
+			<h2 class="card-title flex items-center gap-2 text-2xl">
+				<IconTrophy class="size-6 text-warning" />
+				Achievements Unlocked
+			</h2>
+			<div class="mt-4 grid grid-cols-2 gap-4 md:grid-cols-4">
+				{#each achievements as badge (badge.name)}
+					<div
+						class="rounded-xl p-4 text-center transition-all {badge.unlocked
+							? 'border-2 border-warning bg-warning/10'
+							: 'border-2 border-base-300 bg-base-200 opacity-50'}"
+					>
+						<div class="mb-2 text-3xl">{badge.emoji}</div>
+						<p class="text-sm font-medium">{badge.name}</p>
+					</div>
+				{/each}
+			</div>
+		</div>
+	</div>
+
+	<!-- Recent Activity -->
+	{#if data.recentActivity.length > 0}
+		<div class="card bg-base-100">
+			<div class="card-body">
+				<h2 class="card-title flex items-center gap-2 text-2xl">
+					<IconHeart class="size-6 text-error" />
+					Recent Rescues
+				</h2>
+				<div class="mt-4 space-y-3">
+					{#each data.recentActivity as activity, i (i)}
+						<div class="flex items-center justify-between rounded-lg bg-base-200 p-3">
+							<div class="flex items-center gap-3">
+								<IconFood class="size-5 text-primary" />
+								<div>
+									<p class="font-medium">{activity.name}</p>
+									{#if activity.claimedAt}
+										<p class="text-xs opacity-60">
+											{formatDate(activity.claimedAt)}
+										</p>
+									{/if}
+								</div>
+							</div>
+							<div class="badge badge-lg badge-success">
+								Saved {data.stats.currency === 'EUR' ? '€' : ''}{activity.saved}
+							</div>
+						</div>
+					{/each}
+				</div>
+			</div>
+		</div>
+	{/if}
+
+	<!-- Call to Action -->
+	<div class="py-8 text-center">
+		<p class="mb-4 opacity-70">Keep up the amazing work!</p>
+		<a href={resolve('/(dock)/offers')} class="btn btn-primary">
+			<IconFood class="size-5" />
+			Find More Offers
+		</a>
+	</div>
 </div>

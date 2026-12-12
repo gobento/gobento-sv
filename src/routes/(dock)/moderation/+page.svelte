@@ -121,6 +121,7 @@
 						name="notes"
 						maxlength="500"
 						placeholder="Optional note (shown to the applicant, e.g. rejection reason)…"
+						aria-label="Review note"
 						class="input-bordered input flex-1"
 					/>
 					<div class="flex gap-2">
@@ -184,7 +185,7 @@
 
 		{#if pendingItems.length > 0}
 			<h2 class="mb-4 text-lg font-semibold">Awaiting review</h2>
-			<div class="mb-10 grid gap-5">
+			<div class="mb-10 grid gap-5 md:grid-cols-2">
 				{#each pendingItems as item (item.kind + item.accountId)}
 					{@render reviewCard(item, true)}
 				{/each}
@@ -193,7 +194,7 @@
 
 		{#if reviewedItems.length > 0}
 			<h2 class="mb-4 text-lg font-semibold">Reviewed</h2>
-			<div class="grid gap-5">
+			<div class="grid gap-5 md:grid-cols-2">
 				{#each reviewedItems as item (item.kind + item.accountId)}
 					{@render reviewCard(item, false)}
 				{/each}

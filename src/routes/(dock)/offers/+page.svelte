@@ -238,7 +238,7 @@
 						type="number"
 						min="0"
 						placeholder="0"
-						class="input-bordered input w-24 input-sm"
+						class="input-bordered input w-28"
 						value={data.filters.minAmount ?? ''}
 						onchange={(e) => updateFilter('minAmount', e.currentTarget.value)}
 					/>
@@ -249,7 +249,7 @@
 						type="number"
 						min="0"
 						placeholder="∞"
-						class="input-bordered input w-24 input-sm"
+						class="input-bordered input w-28"
 						value={data.filters.maxAmount ?? ''}
 						onchange={(e) => updateFilter('maxAmount', e.currentTarget.value)}
 					/>

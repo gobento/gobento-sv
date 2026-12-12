@@ -203,6 +203,7 @@
 	title="Add New Location"
 	description="Create a new business location in {data.businessCountry}"
 	icon={IconLocation}
+	width="narrow"
 >
 	<!-- Address Search Card -->
 	<div class="card mb-6 border-2 border-primary/30 bg-primary/10">

@@ -56,7 +56,7 @@
 			</Alert>
 		{/if}
 
-		<div class="grid gap-5">
+		<div class="grid gap-5 md:grid-cols-2">
 			{#each data.complaints as complaint (complaint.id)}
 				<div
 					class="card border border-base-300 bg-base-100"
@@ -129,6 +129,7 @@
 										name="resolutionNote"
 										maxlength="500"
 										placeholder="Optional note about how you resolved this…"
+										aria-label="Resolution note"
 										class="input-bordered input flex-1"
 									/>
 									<button

@@ -38,6 +38,7 @@
 	let showResults = $state(false);
 	let searchTimeout: ReturnType<typeof setTimeout>;
 	let selectedTypes = $state<string[]>(['all']);
+	let filterOpen = $state(false);
 
 	// Business type options
 	const businessTypes = [
@@ -273,6 +274,7 @@
 					<input
 						type="text"
 						placeholder="Search for a location..."
+						aria-label="Search for a location"
 						class="input-bordered input w-full"
 						bind:value={searchQuery}
 						oninput={searchLocation}
@@ -325,8 +327,20 @@
 			{/if}
 
 			<!-- Filter Dropdown -->
-			<div class="dropdown dropdown-end w-full">
-				<div tabindex="0" role="button" class="btn w-full btn-outline">
+			<div
+				class="dropdown dropdown-end w-full"
+				onfocusin={() => (filterOpen = true)}
+				onfocusout={(event) => {
+					if (!event.currentTarget.contains(event.relatedTarget as Node | null)) filterOpen = false;
+				}}
+			>
+				<div
+					tabindex="0"
+					role="button"
+					class="btn w-full btn-outline"
+					aria-haspopup="menu"
+					aria-expanded={filterOpen}
+				>
 					<IconFilter class="size-5" />
 					Business Type
 					{#if activeFilterCount > 0}
@@ -335,6 +349,7 @@
 				</div>
 				<div
 					tabindex="0"
+					role="menu"
 					class="dropdown-content z-[1001] mt-2 w-72 rounded-lg border border-base-300 bg-base-100 p-4 shadow-xl"
 				>
 					<div class="mb-2 font-semibold text-base-content">Filter by Type</div>
@@ -365,7 +380,7 @@
 	{:else if browser}
 		<!-- Map View -->
 		<div class="relative overflow-hidden rounded-xl border border-base-300">
-			<div class="h-[calc(100vh-280px)] w-full">
+			<div class="h-[calc(100dvh-21rem)] min-h-56 w-full md:h-[calc(100dvh-17.5rem)]">
 				<Map
 					options={{
 						center: mapCenter,
@@ -432,7 +447,7 @@
 
 			<!-- Bottom Sheet -->
 			<div
-				class="animate-slide-up fixed right-0 bottom-0 left-0 z-2001 max-h-[80vh] overflow-y-auto rounded-t-2xl bg-base-100 shadow-2xl"
+				class="animate-slide-up fixed right-0 bottom-0 left-0 z-2001 max-h-[80vh] overflow-y-auto rounded-t-2xl bg-base-100 shadow-2xl md:bottom-6 md:mx-auto md:max-w-lg md:rounded-2xl"
 			>
 				<!-- Drag Handle -->
 				<div class="flex justify-center py-3">

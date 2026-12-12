@@ -75,6 +75,7 @@
 											onchange={(e) => e.currentTarget.form?.requestSubmit()}
 											aria-label="Location of {member.name}"
 										>
+											<option value="">No location</option>
 											{#each data.locations as loc (loc.id)}
 												<option value={loc.id}>{loc.name}</option>
 											{/each}

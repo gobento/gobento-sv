@@ -196,158 +196,164 @@
 	</div>
 </div>
 
-<div class="px-6">
-	<LocationCard
-		name={data.location.name}
-		address={data.location.address}
-		city={data.location.city}
-		province={data.location.province}
-		zipCode={data.location.zipCode}
-		country={data.location.country}
-		latitude={data.location.latitude}
-		longitude={data.location.longitude}
-	/>
-</div>
-
-<!-- Offers Section -->
-<div class="mb-8 px-6">
-	<div class="mb-6 flex items-center justify-between">
-		<h2 class="text-xl font-bold">
-			{data.offers.length}
-			{data.offers.length === 1 ? 'Offer' : 'Offers'} at this Location
-		</h2>
+<div class="mx-auto w-full max-w-5xl pb-10">
+	<div class="px-6">
+		<LocationCard
+			name={data.location.name}
+			address={data.location.address}
+			city={data.location.city}
+			province={data.location.province}
+			zipCode={data.location.zipCode}
+			country={data.location.country}
+			latitude={data.location.latitude}
+			longitude={data.location.longitude}
+		/>
 	</div>
 
-	{#if data.offers.length === 0}
-		<!-- Empty State -->
-		<div class="card border border-base-300 bg-base-100">
-			<div class="card-body items-center py-16 text-center">
-				<div class="mb-6 flex h-20 w-20 items-center justify-center rounded-xl bg-base-200">
-					<IconTag class="h-10 w-10 text-base-content/40" />
-				</div>
-				<h3 class="mb-2 text-xl font-bold">No offers yet</h3>
-				<p class="mb-8 max-w-md text-base-content/60">
+	<!-- Offers Section -->
+	<div class="mb-8 px-6">
+		<div class="mb-6 flex items-center justify-between">
+			<h2 class="text-xl font-bold">
+				{data.offers.length}
+				{data.offers.length === 1 ? 'Offer' : 'Offers'} at this Location
+			</h2>
+		</div>
+
+		{#if data.offers.length === 0}
+			<!-- Empty State -->
+			<div class="card border border-base-300 bg-base-100">
+				<div class="card-body items-center py-16 text-center">
+					<div class="mb-6 flex h-20 w-20 items-center justify-center rounded-xl bg-base-200">
+						<IconTag class="h-10 w-10 text-base-content/40" />
+					</div>
+					<h3 class="mb-2 text-xl font-bold">No offers yet</h3>
+					<p class="mb-8 max-w-md text-base-content/60">
+						{#if data.isOwner}
+							Create your first offer for this location to start attracting customers
+						{:else}
+							Check back later for special offers at this location
+						{/if}
+					</p>
 					{#if data.isOwner}
-						Create your first offer for this location to start attracting customers
-					{:else}
-						Check back later for special offers at this location
+						<a
+							href={resolve(`/(dock)/offers/new?locationId=${data.location.id}`)}
+							class="btn gap-2.5 btn-primary"
+						>
+							<IconAdd class="size-5" />
+							Create First Offer
+						</a>
 					{/if}
-				</p>
-				{#if data.isOwner}
-					<a
-						href={resolve(`/(dock)/offers/new?locationId=${data.location.id}`)}
-						class="btn gap-2.5 btn-primary"
-					>
-						<IconAdd class="size-5" />
-						Create First Offer
-					</a>
+				</div>
+			</div>
+		{:else}
+			<!-- Offers Grid -->
+			<div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+				{#each data.offers as offer (offer.id)}
+					{@render offerCard(offer)}
+				{/each}
+			</div>
+		{/if}
+	</div>
+
+	{#snippet offerCard(offer: (typeof data.offers)[number])}
+		<a
+			href={resolve('/(dock)/offers/[id]', { id: offer.id })}
+			class="group flex flex-col overflow-hidden rounded-2xl border border-base-300 bg-base-100 shadow-sm transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-lg {offer.isActive
+				? ''
+				: 'opacity-70'}"
+		>
+			<!-- Image header -->
+			<div class="relative h-44 w-full overflow-hidden">
+				<OptimizedLocationImage
+					src={offer.imageUrl ?? ''}
+					alt={offer.name}
+					class="h-full w-full transition-transform duration-300 group-hover:scale-105"
+				/>
+				<div
+					class="absolute inset-0 bg-linear-to-t from-black/60 via-black/10 to-transparent"
+				></div>
+
+				<!-- Status badge -->
+				<div class="absolute top-3 left-3">
+					{#if offer.isActive}
+						<span class="badge gap-1 border-none badge-sm shadow badge-success">
+							<IconCheckmark class="size-3" />
+							{#if offer.validUntil}
+								Active until {formatDate(offer.validUntil)}
+							{:else}
+								Active
+							{/if}
+						</span>
+					{:else}
+						<span class="badge border-none badge-sm shadow badge-neutral">Inactive</span>
+					{/if}
+				</div>
+
+				<!-- Recurring badge -->
+				{#if offer.isRecurring}
+					<div class="absolute top-3 right-3">
+						<span class="badge gap-1 border-none badge-sm shadow badge-info">
+							<IconRepeat class="size-3" />
+							Recurring
+						</span>
+					</div>
 				{/if}
 			</div>
-		</div>
-	{:else}
-		<!-- Offers Grid -->
-		<div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-			{#each data.offers as offer (offer.id)}
-				{@render offerCard(offer)}
-			{/each}
-		</div>
+
+			<!-- Body -->
+			<div class="flex flex-1 flex-col p-5">
+				<h3 class="leading-tight font-semibold">{offer.name}</h3>
+				<p class="mt-1 line-clamp-2 text-sm text-base-content/60">{offer.description}</p>
+
+				<!-- Price -->
+				<div class="mt-4 flex items-baseline gap-2">
+					<span class="text-2xl font-bold text-success">
+						{formatPrice(offer.price, offer.currency)}
+					</span>
+					{#if offer.originalValue && offer.originalValue > offer.price}
+						<span class="text-sm text-base-content/40 line-through">
+							{formatPrice(offer.originalValue, offer.currency)}
+						</span>
+					{/if}
+				</div>
+
+				<!-- Details -->
+				<div class="mt-4 grid grid-cols-1 gap-2 text-xs text-base-content/60">
+					{#if offer.pickupTimeFrom && offer.pickupTimeUntil}
+						<div class="flex items-center gap-2">
+							<IconClock class="size-4 shrink-0 text-base-content/40" />
+							<span
+								>Pickup {formatTime(offer.pickupTimeFrom)} – {formatTime(
+									offer.pickupTimeUntil
+								)}</span
+							>
+						</div>
+					{/if}
+					{#if offer.quantity}
+						<div class="flex items-center gap-2">
+							<IconBox class="size-4 shrink-0 text-base-content/40" />
+							<span>{offer.quantity} available</span>
+						</div>
+					{/if}
+				</div>
+
+				<!-- Footer -->
+				<div
+					class="mt-5 flex items-center justify-between border-t border-base-200 pt-4 text-sm font-medium text-primary"
+				>
+					<span>View details</span>
+					<IconArrowRight class="size-4 transition-transform group-hover:translate-x-1" />
+				</div>
+			</div>
+		</a>
+	{/snippet}
+
+	{#if data.isUser}
+		<ComplaintModal
+			bind:open={complaintOpen}
+			targetName={data.location.name}
+			location={data.location}
+			result={complaintResult}
+		/>
 	{/if}
 </div>
-
-{#snippet offerCard(offer: (typeof data.offers)[number])}
-	<a
-		href={resolve('/(dock)/offers/[id]', { id: offer.id })}
-		class="group flex flex-col overflow-hidden rounded-2xl border border-base-300 bg-base-100 shadow-sm transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-lg {offer.isActive
-			? ''
-			: 'opacity-70'}"
-	>
-		<!-- Image header -->
-		<div class="relative h-44 w-full overflow-hidden">
-			<OptimizedLocationImage
-				src={offer.imageUrl ?? ''}
-				alt={offer.name}
-				class="h-full w-full transition-transform duration-300 group-hover:scale-105"
-			/>
-			<div class="absolute inset-0 bg-linear-to-t from-black/60 via-black/10 to-transparent"></div>
-
-			<!-- Status badge -->
-			<div class="absolute top-3 left-3">
-				{#if offer.isActive}
-					<span class="badge gap-1 border-none badge-sm shadow badge-success">
-						<IconCheckmark class="size-3" />
-						{#if offer.validUntil}
-							Active until {formatDate(offer.validUntil)}
-						{:else}
-							Active
-						{/if}
-					</span>
-				{:else}
-					<span class="badge border-none badge-sm shadow badge-neutral">Inactive</span>
-				{/if}
-			</div>
-
-			<!-- Recurring badge -->
-			{#if offer.isRecurring}
-				<div class="absolute top-3 right-3">
-					<span class="badge gap-1 border-none badge-sm shadow badge-info">
-						<IconRepeat class="size-3" />
-						Recurring
-					</span>
-				</div>
-			{/if}
-		</div>
-
-		<!-- Body -->
-		<div class="flex flex-1 flex-col p-5">
-			<h3 class="leading-tight font-semibold">{offer.name}</h3>
-			<p class="mt-1 line-clamp-2 text-sm text-base-content/60">{offer.description}</p>
-
-			<!-- Price -->
-			<div class="mt-4 flex items-baseline gap-2">
-				<span class="text-2xl font-bold text-success">
-					{formatPrice(offer.price, offer.currency)}
-				</span>
-				{#if offer.originalValue && offer.originalValue > offer.price}
-					<span class="text-sm text-base-content/40 line-through">
-						{formatPrice(offer.originalValue, offer.currency)}
-					</span>
-				{/if}
-			</div>
-
-			<!-- Details -->
-			<div class="mt-4 grid grid-cols-1 gap-2 text-xs text-base-content/60">
-				{#if offer.pickupTimeFrom && offer.pickupTimeUntil}
-					<div class="flex items-center gap-2">
-						<IconClock class="size-4 shrink-0 text-base-content/40" />
-						<span
-							>Pickup {formatTime(offer.pickupTimeFrom)} – {formatTime(offer.pickupTimeUntil)}</span
-						>
-					</div>
-				{/if}
-				{#if offer.quantity}
-					<div class="flex items-center gap-2">
-						<IconBox class="size-4 shrink-0 text-base-content/40" />
-						<span>{offer.quantity} available</span>
-					</div>
-				{/if}
-			</div>
-
-			<!-- Footer -->
-			<div
-				class="mt-5 flex items-center justify-between border-t border-base-200 pt-4 text-sm font-medium text-primary"
-			>
-				<span>View details</span>
-				<IconArrowRight class="size-4 transition-transform group-hover:translate-x-1" />
-			</div>
-		</div>
-	</a>
-{/snippet}
-
-{#if data.isUser}
-	<ComplaintModal
-		bind:open={complaintOpen}
-		targetName={data.location.name}
-		location={data.location}
-		result={complaintResult}
-	/>
-{/if}
