@@ -25,11 +25,7 @@ export const GET: RequestHandler = async ({ url, cookies, locals }) => {
 	const user = verifyTelegramLogin(url.searchParams, TELEGRAM_BOT_TOKEN);
 	if (!user) redirect(303, '/auth/login?error=telegram');
 
-	const [owner] = await db
-		.select()
-		.from(accounts)
-		.where(eq(accounts.telegramId, user.id))
-		.limit(1);
+	const [owner] = await db.select().from(accounts).where(eq(accounts.telegramId, user.id)).limit(1);
 
 	// Connecting Telegram to the signed-in account. The nonce proves the request
 	// started on this browser's profile page, so nobody can make a signed-in

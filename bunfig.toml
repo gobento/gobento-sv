@@ -1,0 +1,6 @@
+# Bun's built-in formatter replaces Prettier. Keep the house style so
+# `bun fmt` does not churn the whole tree: tabs, single quotes, 100 columns.
+[fmt]
+useTabs = true
+singleQuote = true
+printWidth = 100

@@ -185,7 +185,9 @@ export const actions: Actions = {
 	disconnectTelegram: async ({ locals }) => {
 		const account = locals.account!;
 		if (account.email.endsWith(TELEGRAM_PLACEHOLDER)) {
-			return fail(400, { telegram: { error: 'Telegram is the only way to sign in to this account.' } });
+			return fail(400, {
+				telegram: { error: 'Telegram is the only way to sign in to this account.' }
+			});
 		}
 		await db.update(accounts).set({ telegramId: null }).where(eq(accounts.id, account.id));
 		return { telegram: { disconnected: true } };

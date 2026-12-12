@@ -7,7 +7,12 @@ const now = Date.UTC(2026, 10, 15, 18, 0, 0);
 function signed(data: Record<string, string>, key = token) {
 	return new URLSearchParams({ ...data, hash: telegramHash(data, key) });
 }
-const base = { id: '424242', first_name: 'Mia', username: 'mia', auth_date: String(now / 1000 - 30) };
+const base = {
+	id: '424242',
+	first_name: 'Mia',
+	username: 'mia',
+	auth_date: String(now / 1000 - 30)
+};
 
 describe('verifyTelegramLogin', () => {
 	it('accepts genuine, fresh data', () => {
