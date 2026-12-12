@@ -117,7 +117,7 @@
 				</summary>
 
 				<div
-					class="dropdown-content z-[60] mt-2 w-72 rounded-box border border-base-300 bg-base-100 p-3 shadow-xl"
+					class="dropdown-content calendar z-[60] mt-2 w-72 rounded-box border border-base-300 bg-base-100 p-3 shadow-xl"
 					role="dialog"
 					aria-label="Choose a date"
 				>
