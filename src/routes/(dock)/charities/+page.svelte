@@ -18,6 +18,7 @@
 	import IconDismiss from '~icons/fluent/dismiss-24-regular';
 	import StatusBadge from '#lib/components/ui/StatusBadge.svelte';
 	import Segmented from '#lib/components/ui/Segmented.svelte';
+	import SelectMenu from '#lib/components/ui/SelectMenu.svelte';
 	import EmptyState from '#lib/components/ui/EmptyState.svelte';
 	import { GIFT_STATUS } from '#lib/statuses.js';
 	import CharityCard from '#lib/components/charities/CharityCard.svelte';
@@ -181,25 +182,25 @@
 				</section>
 			{:else}
 				<div class="mb-6 flex flex-wrap items-end gap-3">
-					<div class="form-control">
-						<label class="mb-1 block text-sm font-medium" for="foodType">Food type</label>
-						<select id="foodType" class="select-bordered select" bind:value={foodType}>
-							<option value="">Any food type</option>
-							{#each FOOD_TYPES as type (type)}
-								<option value={type}>{FOOD_TYPE_LABELS[type]}</option>
-							{/each}
-						</select>
-					</div>
+					<SelectMenu
+						label="Food type"
+						class="w-48"
+						options={[
+							{ value: '', label: 'Any food type' },
+							...FOOD_TYPES.map((type) => ({ value: type, label: FOOD_TYPE_LABELS[type] }))
+						]}
+						bind:value={foodType}
+					/>
 
-					<div class="form-control">
-						<label class="mb-1 block text-sm font-medium" for="country">Country</label>
-						<select id="country" class="select-bordered select" bind:value={country}>
-							<option value="">Any country</option>
-							{#each data.countries as c (c)}
-								<option value={c}>{c}</option>
-							{/each}
-						</select>
-					</div>
+					<SelectMenu
+						label="Country"
+						class="w-44"
+						options={[
+							{ value: '', label: 'Any country' },
+							...data.countries.map((c) => ({ value: c, label: c }))
+						]}
+						bind:value={country}
+					/>
 
 					<button class="btn gap-2 btn-primary" onclick={applyFilters}>
 						<IconSearch class="size-4" />

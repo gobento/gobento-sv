@@ -12,6 +12,7 @@
 	import IconShoppingBag from '~icons/fluent/shopping-bag-24-filled';
 	import IconFire from '~icons/fluent/fire-24-filled';
 	import { formatTime } from '#lib/util.js';
+	import DateField from '#lib/components/ui/DateField.svelte';
 
 	interface Props {
 		// User status
@@ -165,20 +166,14 @@
 							<IconCalendar class="size-6 text-secondary" />
 						</div>
 						<div class="flex-1">
-							<label
-								for="pickupDate"
-								class="text-xs font-bold tracking-wider text-secondary uppercase"
-							>
-								This offer is recurring until {formatDate(maxDate)}. Select Pickup Date
-							</label>
-							<input
+							<DateField
 								id="pickupDate"
-								type="date"
+								label="Pickup date"
 								value={pickupDate}
 								min={minDate}
 								max={maxDate || undefined}
-								oninput={(e) => onPickupDateChange(e.currentTarget.value)}
-								class="input-bordered input mt-1 w-full"
+								onchange={onPickupDateChange}
+								hint={`This offer is recurring until ${formatDate(maxDate)}.`}
 							/>
 						</div>
 					</div>
@@ -241,20 +236,14 @@
 							<IconCalendar class="size-6 text-secondary" />
 						</div>
 						<div class="flex-1">
-							<label
-								for="charityPickupDate"
-								class="text-xs font-bold tracking-wider text-secondary uppercase"
-							>
-								This offer is recurring until {formatDate(maxDate)}. Select Pickup Date
-							</label>
-							<input
+							<DateField
 								id="charityPickupDate"
-								type="date"
+								label="Pickup date"
 								value={pickupDate}
 								min={minDate}
 								max={maxDate || undefined}
-								oninput={(e) => onPickupDateChange(e.currentTarget.value)}
-								class="input-bordered input mt-1 w-full"
+								onchange={onPickupDateChange}
+								hint={`This offer is recurring until ${formatDate(maxDate)}.`}
 							/>
 						</div>
 					</div>
