@@ -6,6 +6,7 @@
 	import IconBook from '~icons/fluent/book-24-regular';
 	import IconShield from '~icons/fluent/shield-24-regular';
 	import IconMail from '~icons/fluent/mail-24-regular';
+	import IconHistory from '~icons/fluent/history-24-regular';
 	import IconChevron from '~icons/fluent/chevron-right-24-regular';
 	import IconSearch from '~icons/fluent/search-24-regular';
 	import IconBag from '~icons/fluent/shopping-bag-24-regular';
@@ -33,6 +34,7 @@
 	];
 
 	const links = [
+		{ href: resolve('/(public)/changelog'), label: 'Changelog', icon: IconHistory },
 		{ href: resolve('/(public)/terms-of-service'), label: 'Terms of service', icon: IconBook },
 		{ href: resolve('/(public)/privacy-policy'), label: 'Privacy policy', icon: IconShield },
 		{ href: resolve('/(public)/contact'), label: 'Contact us', icon: IconMail }
