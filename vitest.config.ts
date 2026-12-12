@@ -41,6 +41,9 @@ export default defineConfig({
 	test: {
 		include: ['src/**/*.{test,spec}.ts'],
 		environment: 'node',
+		// Several test files boot their own PGlite instance; cap the pool so a
+		// run cannot exhaust memory on a small host.
+		maxWorkers: 2,
 		// Booting PGlite and seeding it takes a moment on a cold worker.
 		hookTimeout: 30_000,
 		testTimeout: 15_000
