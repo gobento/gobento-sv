@@ -41,13 +41,13 @@ Never commit `.env` or any other secret.
 | `bun run preview`     | Preview the production build                                     |
 | `bun run check`       | Svelte and TypeScript diagnostics                                |
 | `bun run test`        | Vitest tests; server code runs on the seeded in-process database |
-| `bun lint`            | Built-in Bun linter (add `--fix` to apply fixes)                 |
-| `bun fmt --check`     | Check formatting; `bun fmt` applies it                           |
+| `bun run lint`        | Built-in Bun linter (`bun lint --fix` applies fixes)              |
+| `bun run fmt`         | Format with `bun fmt`; `bun run fmt:check` only checks           |
 | `bun run db:snapshot` | Regenerate the mock database schema from the Drizzle schema      |
 
-There are no `lint`/`fmt` package scripts on purpose: `bun lint` and `bun fmt`
-are built into Bun and run directly. Run `bun lint` and `bun fmt --check` before
-opening a pull request.
+The `lint` and `fmt` scripts wrap Bun's built-in commands with `--smol` to keep
+memory use down. Run `bun run lint` and `bun run fmt:check` before opening a pull
+request.
 
 ## Project layout
 
@@ -103,10 +103,12 @@ The Drizzle schema lives in `src/lib/server/schema.ts`. `src/lib/server/mock/`
 provides a paged in-process database with stable demo ids and seed data, so the
 whole app can be exercised without external services. Payment providers, file
 storage and outbound HTTP calls are routed through the same mock layer when
-`MOCK=true`.
+`MOCK=true`. New tests can boot a seeded database with `createSeededMock()` from
+`src/lib/server/mock/fixtures.ts`.
 
 ## Documentation
 
+- [CHANGELOG.md](CHANGELOG.md) — notable changes, also shown in the app at `/changelog`
 - [docs/MIGRATION_TASKS.md](docs/MIGRATION_TASKS.md) — SvelteKit migration notes
 - [docs/todo.md](docs/todo.md) — feature backlog and known gaps
 
