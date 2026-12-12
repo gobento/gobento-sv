@@ -69,6 +69,7 @@
 			{src}
 			{alt}
 			loading={priority ? 'eager' : 'lazy'}
+			fetchpriority={priority ? 'high' : 'auto'}
 			decoding="async"
 			class="size-full object-cover transition-opacity duration-300 {loaded
 				? 'opacity-100'

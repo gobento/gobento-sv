@@ -26,6 +26,7 @@
 			width="56"
 			height="56"
 			loading={priority ? 'eager' : 'lazy'}
+			fetchpriority={priority ? 'high' : 'auto'}
 			decoding="async"
 			class="size-full object-cover"
 			onerror={() => (failed = true)}

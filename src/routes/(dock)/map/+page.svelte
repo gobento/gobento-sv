@@ -55,7 +55,7 @@
 	onMount(() => {
 		interval = setInterval(() => {
 			currentTime = new Date();
-		}, 1000);
+		}, 30_000);
 
 		// Load saved location
 		if (browser) {
