@@ -77,6 +77,7 @@
 		<div class="absolute inset-0 bg-linear-to-t from-base-100/60 to-transparent"></div>
 
 		<!-- Business Logo Overlay -->
+		<!-- eslint-disable svelte/no-navigation-without-resolve -- resolve() result stored in businessHref -->
 		<a
 			href={businessHref}
 			class="absolute bottom-0 left-8 translate-y-1/2 rounded-2xl transition-transform hover:scale-105"
@@ -155,6 +156,7 @@
 		<div class="flex items-start justify-between gap-6">
 			<div class="min-w-0 flex-1">
 				<h1 class="mb-1 text-lg font-bold tracking-tight">
+					<!-- eslint-disable svelte/no-navigation-without-resolve -- resolve() result stored in businessHref -->
 					<a href={businessHref} class="link-hover">{data.business.name}</a>
 				</h1>
 				<a

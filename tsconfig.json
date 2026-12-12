@@ -3,7 +3,7 @@
 	"compilerOptions": {
 		"sourceMap": true,
 		"strict": true,
-		"types": ["$app/types", "vite-plugin-pwa/info", "vite-plugin-pwa/client"]
+		"types": ["$app/types"]
 	},
 	"include": ["src", "test", "*"],
 	"exclude": ["src/service-worker", "src/service-worker.js"]

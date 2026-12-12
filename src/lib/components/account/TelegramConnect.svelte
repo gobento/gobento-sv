@@ -13,7 +13,10 @@
 
 	const MESSAGES: Record<string, { text: string; ok: boolean }> = {
 		connected: { text: 'Telegram connected. You can now sign in with it.', ok: true },
-		taken: { text: 'That Telegram account is already connected to another GoBento account.', ok: false },
+		taken: {
+			text: 'That Telegram account is already connected to another GoBento account.',
+			ok: false
+		},
 		failed: { text: 'Connecting Telegram did not work. Please try again.', ok: false }
 	};
 	const status = $derived(MESSAGES[page.url.searchParams.get('telegram') ?? '']);

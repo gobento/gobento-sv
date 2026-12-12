@@ -18,7 +18,8 @@ import { isOfflineMode } from './mock';
 
 /** The offline demo may talk to a provider on localhost, for local testing only. */
 const ALLOW_LOCAL = isOfflineMode();
-const isLocal = (url: URL) => ALLOW_LOCAL && url.protocol === 'http:' && url.hostname === 'localhost';
+const isLocal = (url: URL) =>
+	ALLOW_LOCAL && url.protocol === 'http:' && url.hostname === 'localhost';
 
 interface Discovery {
 	issuer: string;
@@ -207,7 +208,10 @@ export async function finishSignIn(
  * True when this account is staff of an organisation that only allows
  * company sign-in, so other sign-in methods must refuse it.
  */
-export async function ssoRequiredFor(account: { id: string; accountType: string }): Promise<boolean> {
+export async function ssoRequiredFor(account: {
+	id: string;
+	accountType: string;
+}): Promise<boolean> {
 	if (account.accountType !== 'employee') return false;
 	const [row] = await db
 		.select({ enabled: ssoConnections.enabled, requireSso: ssoConnections.requireSso })

@@ -173,7 +173,7 @@
 			</div>
 		{/if}
 
-		<div role="tablist" class="tabs tabs-box mb-6 w-full sm:w-auto">
+		<div role="tablist" class="tabs-box mb-6 tabs w-full sm:w-auto">
 			{#each [0, 1] as const as offset (offset)}
 				<button
 					role="tab"

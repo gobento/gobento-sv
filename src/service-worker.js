@@ -91,8 +91,8 @@ sw.addEventListener('fetch', (event) => {
 		url.searchParams.has('invite')
 	) {
 		event.respondWith(
-			fetch(url.href, { cache: 'no-store', credentials: 'include', redirect: 'manual' }).catch(
-				() => fetch(event.request)
+			fetch(url.href, { cache: 'no-store', credentials: 'include', redirect: 'manual' }).catch(() =>
+				fetch(event.request)
 			)
 		);
 		return;

@@ -19,7 +19,11 @@
 		script.dataset.size = size;
 		script.dataset.radius = '16';
 		script.dataset.authUrl = new URL(authUrl, location.origin).href;
+		// The official widget is a script tag Telegram executes itself; Svelte
+		// cannot render it declaratively.
+		// eslint-disable-next-line svelte/no-dom-manipulating
 		container.replaceChildren(script);
+		// eslint-disable-next-line svelte/no-dom-manipulating
 		return () => container?.replaceChildren();
 	});
 </script>

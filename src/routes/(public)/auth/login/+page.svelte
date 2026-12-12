@@ -100,10 +100,11 @@
 			<p class="mt-3 rounded-xl bg-error/10 p-3 text-sm text-error" role="alert">{data.error}</p>
 		{/if}
 
+		<!-- eslint-disable svelte/no-navigation-without-resolve -- query string appended to a resolved path -->
 		<a
-			href="/auth/sso?next={encodeURIComponent(data.next)}"
+			href={`${resolve('/(public)/auth/sso')}?next=${encodeURIComponent(data.next)}`}
 			class="btn mt-2 btn-block gap-2 rounded-2xl btn-ghost text-sm font-semibold text-base-content/70"
-		>
+			><!-- eslint-enable svelte/no-navigation-without-resolve -->
 			<IconBuilding class="size-4" />
 			Company sign-in (SSO)
 		</a>

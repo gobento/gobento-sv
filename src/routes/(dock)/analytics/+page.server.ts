@@ -3,7 +3,7 @@ import type { PageServerLoad, Actions } from './$types';
 import { getAnalyticsData } from '#lib/server/analytics.js';
 import { parseAnalyticsDays, rangeLabel, type AnalyticsDays } from '#lib/analytics.js';
 import { buildXlsx, type Sheet } from '#lib/server/xlsx.js';
-import { error, fail } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 
 function requireBusiness(locals: App.Locals): string {
 	const account = locals.account!;
