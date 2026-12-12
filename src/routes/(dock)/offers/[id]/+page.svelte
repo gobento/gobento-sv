@@ -141,9 +141,10 @@
 </svelte:head>
 
 <!-- Offer Photo Header -->
+<div class="mx-auto w-full max-w-3xl pb-10">
 {#if data.offer.imageUrl}
 	<div
-		class="relative -mx-2 -mt-2 h-56 overflow-hidden bg-linear-to-br from-primary/20 via-secondary/10 to-accent/10 sm:-mx-6 sm:-mt-6 lg:h-64"
+		class="relative h-56 overflow-hidden bg-linear-to-br from-primary/20 via-secondary/10 to-accent/10 lg:h-64"
 	>
 		<OptimizedLocationImage
 			src={data.offer.imageUrl}
@@ -266,3 +267,4 @@
 		result={complaintResult}
 	/>
 {/if}
+</div>
