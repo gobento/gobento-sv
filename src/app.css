@@ -143,7 +143,7 @@
 
 	@font-face {
 		font-family: 'Harmattan';
-		src: url('/fonts/Harmattan-Regular.ttf') format('truetype');
+		src: url('/fonts/Harmattan-Regular.woff2') format('woff2');
 		font-weight: 400;
 		font-style: normal;
 		font-display: swap;
@@ -152,7 +152,7 @@
 
 	@font-face {
 		font-family: 'Harmattan';
-		src: url('/fonts/Harmattan-SemiBold.ttf') format('truetype');
+		src: url('/fonts/Harmattan-SemiBold.woff2') format('woff2');
 		font-weight: 600;
 		font-style: normal;
 		font-display: swap;
@@ -161,7 +161,7 @@
 
 	@font-face {
 		font-family: 'Harmattan';
-		src: url('/fonts/Harmattan-Bold.ttf') format('truetype');
+		src: url('/fonts/Harmattan-Bold.woff2') format('woff2');
 		font-weight: 700;
 		font-style: normal;
 		font-display: swap;
