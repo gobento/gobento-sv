@@ -142,129 +142,131 @@
 
 <!-- Offer Photo Header -->
 <div class="mx-auto w-full max-w-3xl pb-10">
-{#if data.offer.imageUrl}
-	<div
-		class="relative h-56 overflow-hidden bg-linear-to-br from-primary/20 via-secondary/10 to-accent/10 lg:h-64"
-	>
-		<OptimizedLocationImage
-			src={data.offer.imageUrl}
-			alt={data.offer.name}
-			priority={true}
-			class="h-full w-full"
-		/>
-		<div class="absolute inset-0 bg-linear-to-t from-base-100 via-base-100/20 to-transparent"></div>
-	</div>
-{/if}
-
-<!-- Business Info -->
-<a
-	href={resolve('/(dock)/locations/[id]', { id: data.location?.id ?? data.business.id })}
-	class="group flex cursor-pointer items-center gap-4 p-6 transition-colors"
->
-	<OptimizedLogoImage
-		src={data.logo.url}
-		alt={data.business.name}
-		size="md"
-		shape="square"
-		priority={true}
-	/>
-
-	<div class="min-w-0 flex-1">
-		{#if data.location}
-			<div class="block truncate text-lg font-bold transition-colors group-hover:text-primary">
-				{data.business.name} - {data.location.name}
-			</div>
-		{:else}
-			<h2 class="truncate text-lg font-bold">
-				{data.business.name}
-			</h2>
-		{/if}
-		<div class="mt-1 text-sm text-base-content/60">
-			{getBusinessTypeLabel(data.business.businessType)}
-		</div>
-	</div>
-
-	<IconFluentArrowRight24Filled
-		class="text-xl text-base-content/40 transition-all group-hover:translate-x-1 group-hover:text-primary"
-	/>
-</a>
-
-<!-- Offer Name -->
-<h1 class="px-6 pt-6 text-3xl leading-tight font-bold lg:text-4xl">
-	{data.offer.name}
-</h1>
-
-<div class="px-6">
-	<PriceDisplay
-		originalValue={data.offer.displayOriginalValue}
-		price={data.offer.displayPrice}
-		country={data.business.country}
-		size="lg"
-	/>
-</div>
-
-<!-- Pickup Location -->
-{#if data.location}
-	<div class="px-6">
-		<LocationCard
-			name={data.location.name}
-			address={data.location.address}
-			city={data.location.city}
-			province={data.location.province}
-			zipCode={data.location.zipCode}
-			country={data.location.country}
-			latitude={data.location.latitude}
-			longitude={data.location.longitude}
-		/>
-	</div>
-{:else}
-	<div class="flex items-center gap-3 px-6">
-		<div class="rounded-lg bg-linear-to-br from-primary/20 to-primary/10 p-2.5">
-			<IconStore class="size-6 text-primary" />
-		</div>
-		<div>
-			<h3 class="text-lg font-semibold">All Locations</h3>
-			<p class="text-sm text-base-content/70">Can be picked up at any location</p>
-		</div>
-	</div>
-{/if}
-
-<div class="px-6 pt-6">
-	<!-- Status Card -->
-	<OfferStatusCard
-		isUser={data.isUser}
-		isCharity={data.isCharity}
-		isOwner={data.isOwner}
-		offer={data.offer}
-		userReservation={data.userReservation}
-		isReserved={data.isReserved}
-		isRecurring={data.offer.isRecurring}
-		{pickupDate}
-		{minDate}
-		{maxDate}
-		availability={data.availability}
-		onPickupDateChange={(date) => (pickupDate = date)}
-		onDelete={handleDelete}
-	/>
-</div>
-
-{#if data.isUser}
-	<div class="px-6 pt-6 pb-2">
-		<button
-			type="button"
-			class="btn w-full gap-2 btn-ghost text-base-content/60 btn-sm"
-			onclick={() => (complaintOpen = true)}
+	{#if data.offer.imageUrl}
+		<div
+			class="relative h-56 overflow-hidden bg-linear-to-br from-primary/20 via-secondary/10 to-accent/10 lg:h-64"
 		>
-			<IconWarning class="size-5" />
-			Report a problem with this offer
-		</button>
+			<OptimizedLocationImage
+				src={data.offer.imageUrl}
+				alt={data.offer.name}
+				priority={true}
+				class="h-full w-full"
+			/>
+			<div
+				class="absolute inset-0 bg-linear-to-t from-base-100 via-base-100/20 to-transparent"
+			></div>
+		</div>
+	{/if}
+
+	<!-- Business Info -->
+	<a
+		href={resolve('/(dock)/locations/[id]', { id: data.location?.id ?? data.business.id })}
+		class="group flex cursor-pointer items-center gap-4 p-6 transition-colors"
+	>
+		<OptimizedLogoImage
+			src={data.logo.url}
+			alt={data.business.name}
+			size="md"
+			shape="square"
+			priority={true}
+		/>
+
+		<div class="min-w-0 flex-1">
+			{#if data.location}
+				<div class="block truncate text-lg font-bold transition-colors group-hover:text-primary">
+					{data.business.name} - {data.location.name}
+				</div>
+			{:else}
+				<h2 class="truncate text-lg font-bold">
+					{data.business.name}
+				</h2>
+			{/if}
+			<div class="mt-1 text-sm text-base-content/60">
+				{getBusinessTypeLabel(data.business.businessType)}
+			</div>
+		</div>
+
+		<IconFluentArrowRight24Filled
+			class="text-xl text-base-content/40 transition-all group-hover:translate-x-1 group-hover:text-primary"
+		/>
+	</a>
+
+	<!-- Offer Name -->
+	<h1 class="px-6 pt-6 text-3xl leading-tight font-bold lg:text-4xl">
+		{data.offer.name}
+	</h1>
+
+	<div class="px-6">
+		<PriceDisplay
+			originalValue={data.offer.displayOriginalValue}
+			price={data.offer.displayPrice}
+			country={data.business.country}
+			size="lg"
+		/>
 	</div>
 
-	<ComplaintModal
-		bind:open={complaintOpen}
-		targetName={data.offer.name}
-		location={data.location}
-		result={complaintResult}
-	/>
-{/if}
+	<!-- Pickup Location -->
+	{#if data.location}
+		<div class="px-6">
+			<LocationCard
+				name={data.location.name}
+				address={data.location.address}
+				city={data.location.city}
+				province={data.location.province}
+				zipCode={data.location.zipCode}
+				country={data.location.country}
+				latitude={data.location.latitude}
+				longitude={data.location.longitude}
+			/>
+		</div>
+	{:else}
+		<div class="flex items-center gap-3 px-6">
+			<div class="rounded-lg bg-linear-to-br from-primary/20 to-primary/10 p-2.5">
+				<IconStore class="size-6 text-primary" />
+			</div>
+			<div>
+				<h3 class="text-lg font-semibold">All Locations</h3>
+				<p class="text-sm text-base-content/70">Can be picked up at any location</p>
+			</div>
+		</div>
+	{/if}
+
+	<div class="px-6 pt-6">
+		<!-- Status Card -->
+		<OfferStatusCard
+			isUser={data.isUser}
+			isCharity={data.isCharity}
+			isOwner={data.isOwner}
+			offer={data.offer}
+			userReservation={data.userReservation}
+			isReserved={data.isReserved}
+			isRecurring={data.offer.isRecurring}
+			{pickupDate}
+			{minDate}
+			{maxDate}
+			availability={data.availability}
+			onPickupDateChange={(date) => (pickupDate = date)}
+			onDelete={handleDelete}
+		/>
+	</div>
+
+	{#if data.isUser}
+		<div class="px-6 pt-6 pb-2">
+			<button
+				type="button"
+				class="btn w-full gap-2 btn-ghost text-base-content/60 btn-sm"
+				onclick={() => (complaintOpen = true)}
+			>
+				<IconWarning class="size-5" />
+				Report a problem with this offer
+			</button>
+		</div>
+
+		<ComplaintModal
+			bind:open={complaintOpen}
+			targetName={data.offer.name}
+			location={data.location}
+			result={complaintResult}
+		/>
+	{/if}
 </div>

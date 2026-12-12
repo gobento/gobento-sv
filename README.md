@@ -41,7 +41,7 @@ Never commit `.env` or any other secret.
 | `bun run preview`     | Preview the production build                                     |
 | `bun run check`       | Svelte and TypeScript diagnostics                                |
 | `bun run test`        | Vitest tests; server code runs on the seeded in-process database |
-| `bun run lint`        | Built-in Bun linter (`bun lint --fix` applies fixes)              |
+| `bun run lint`        | Built-in Bun linter (`bun lint --fix` applies fixes)             |
 | `bun run fmt`         | Format with `bun fmt`; `bun run fmt:check` only checks           |
 | `bun run db:snapshot` | Regenerate the mock database schema from the Drizzle schema      |
 
