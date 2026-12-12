@@ -420,7 +420,7 @@
 					{/snippet}
 				</EmptyState>
 			{:else}
-				<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+				<div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
 					{#each filtered as offer, index (offer.id)}
 						<div class="flex" animate:flip={{ duration: 320 }}>
 							<OfferCard

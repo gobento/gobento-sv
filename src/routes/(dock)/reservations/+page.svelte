@@ -101,7 +101,7 @@
 					/>
 				{/if}
 			{:else}
-				<ul class="grid gap-3 lg:grid-cols-2">
+				<ul class="grid grid-cols-1 gap-3 lg:grid-cols-2">
 					{#each shown as reservation, i (reservation.id)}
 						{@const ready =
 							reservation.status === 'active' &&
