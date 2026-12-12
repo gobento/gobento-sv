@@ -11,6 +11,7 @@
 	} from '#lib/recurringGifts.js';
 	import IconInfo from '~icons/fluent/info-24-regular';
 	import IconRepeat from '~icons/fluent/arrow-repeat-all-24-regular';
+	import DateField from '#lib/components/ui/DateField.svelte';
 	import type { CharitySummary, LocationOption } from './types';
 
 	interface Props {
@@ -163,15 +164,13 @@
 						{/each}
 					</select>
 				</div>
-				<div class="form-control">
-					<label class="mb-1 block text-sm font-medium" for="gift-start">Starting</label>
-					<input
+				<div>
+					<DateField
 						id="gift-start"
 						name="startsOn"
-						type="date"
-						class="input-bordered input"
-						min={todayIso}
+						label="Starting"
 						value={todayIso}
+						min={todayIso}
 						disabled={sending}
 					/>
 				</div>

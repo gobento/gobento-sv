@@ -25,6 +25,7 @@
 	import { useImagePreloader, extractImageUrls } from '#lib/utils/imagePreloader.svelte.js';
 	import ManageOfferCard from '#lib/components/offers/ManageOfferCard.svelte';
 	import Segmented from '#lib/components/ui/Segmented.svelte';
+	import SelectMenu from '#lib/components/ui/SelectMenu.svelte';
 
 	let { data } = $props();
 
@@ -205,32 +206,30 @@
 			/>
 			<div class="flex flex-wrap items-end gap-4">
 				<!-- Recurring -->
-				<label class="form-control">
-					<span class="label-text mb-1 text-xs text-base-content/60">Type</span>
-					<select
-						class="select-bordered select select-sm"
-						value={data.filters.recurring}
-						onchange={(e) => updateFilter('recurring', e.currentTarget.value)}
-					>
-						<option value="all">All</option>
-						<option value="recurring">Recurring</option>
-						<option value="onetime">One-time</option>
-					</select>
-				</label>
+				<SelectMenu
+					label="Type"
+					class="w-40"
+					options={[
+						{ value: 'all', label: 'All' },
+						{ value: 'recurring', label: 'Recurring' },
+						{ value: 'onetime', label: 'One-time' }
+					]}
+					value={data.filters.recurring}
+					onchange={(value) => updateFilter('recurring', value)}
+				/>
 
 				<!-- Sort by price -->
-				<label class="form-control">
-					<span class="label-text mb-1 text-xs text-base-content/60">Sort by</span>
-					<select
-						class="select-bordered select select-sm"
-						value={data.filters.sort}
-						onchange={(e) => updateFilter('sort', e.currentTarget.value)}
-					>
-						<option value="newest">Newest</option>
-						<option value="price_asc">Price: low to high</option>
-						<option value="price_desc">Price: high to low</option>
-					</select>
-				</label>
+				<SelectMenu
+					label="Sort by"
+					class="w-44"
+					options={[
+						{ value: 'newest', label: 'Newest' },
+						{ value: 'price_asc', label: 'Price: low to high' },
+						{ value: 'price_desc', label: 'Price: high to low' }
+					]}
+					value={data.filters.sort}
+					onchange={(value) => updateFilter('sort', value)}
+				/>
 
 				<!-- Amount range -->
 				<label class="form-control">

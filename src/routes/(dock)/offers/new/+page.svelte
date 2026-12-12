@@ -13,6 +13,7 @@
 
 	import { PUBLIC_PAYMENT_FEE } from '$app/env/public';
 	import BaseLayout from '#lib/components/layout/BaseLayout.svelte';
+	import DateField from '#lib/components/ui/DateField.svelte';
 
 	let { data, form } = $props();
 
@@ -558,22 +559,14 @@
 				<!-- todo: rethink validUntil, recurring and quantity-->
 
 				{#if isRecurring}
-					<div class="form-control">
-						<label for="validUntil" class="mb-1.5 flex items-center gap-2">
-							<span class="text-sm font-medium">Valid until</span>
-							<span class="badge badge-ghost badge-sm">Optional</span>
-						</label>
-						<input
-							type="date"
-							id="validUntil"
-							name="validUntil"
-							bind:value={validUntil}
-							class="input-bordered input w-full"
-							class:input-error={errorField === 'validUntil'}
-						/>
-						<span class="mt-1 text-xs text-base-content/60">Leave empty to default to tomorrow</span
-						>
-					</div>
+					<DateField
+						id="validUntil"
+						name="validUntil"
+						label="Valid until"
+						bind:value={validUntil}
+						error={errorField === 'validUntil' ? 'Pick a valid date.' : null}
+						hint="Leave empty to default to tomorrow"
+					/>
 				{/if}
 			</div>
 		</div>
