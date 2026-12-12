@@ -2,13 +2,13 @@
 
 ## Language
 
-Write everything in English: code, comments, commit messages, docs and replies. German appears only in user-facing translations (`messages/de.json`, German legal and doc pages).
+Write everything in English: code, comments, commit messages, docs and replies. German and Persian appear only in user-facing translations (`messages/de.json`, `messages/fa.json`) and localized legal content.
 
 ## Commits and pushing
 
 Commit in small, logical steps, but **do not push after every commit**. Pushing `main` deploys the
-site, so push once a batch of related work is finished and verified (`bun run ci` passes), not per
-commit.
+site, so push once a batch of related work is finished and verified (`bun run check`, `bun run test`
+and `bun run build` pass), not per commit.
 
 Every push to `main` starts a Vercel deployment. Pushing many times in quick succession hits
 Vercel's rate limits, and the later CI runs and deployments then fail. Batch several commits into
@@ -23,34 +23,40 @@ type(scope): What was changed
 ```
 
 - `type` is one of: `feat`, `fix`, `perf`, `docs`, `style`, `refactor`, `test`, `chore`, `build`, `ci`. Use `perf` for changes that only make something faster or lighter.
-- `scope` is required and names the affected area (for example `site`, `viz`, `geo`, `chart`, `newsmix`, `backend`, `bot`, `docs`, `deps`, `monorepo`).
+- `scope` is required and names the affected area, for example `site`, `ui`, `offers`, `reservations`, `donations`, `charities`, `team`, `admin`, `moderation`, `analytics`, `auth`, `pwa`, `mock`, `schema`, `deps`, `docs`, `bot`.
 - The description starts with a capital letter, is one line, and says what changed in the past tense or imperative: `Add`, `Fix`, `Move`, `Remove`, `Update`.
 - No merge-style or free-form messages such as `update`, `wip`, or `fix stuff`.
 
 Examples:
 
 ```
-feat(monorepo): Add viz, geo and chart as workspace packages
-fix(site): Correct channel avatar links
-docs(changelog): Group entries by date
+feat(ui): Add daisyUI date picker and dropdown components
+fix(offers): Delete an offer from its page
+docs(changelog): Group entries by release
 chore(deps): Bump dependencies and pin TypeScript 6.0.3
 ```
 
 ## Formatting and linting
 
-Use `bun fmt` to format and `bun lint` to lint; don't call prettier or other tools directly. After
-`bun fmt`, restore `frontend/static/offline.html` with `git checkout`.
+Use `bun fmt` to format and `bun lint` to lint; don't call prettier or other tools directly. The
+repo wraps both as `bun run fmt` / `bun run lint` (and `bun run fmt:check`), which run them with
+`--smol` to keep memory use down. Style options live in `bunfig.toml` (`[fmt]`: tabs, single quotes,
+100 columns).
 
 ## Changelog
 
-`frontend/src/lib/changelog.ts` is for users. List only what people notice on the site, in the apps or
-in the bots, in plain words. Leave out internals: backend services, APIs, refactors, tooling, tests and
-deployment.
+`CHANGELOG.md` at the repo root is the single source of truth (imported by the app through the
+`src/lib/CHANGELOG.md` symlink) and is rendered at `/changelog`. It is for users: list only what
+people notice on the site, in the app or in the bot, in plain words. Leave out internals: backend
+services, APIs, refactors, tooling, tests and deployment.
 
-- One entry per UTC day: merge new changes into the day's existing release object instead of adding
-  a second one with the same date (dates are used as keys and anchors).
-- No SemVer releases: don't bump `package.json` or add "Release version x" commits. Just keep the
-  daily changelog entries and commit features normally.
+- Follow Keep a Changelog: one `## [version] - YYYY-MM-DD` heading per release, with `### Added`,
+  `### Changed`, `### Fixed`, `### Removed` or `### Security` groups and `-` list items.
+- Work in progress goes under `## [Unreleased] - YYYY-MM-DD`; when it ships, rename it to the
+  version that was released.
+- Don't add a second section for the same release: merge new entries into the existing one.
+- The parser lives in `src/lib/changelog.ts` and is covered by `src/lib/changelog.spec.ts`; keep
+  both in sync when the format changes.
 
 ## SvelteKit notes (Kit 3)
 
@@ -62,23 +68,27 @@ deployment.
   `url_search_unavailable_prerender`). Guard the initial read with `building`, not `browser`, so
   normal SSR keeps the params: `const params = building ? new URLSearchParams() : page.url.searchParams`.
 - `goto(url, { replaceState: true })` is deprecated; use `{ replace: true }`.
-- Prefer client-side `goto` for internal links (see `#lib/navigate.js` `openHref`) over
-  `window.location.href`, which forces a full reload.
+- Internal links go through `resolve()` from `$app/paths` and stay normal `<a>` elements, so
+  SvelteKit handles the navigation. Avoid `window.location.href` for in-app links: it forces a full
+  reload.
 
 ## Testing and builds
 
-See `TESTING.md` for the layers and commands. Practical hints:
-
+- Unit tests run with `bun run test` (Vitest). They always run fully offline: `vitest.config.ts`
+  serves `.env.example` with `MOCK=true` and an empty `DATABASE_URL`, so server code talks to the
+  seeded in-process PGlite database and mocked providers.
+- `bun run check` runs `svelte-check`; `bun run build` is the production build.
 - Use `bun --smol run <script>` for memory-heavy runs (svelte-check, vite, tests) on smaller machines.
-- To open signed-in pages locally, start the dev server with `MN_DEV_AUTH=<role>` (for example
-  `MN_DEV_AUTH=admin bun run dev`). It fakes a signed-in viewer and is only honoured in `vite dev`,
-  never in a production build.
 - Run one heavy job at a time (check, test, build) - don't run several suites in parallel.
-- A production `bun run build` leaves the generated paraglide files in build mode; run
-  `bun run i18n:compile` before unit tests again or they fail on missing virtual modules.
-- The e2e tests spawn their own dev server on a random port and wait ~20s for it. Leftover dev
-  servers from aborted runs can break the next run - check and kill strays before retrying.
-- Before pushing: `bun run check`, `bun lint`, `bun run fmt:check`, `bun run test`, and a
+- For the offline demo (in-process database, in-memory storage and one-click demo sign-in as user,
+  business, charity, moderator, admin or staff), start the dev server with an empty
+  `DATABASE_URL`: `DATABASE_URL= bun run dev`, then sign in at `/auth/login`. With a real
+  `DATABASE_URL` set, the app uses the real database and the demo accounts are not offered.
+- A production `bun run build` can leave generated Paraglide files in build mode; if unit tests then
+  fail on missing virtual modules, restart the dev server or re-run the tests after `bun run dev`
+  has compiled them once.
+- There is no e2e suite yet; `@playwright/test` is installed but unused.
+- Before pushing: `bun run check`, `bun run lint`, `bun run fmt:check`, `bun run test` and
   `bun run build`.
 
 ## Browser previews
@@ -86,13 +96,13 @@ See `TESTING.md` for the layers and commands. Practical hints:
 When a change needs visual verification, use the in-app preview tools (Code Mode `t3-code-*` tools), not Playwright or another browser automation library.
 
 1. Start the dev server in the background: `bun --smol run dev` from the repo root. The dev port is
-   fixed at `5188` in `vite.config.ts` (`http://localhost:5188/`); a CLI `--port` still overrides it.
-2. Open a preview tab: `preview_open({ url: "http://localhost:5188/", open: true, reuseExistingTab: false })` (or `target: { kind: "environment-port", port: 5188 }`). Keep the returned `tabId`.
+   fixed at `3021` in `vite.config.ts` (`http://localhost:3021/`); a CLI `--port` still overrides it.
+2. Open a preview tab: `preview_open({ url: "http://localhost:3021/", open: true, reuseExistingTab: false })` (or `target: { kind: "environment-port", port: 3021 }`). Keep the returned `tabId`.
 3. After navigation or actions settle, snapshot: `preview_snapshot({ tabId, includeImage: true, save: true })` for a screenshot (save returns a file path). Use `includeImage: false` when only DOM/text/accessibility data is needed.
 4. Interact with `preview_act` (click/type/press/scroll) using `aria-ref` locators from the snapshot; re-snapshot after refs expire (navigation or a new snapshot).
-5. Close the tab you opened when done with `t3_preview_close({ tabId })`, and stop the dev server.
+5. Close the tab you opened when done, and stop the dev server.
 
-For quick non-visual checks, `curl -s -o /dev/null -w "%{http_code}" http://localhost:5188/` is enough; use the browser preview for rendered UI and animation checks.
+For quick non-visual checks, `curl -s -o /dev/null -w "%{http_code}" http://localhost:3021/` is enough; use the browser preview for rendered UI and animation checks.
 
 Every UI change gets a visual check before it is pushed, across viewports, not just the default one:
 
