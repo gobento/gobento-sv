@@ -24,6 +24,16 @@ export function getMockFile(key: string): MockFile | undefined {
 	return store.get(key);
 }
 
+/** Drop every stored file (used by tests so suites stay independent). */
+export function resetMockStorage(): void {
+	store.clear();
+}
+
+/** Stored keys, for assertions and diagnostics. */
+export function mockFileKeys(): string[] {
+	return [...store.keys()];
+}
+
 export function mockFileUrl(key: string): string {
 	return `/api/mock-file/${key}`;
 }

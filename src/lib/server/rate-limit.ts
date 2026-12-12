@@ -10,6 +10,7 @@ export class TokenBucket<_Key> {
 	private storage = new Map<_Key, Bucket>();
 
 	public check(key: _Key, cost: number): boolean {
+		if (cost > this.max) return false;
 		const bucket = this.storage.get(key) ?? null;
 		if (bucket === null) {
 			return true;
@@ -23,6 +24,7 @@ export class TokenBucket<_Key> {
 	}
 
 	public consume(key: _Key, cost: number): boolean {
+		if (cost > this.max) return false;
 		let bucket = this.storage.get(key) ?? null;
 		const now = Date.now();
 		if (bucket === null) {
