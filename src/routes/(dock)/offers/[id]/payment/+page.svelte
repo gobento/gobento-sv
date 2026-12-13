@@ -310,11 +310,14 @@
 					method="POST"
 					action="?/checkStars"
 					use:enhanceForm={() =>
-						async ({ result }) => {
+						async ({ result, update }) => {
 							if (result.type === 'success' && result.data?.waiting) {
 								checkMessage =
 									'Telegram has not confirmed the payment yet. Finish it in the app first.';
+								return;
 							}
+							// Applies redirects (paid) and failures like the default handler.
+							await update();
 						}}
 				>
 					<input type="hidden" name="paymentId" value={starsPending.paymentId} />
