@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { goto } from '$app/navigation';
+	import { enhance as enhanceForm } from '$app/forms';
 	import { page } from '$app/state';
 	import { fly, slide } from 'svelte/transition';
 	import { superForm } from 'sveltekit-superforms';
@@ -29,6 +30,7 @@
 	let leaving = $state(false);
 	// The Telegram Stars invoice was created; show how to finish it.
 	let starsPending = $state<{ paymentId: string; invoiceUrl: string; stars: number } | null>(null);
+	let checkMessage = $state('');
 	// The method picker stays folded away: most people pay with their standard method.
 	let choosing = $state(false);
 
@@ -304,13 +306,27 @@
 				</a>
 				<!-- eslint-enable svelte/no-navigation-without-resolve -->
 
-				<form method="POST" action="?/checkStars">
+				<form
+					method="POST"
+					action="?/checkStars"
+					use:enhanceForm={() =>
+						async ({ result }) => {
+							if (result.type === 'success' && result.data?.waiting) {
+								checkMessage =
+									'Telegram has not confirmed the payment yet. Finish it in the app first.';
+							}
+						}}
+				>
 					<input type="hidden" name="paymentId" value={starsPending.paymentId} />
 					<Button type="submit" block outline>I have paid</Button>
 				</form>
 
+				{#if checkMessage}
+					<p class="text-xs font-semibold text-base-content/60" role="status">{checkMessage}</p>
+				{/if}
+
 				{#if data.mock}
-					<form method="POST" action="?/simulateStars">
+					<form method="POST" action="?/simulateStars" use:enhanceForm>
 						<input type="hidden" name="paymentId" value={starsPending.paymentId} />
 						<Button type="submit" block variant="ghost" size="sm">
 							Simulate the Stars payment (demo)
