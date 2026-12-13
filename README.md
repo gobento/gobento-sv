@@ -12,6 +12,7 @@ pickups through the same app.
 - **Drizzle ORM** on PostgreSQL; hand-authored SQL migrations in `drizzle/`
 - **Paraglide** for translations (`en`, `de`, `fa`)
 - **PWA** install prompt, service worker and link previews for shared offers and invites
+- **Telegram Stars** payments through the GoBento bot, next to card/bank and USDT
 - **Bun** for installs, scripts and tests
 
 ## Getting started

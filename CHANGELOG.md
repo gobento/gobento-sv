@@ -3,10 +3,13 @@
 All notable changes to GoBento are documented in this file. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased] - 2026-12-12
+## [Unreleased] - 2026-12-13
 
 ### Added
 
+- Pay for an order with Telegram Stars, right from the checkout.
+- A GoBento payments bot that confirms Stars charges: `/start`, `/paysupport`, `/terms` and
+  `/privacy`, plus `/set_cmd` for the team to brand it.
 - Changelog page at `/changelog`, rendered from this file.
 - daisyUI-based date picker and dropdown fields, used for offer dates, pickup times and filters.
 - Unit tests for the changelog parser, date helpers, navigation, the mock backend and the demo seed.

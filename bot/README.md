@@ -12,6 +12,13 @@ every message and answers by replying to it.
   still reach the right person after a restart.
 - On start the bot sets its commands and, only when they differ, its name and descriptions.
 
+The same code also runs the payments bot (`ROLE=payments`):
+
+- It confirms Telegram Stars checkouts (`pre_checkout_query`) and forwards a successful charge to the
+  web app (`/api/payments/telegram`), which creates the reservation.
+- `/start` opens the app, `/paysupport`, `/terms` and `/privacy` explain payments and the legal pages.
+- Admins can brand the bot with `/set_cmd` (profile photo, name, descriptions).
+
 ## Run locally
 
 ```sh
@@ -26,3 +33,7 @@ cd bot && ../venv/bin/python main.py
 A long-running process (`python main.py` in `bot/`) with `.env` next to it (see `example.env`) and a
 persistent `DATA_PATH`. After pulling new code, restart it: the code is only read at start-up.
 Each admin has to press Start in the bot once, otherwise Telegram does not let the bot message them.
+
+The payments bot runs from the same checkout with its own environment file (`ROLE=payments`,
+`TELEGRAM`, `PAYMENT_WEBHOOK_SECRET`, a separate `DATA_PATH`) and its own service, so the support bot
+keeps answering. The web app needs the same bot token and webhook secret in its environment.
