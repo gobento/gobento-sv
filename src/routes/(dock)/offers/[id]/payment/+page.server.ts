@@ -15,7 +15,10 @@ import { platformWalletAddress } from '#lib/server/payments/tether.js';
 import { superValidate, setError } from 'sveltekit-superforms';
 import { valibot } from 'sveltekit-superforms/adapters';
 import { initPaymentSchema } from './schema';
-import { priceWithMargin } from '#lib/server/payments/currency.js';
+import { CurrencyService, priceWithMargin } from '#lib/server/payments/currency.js';
+import { starsEnabled, usdtToStars } from '#lib/server/telegram/stars.js';
+import { isMockEnabled } from '#lib/server/mock/index.js';
+import { payments } from '#lib/server/schema.js';
 
 /** Combines the chosen day with the offer's daily pickup time (server-local wall clock). */
 function pickupMoment(day: string, time: string): Date {
@@ -116,6 +119,8 @@ export const load: PageServerLoad = async ({ params, locals, url }) => {
 			ibanEnabled: wallet.ibanEnabled,
 			tetherEnabled: wallet.tetherEnabled
 		},
+		telegramStars: starsEnabled(),
+		mock: isMockEnabled(),
 		form
 	};
 };
@@ -191,9 +196,47 @@ export const actions: Actions = {
 			return setError(form, 'paymentMethod', 'This business does not accept USDT payments.');
 		}
 
-		const currency = paymentMethod === 'tether' ? 'USDT' : wallet.ibanEnabled ? 'EUR' : 'IRR';
-
 		const price = priceWithMargin(offer.price);
+
+		if (paymentMethod === 'telegram_stars') {
+			// Stars are worth roughly one USDT per STARS_PER_USDT, so reuse the
+			// normal currency conversion and round up to whole Stars.
+			const sourceCurrency = wallet.ibanEnabled ? 'EUR' : wallet.tetherEnabled ? 'USDT' : 'IRR';
+			const conversion = await new CurrencyService().convertToUsdt(price, sourceCurrency);
+			const stars = usdtToStars(conversion.amountUsdt);
+
+			const starsResult = await PaymentHandler.initiateStarsPayment({
+				offerId: params.id,
+				userAccountId: account.id,
+				businessAccountId: offer.businessAccountId,
+				stars,
+				amountUsdt: conversion.amountUsdt,
+				title: offer.name,
+				description: `Pickup ${pickupDateStr} · GoBento`,
+				pickupDate,
+				metadata: {
+					pickupDate: pickupDateStr,
+					offerName: offer.name,
+					email: account.email,
+					sourceCurrency
+				}
+			});
+
+			if (!starsResult.success) {
+				return setError(form, '', starsResult.error || 'We could not create the Stars invoice.');
+			}
+
+			return {
+				form,
+				success: true,
+				paymentMethod: 'telegram_stars' as const,
+				paymentId: starsResult.paymentId,
+				invoiceUrl: starsResult.invoiceUrl,
+				stars
+			};
+		}
+
+		const currency = paymentMethod === 'tether' ? 'USDT' : wallet.ibanEnabled ? 'EUR' : 'IRR';
 
 		const paymentResult = await PaymentHandler.initiatePayment({
 			offerId: params.id,
@@ -246,5 +289,46 @@ export const actions: Actions = {
 		}
 
 		return setError(form, 'paymentMethod', 'Invalid payment method');
+	},
+
+	/** The waiting screen asks whether the bot has confirmed the charge yet. */
+	checkStars: async ({ request, locals }) => {
+		const account = locals.account!;
+		const paymentId = String((await request.formData()).get('paymentId') ?? '');
+		if (!paymentId) return fail(400, { message: 'Missing payment' });
+
+		const status = await PaymentHandler.starsPaymentStatus(paymentId, account.id);
+		if (!status) return fail(404, { message: 'Payment not found' });
+
+		if (status.status === 'completed') {
+			if (status.reservationId) redirect(303, `/reservations/${status.reservationId}`);
+			redirect(303, '/reservations');
+		}
+		return { waiting: true, status: status.status };
+	},
+
+	/** Demo only: pretend Telegram charged the invoice. */
+	simulateStars: async ({ request, locals }) => {
+		if (!isMockEnabled()) throw error(404, 'Not available');
+		const account = locals.account!;
+		const paymentId = String((await request.formData()).get('paymentId') ?? '');
+
+		const [payment] = await db
+			.select()
+			.from(payments)
+			.where(and(eq(payments.id, paymentId), eq(payments.userAccountId, account.id)))
+			.limit(1);
+		if (!payment) return fail(404, { message: 'Payment not found' });
+
+		const result = await PaymentHandler.completeStarsPayment({
+			paymentId,
+			userAccountId: account.id,
+			chargeId: `MOCK_${paymentId}`,
+			amount: payment.amount
+		});
+		if (!result.success) return fail(400, { message: result.error ?? 'Payment failed' });
+
+		if (result.reservationId) redirect(303, `/reservations/${result.reservationId}`);
+		redirect(303, '/reservations');
 	}
 };

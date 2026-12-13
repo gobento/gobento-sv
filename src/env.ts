@@ -32,5 +32,10 @@ export const variables = defineEnvVars({
 	SSO_SECRET_KEY: { schema: (input) => input ?? '' },
 	// Telegram login: the bot's token (verifies logins) and its username (shows the button)
 	TELEGRAM_BOT_TOKEN: { schema: (input) => input ?? '' },
-	PUBLIC_TELEGRAM_LOGIN_BOT: { public: true, schema: (input) => input ?? '' }
+	PUBLIC_TELEGRAM_LOGIN_BOT: { public: true, schema: (input) => input ?? '' },
+	// Telegram Stars payments: the bot that sends invoices and confirms charges,
+	// the shared secret of its callback, and how many Stars one USDT is worth.
+	TELEGRAM_STARS_BOT_TOKEN: { schema: (input) => input ?? '' },
+	TELEGRAM_STARS_WEBHOOK_SECRET: { schema: (input) => input ?? '' },
+	STARS_PER_USDT: { schema: (input) => input ?? '50' }
 });
