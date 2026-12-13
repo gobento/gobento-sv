@@ -6,6 +6,7 @@
 	import { superForm } from 'sveltekit-superforms';
 	import { valibot } from 'sveltekit-superforms/adapters';
 	import IconWallet from '~icons/fluent/wallet-24-regular';
+	import IconStar from '~icons/fluent/star-24-filled';
 	import IconBank from '~icons/fluent/building-bank-24-regular';
 	import IconCalendar from '~icons/fluent/calendar-clock-24-regular';
 	import IconStore from '~icons/fluent/building-shop-24-regular';
@@ -19,13 +20,15 @@
 	import PaymentProgress from './PaymentProgress.svelte';
 	import { initPaymentSchema } from './schema';
 
-	type Method = 'iban' | 'tether';
+	type Method = 'iban' | 'tether' | 'telegram_stars';
 
 	let { data } = $props();
 
 	// Stays true after a successful submit so the button cannot be pressed again
 	// while the browser is on its way to the payment provider.
 	let leaving = $state(false);
+	// The Telegram Stars invoice was created; show how to finish it.
+	let starsPending = $state<{ paymentId: string; invoiceUrl: string; stars: number } | null>(null);
 	// The method picker stays folded away: most people pay with their standard method.
 	let choosing = $state(false);
 
@@ -47,6 +50,18 @@
 				leaving = true;
 				// The gateway lives on another origin, which `goto` refuses to load.
 				window.location.assign(payload.zarinpalPaymentUrl);
+			} else if (
+				payload.paymentMethod === 'telegram_stars' &&
+				payload.paymentId &&
+				typeof payload.invoiceUrl === 'string'
+			) {
+				leaving = false;
+				starsPending = {
+					paymentId: payload.paymentId,
+					invoiceUrl: payload.invoiceUrl,
+					stars: Number(payload.stars ?? 0)
+				};
+				window.open(payload.invoiceUrl, '_blank', 'noopener');
 			} else if (payload.paymentMethod === 'tether' && payload.paymentId) {
 				leaving = true;
 				await goto(
@@ -67,6 +82,10 @@
 		tether: {
 			label: 'Tether (USDT)',
 			icon: IconWallet
+		},
+		telegram_stars: {
+			label: 'Telegram Stars',
+			icon: IconStar
 		}
 	};
 
@@ -82,11 +101,12 @@
 	};
 
 	const availableMethods = $derived(
-		(['iban', 'tether'] as const).filter((method) =>
-			method === 'iban'
+		(['iban', 'tether', 'telegram_stars'] as const).filter((method) => {
+			if (method === 'telegram_stars') return data.telegramStars;
+			return method === 'iban'
 				? data.businessPaymentMethods.ibanEnabled
-				: data.businessPaymentMethods.tetherEnabled
-		)
+				: data.businessPaymentMethods.tetherEnabled;
+		})
 	);
 
 	// The business' preferred method may be one it has since switched off.
@@ -257,7 +277,48 @@
 			</section>
 		{/if}
 
-		{#if !data.soldOut}
+		{#if starsPending}
+			<section class="surface animate-rise-in space-y-3 p-5" aria-labelledby="stars-heading">
+				<div class="flex items-center gap-3">
+					<div
+						class="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary"
+					>
+						<IconStar class="size-6" />
+					</div>
+					<div class="min-w-0">
+						<p id="stars-heading" class="font-bold">Finish the payment in Telegram</p>
+						<p class="text-sm text-base-content/65">
+							{starsPending.stars} Stars · your order activates as soon as they arrive.
+						</p>
+					</div>
+				</div>
+
+				<!-- eslint-disable svelte/no-navigation-without-resolve -- external Telegram invoice link -->
+				<a
+					class="btn btn-block btn-primary"
+					href={starsPending.invoiceUrl}
+					target="_blank"
+					rel="noreferrer"
+				>
+					Open the Stars invoice
+				</a>
+				<!-- eslint-enable svelte/no-navigation-without-resolve -->
+
+				<form method="POST" action="?/checkStars">
+					<input type="hidden" name="paymentId" value={starsPending.paymentId} />
+					<Button type="submit" block outline>I have paid</Button>
+				</form>
+
+				{#if data.mock}
+					<form method="POST" action="?/simulateStars">
+						<input type="hidden" name="paymentId" value={starsPending.paymentId} />
+						<Button type="submit" block variant="ghost" size="sm">
+							Simulate the Stars payment (demo)
+						</Button>
+					</form>
+				{/if}
+			</section>
+		{:else if !data.soldOut}
 			<div
 				class="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-[1000] border-t border-base-300/70 bg-base-100/90 px-4 py-3 backdrop-blur-xl md:static md:z-auto md:border-0 md:bg-transparent md:p-0 md:backdrop-blur-none"
 			>
@@ -275,7 +336,11 @@
 					>
 						{#key $formData.paymentMethod}
 							<span in:fly={{ y: 8, duration: 220 }}
-								>Pay {total}{$formData.paymentMethod === 'tether' ? ' with USDT' : ''}</span
+								>Pay {total}{$formData.paymentMethod === 'tether'
+									? ' with USDT'
+									: $formData.paymentMethod === 'telegram_stars'
+										? ' with Stars'
+										: ''}</span
 							>
 						{/key}
 					</Button>

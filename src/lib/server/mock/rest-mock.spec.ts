@@ -40,6 +40,14 @@ describe('rest-mock routing', () => {
 		);
 		expect(route?.name).toBe('coingecko.simplePrice');
 	});
+
+	it('matches the Telegram invoice endpoint', () => {
+		const route = findMockRoute(
+			new URL('https://api.telegram.org/bot123:token/createInvoiceLink'),
+			'POST'
+		);
+		expect(route?.name).toBe('telegram.createInvoiceLink');
+	});
 });
 
 describe('rest-mock responses', () => {
@@ -86,6 +94,21 @@ describe('rest-mock responses', () => {
 
 		expect(response.status).toBe(501);
 		expect(body.error).toBe('not_mocked');
+	});
+
+	it('returns a t.me invoice link for Telegram', async () => {
+		const response = await handleMockRequest(
+			new Request('https://api.telegram.org/bot123:token/createInvoiceLink', {
+				method: 'POST',
+				headers: { 'content-type': 'application/json' },
+				body: JSON.stringify({ payload: 'gobento:pay-1:acc-1' })
+			})
+		);
+		const body = await response.json();
+
+		expect(response.status).toBe(200);
+		expect(body.ok).toBe(true);
+		expect(body.result).toContain('https://t.me/');
 	});
 });
 

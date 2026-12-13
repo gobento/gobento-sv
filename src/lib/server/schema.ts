@@ -473,7 +473,7 @@ export const payments = pgTable('payments', {
 	currency: text('currency').notNull(),
 	amountUsdt: doublePrecision('amount_usdt'), // Store USDT amount separately
 	paymentMethod: text('payment_method', {
-		enum: ['iban', 'tether']
+		enum: ['iban', 'tether', 'telegram_stars']
 	}).notNull(),
 	feeAmount: doublePrecision('fee_amount').notNull(),
 	businessAmount: doublePrecision('business_amount').notNull(),
@@ -485,6 +485,8 @@ export const payments = pgTable('payments', {
 	ibanReference: text('iban_reference'),
 	tetherTxHash: text('tether_tx_hash'),
 	tetherFromAddress: text('tether_from_address'),
+	// Telegram Stars charge id, set by the bot after a successful payment.
+	telegramChargeId: text('telegram_charge_id'),
 	isMock: boolean('is_mock').notNull().default(false),
 	reservationId: text('reservation_id').references(() => reservations.id, {
 		onDelete: 'set null'
@@ -543,6 +545,10 @@ export const monthlySettlements = pgTable('monthly_settlements', {
 	tetherTotalAmount: doublePrecision('tether_total_amount').notNull().default(0),
 	tetherPaymentCount: integer('tether_payment_count').notNull().default(0),
 
+	telegramTotalAmount: doublePrecision('telegram_total_amount').notNull().default(0),
+	telegramPaymentCount: integer('telegram_payment_count').notNull().default(0),
+	telegramCurrency: text('telegram_currency'), // XTR
+
 	status: text('status', {
 		enum: ['pending', 'processing', 'paid', 'failed', 'partially_paid']
 	})
@@ -575,7 +581,9 @@ export const settlementPayments = pgTable('settlement_payments', {
 		.unique(), // Each payment can only be in one settlement
 	businessAmount: doublePrecision('business_amount').notNull(),
 	currency: text('currency').notNull(),
-	paymentMethod: text('payment_method', { enum: ['iban', 'tether'] }).notNull(),
+	paymentMethod: text('payment_method', {
+		enum: ['iban', 'tether', 'telegram_stars']
+	}).notNull(),
 	addedAt: timestamp('added_at', { withTimezone: true }).notNull().defaultNow()
 });
 
@@ -591,7 +599,9 @@ export const paymentAttempts = pgTable('payment_attempts', {
 	businessAccountId: text('business_account_id').references(() => accounts.id, {
 		onDelete: 'set null'
 	}),
-	paymentMethod: text('payment_method', { enum: ['iban', 'tether'] }).notNull(),
+	paymentMethod: text('payment_method', {
+		enum: ['iban', 'tether', 'telegram_stars']
+	}).notNull(),
 	amount: doublePrecision('amount'),
 	currency: text('currency'),
 	// Lifecycle outcome of this individual attempt.

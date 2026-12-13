@@ -58,7 +58,7 @@ export class SettlementService {
 						businessAccountId: payment.businessAccountId,
 						month,
 						year,
-						ibanCurrency: payment.currency,
+						ibanCurrency: payment.paymentMethod === 'iban' ? payment.currency : null,
 						status: 'pending'
 					})
 					.returning();
@@ -94,6 +94,16 @@ export class SettlementService {
 					.set({
 						tetherTotalAmount: settlement.tetherTotalAmount + businessAmountUsdt,
 						tetherPaymentCount: settlement.tetherPaymentCount + 1,
+						updatedAt: new Date()
+					})
+					.where(eq(monthlySettlements.id, settlement.id));
+			} else if (payment.paymentMethod === 'telegram_stars') {
+				await tx
+					.update(monthlySettlements)
+					.set({
+						telegramTotalAmount: settlement.telegramTotalAmount + payment.businessAmount,
+						telegramPaymentCount: settlement.telegramPaymentCount + 1,
+						telegramCurrency: payment.currency,
 						updatedAt: new Date()
 					})
 					.where(eq(monthlySettlements.id, settlement.id));

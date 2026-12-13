@@ -4,6 +4,7 @@ import { payments, businessWallets, reservations, paymentAttempts } from '#lib/s
 import { eq, and } from 'drizzle-orm';
 import { TetherService, platformWalletAddress } from './tether';
 import { ZarinpalService } from './zarinpal';
+import { createStarsInvoice } from '#lib/server/telegram/stars.js';
 import { CurrencyService } from './currency';
 import { SettlementService } from './settlement';
 
@@ -21,7 +22,7 @@ export class PaymentHandler {
 			offerId?: string | null;
 			userAccountId?: string | null;
 			businessAccountId?: string | null;
-			paymentMethod: 'iban' | 'tether';
+			paymentMethod: 'iban' | 'tether' | 'telegram_stars';
 			amount?: number | null;
 			currency?: string | null;
 			outcome: 'initiated' | 'redirected' | 'switched' | 'failed' | 'cancelled' | 'completed';
@@ -53,8 +54,11 @@ export class PaymentHandler {
 	/**
 	 * Calculate platform fee (round UP to ensure we cover costs)
 	 */
-	private static calculateFee(amount: number, paymentMethod: 'iban' | 'tether'): number {
-		const feePercentage = paymentMethod === 'iban' ? 0.05 : 0.03; // 5% for IBAN, 3% for Tether
+	private static calculateFee(
+		amount: number,
+		paymentMethod: 'iban' | 'tether' | 'telegram_stars'
+	): number {
+		const feePercentage = paymentMethod === 'tether' ? 0.03 : 0.05; // 3% for Tether, 5% for the rest
 		const fee = amount * feePercentage;
 
 		// Round fee UP to 2 decimal places
@@ -85,7 +89,7 @@ export class PaymentHandler {
 		businessAccountId: string;
 		amount: number;
 		currency: string;
-		paymentMethod: 'iban' | 'tether';
+		paymentMethod: 'iban' | 'tether' | 'telegram_stars';
 		pickupDate: Date;
 		metadata?: { email?: string } & Record<string, unknown>;
 	}): Promise<{
@@ -735,5 +739,223 @@ export class PaymentHandler {
 				error: error instanceof Error ? error.message : 'Unknown error'
 			};
 		}
+	}
+
+	/**
+	 * Start a Telegram Stars payment: create the pending record and ask the
+	 * Bot API for an invoice link. The bot confirms the charge later through
+	 * {@link completeStarsPayment}.
+	 */
+	static async initiateStarsPayment(params: {
+		offerId: string;
+		userAccountId: string;
+		businessAccountId: string;
+		/** Price in Stars (the invoice amount). */
+		stars: number;
+		/** USDT equivalent, kept for settlement reporting. */
+		amountUsdt: number;
+		title: string;
+		description: string;
+		pickupDate: Date;
+		metadata?: Record<string, unknown>;
+	}): Promise<{
+		success: boolean;
+		paymentId?: string;
+		invoiceUrl?: string;
+		error?: string;
+	}> {
+		try {
+			const feeAmount = this.calculateFee(params.stars, 'telegram_stars');
+			const businessAmount = this.calculateBusinessAmount(params.stars, feeAmount);
+
+			const [payment] = await db
+				.insert(payments)
+				.values({
+					id: crypto.randomUUID(),
+					offerId: params.offerId,
+					userAccountId: params.userAccountId,
+					businessAccountId: params.businessAccountId,
+					amount: params.stars,
+					currency: 'XTR',
+					amountUsdt: params.amountUsdt,
+					paymentMethod: 'telegram_stars',
+					feeAmount,
+					businessAmount,
+					status: 'pending',
+					payoutStatus: 'pending_payout',
+					metadata: JSON.stringify({
+						...params.metadata,
+						pickupDate: params.pickupDate.toISOString(),
+						stars: params.stars,
+						calculatedAt: new Date().toISOString()
+					}),
+					expiresAt: new Date(Date.now() + 30 * 60 * 1000)
+				})
+				.returning();
+
+			await this.logAttempt({
+				paymentId: payment.id,
+				offerId: params.offerId,
+				userAccountId: params.userAccountId,
+				businessAccountId: params.businessAccountId,
+				paymentMethod: 'telegram_stars',
+				amount: params.stars,
+				currency: 'XTR',
+				outcome: 'initiated'
+			});
+
+			const invoice = await createStarsInvoice({
+				title: params.title,
+				description: params.description,
+				paymentId: payment.id,
+				userAccountId: params.userAccountId,
+				stars: params.stars
+			});
+
+			if (!invoice.ok) {
+				await db
+					.update(payments)
+					.set({ status: 'failed', errorMessage: invoice.error })
+					.where(eq(payments.id, payment.id));
+				await this.logAttempt({
+					paymentId: payment.id,
+					offerId: params.offerId,
+					userAccountId: params.userAccountId,
+					businessAccountId: params.businessAccountId,
+					paymentMethod: 'telegram_stars',
+					amount: params.stars,
+					currency: 'XTR',
+					outcome: 'failed',
+					reason: invoice.error
+				});
+				return { success: false, error: invoice.error };
+			}
+
+			await db.update(payments).set({ status: 'processing' }).where(eq(payments.id, payment.id));
+
+			return { success: true, paymentId: payment.id, invoiceUrl: invoice.url };
+		} catch (error) {
+			console.error('Stars payment initiation error:', error);
+			return {
+				success: false,
+				error: error instanceof Error ? error.message : 'Unknown error'
+			};
+		}
+	}
+
+	/**
+	 * The bot reports a successful Stars charge: mark the payment completed
+	 * and create the reservation. Idempotent, so a repeated callback is safe.
+	 */
+	static async completeStarsPayment(params: {
+		paymentId: string;
+		userAccountId?: string;
+		chargeId: string;
+		amount: number;
+	}): Promise<{
+		success: boolean;
+		reservationId?: string;
+		alreadyCompleted?: boolean;
+		error?: string;
+	}> {
+		try {
+			const result = await db.transaction(async (tx) => {
+				const [payment] = await tx
+					.select()
+					.from(payments)
+					.where(eq(payments.id, params.paymentId))
+					.for('update') // Locks the row
+					.limit(1);
+
+				if (!payment) return { success: false, error: 'Payment not found' };
+				if (payment.paymentMethod !== 'telegram_stars') {
+					return { success: false, error: 'Not a Telegram Stars payment' };
+				}
+				if (params.userAccountId && payment.userAccountId !== params.userAccountId) {
+					return { success: false, error: 'Payment belongs to another account' };
+				}
+				if (payment.status === 'completed') {
+					return {
+						success: true,
+						alreadyCompleted: true,
+						reservationId: payment.reservationId ?? undefined
+					};
+				}
+				if (payment.status !== 'pending' && payment.status !== 'processing') {
+					return { success: false, error: `Payment is ${payment.status}` };
+				}
+				if (Math.round(payment.amount) !== Math.round(params.amount)) {
+					return { success: false, error: 'The charged amount does not match the invoice' };
+				}
+
+				await tx
+					.update(payments)
+					.set({
+						status: 'completed',
+						telegramChargeId: params.chargeId,
+						completedAt: new Date(),
+						payoutStatus: 'queued_for_payout'
+					})
+					.where(eq(payments.id, params.paymentId));
+
+				await this.logAttempt(
+					{
+						paymentId: payment.id,
+						offerId: payment.offerId,
+						userAccountId: payment.userAccountId,
+						businessAccountId: payment.businessAccountId,
+						paymentMethod: 'telegram_stars',
+						amount: payment.amount,
+						currency: payment.currency,
+						outcome: 'completed'
+					},
+					tx
+				);
+
+				const metadata = payment.metadata ? JSON.parse(payment.metadata) : {};
+				const pickupDate = metadata.pickupDate ? new Date(metadata.pickupDate) : new Date();
+
+				const reservationResult = await this.createReservation(tx, {
+					paymentId: payment.id,
+					offerId: payment.offerId,
+					userAccountId: payment.userAccountId,
+					pickupDate
+				});
+
+				if (!reservationResult.success) {
+					console.error('Failed to create reservation:', reservationResult.error);
+				}
+
+				return { success: true, reservationId: reservationResult.reservationId };
+			});
+
+			// After commit, so the settlement sees the payment as completed.
+			if (result.success && !result.alreadyCompleted) await this.addToSettlement(params.paymentId);
+			return result;
+		} catch (error) {
+			console.error('Stars payment completion error:', error);
+			return {
+				success: false,
+				error: error instanceof Error ? error.message : 'Unknown error'
+			};
+		}
+	}
+
+	/** Status of a Stars payment for the waiting screen (only for its owner). */
+	static async starsPaymentStatus(
+		paymentId: string,
+		userAccountId: string
+	): Promise<{ status: string; reservationId?: string } | null> {
+		const [payment] = await db
+			.select({
+				status: payments.status,
+				reservationId: payments.reservationId,
+				userAccountId: payments.userAccountId
+			})
+			.from(payments)
+			.where(and(eq(payments.id, paymentId), eq(payments.paymentMethod, 'telegram_stars')))
+			.limit(1);
+		if (!payment || payment.userAccountId !== userAccountId) return null;
+		return { status: payment.status, reservationId: payment.reservationId ?? undefined };
 	}
 }

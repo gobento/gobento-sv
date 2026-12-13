@@ -87,6 +87,17 @@ export const mockRoutes: MockRoute[] = [
 			}
 			return json(prices);
 		}
+	},
+	{
+		name: 'telegram.createInvoiceLink',
+		match: (url, method) => method === 'POST' && url.pathname.endsWith('/createInvoiceLink'),
+		handle: async (request) => {
+			const body = (await request.json().catch(() => ({}))) as { payload?: string };
+			return json({
+				ok: true,
+				result: `https://t.me/$mock-invoice?start=${encodeURIComponent(body.payload ?? 'invoice')}`
+			});
+		}
 	}
 ];
 
