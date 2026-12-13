@@ -16,7 +16,7 @@
 	import { onMount, onDestroy } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { browser } from '$app/env';
-	import { Map, TileLayer, Marker } from 'sveaflet';
+	import OfferMap from '#lib/components/maps/OfferMap.svelte';
 	import BaseLayout from '#lib/components/layout/BaseLayout.svelte';
 	import PriceDisplay from '#lib/components/ui/PriceDisplay.svelte';
 	import OptimizedLogoImage from '#lib/components/images/OptimizedLogoImage.svelte';
@@ -248,13 +248,6 @@
 		return [51.1657, 10.4515]; // Germany center
 	});
 
-	const customMarkerHtml = (color: string) => `
-		<div class="relative size-10 cursor-pointer">
-			<div class="absolute top-1/2 left-1/2 size-10 rounded-full -translate-x-1/2 -translate-y-1/2 rotate-[-45deg] border-[3px] border-white shadow-lg" style="background-color: ${color}; border-radius: 50% 50% 50% 0;"></div>
-			<div class="absolute top-1/2 left-1/2 size-4 bg-white rounded-full -translate-x-1/2 -translate-y-1/2"></div>
-		</div>
-	`;
-
 	const activeFilterCount = $derived(selectedTypes.includes('all') ? 0 : selectedTypes.length);
 
 	const timeRemaining = $derived(
@@ -377,45 +370,27 @@
 			title="No matching offers found"
 			description="No offers with location data available. Try adjusting your filters."
 		/>
-	{:else if browser}
+	{:else}
 		<!-- Map View -->
 		<div class="relative overflow-hidden rounded-xl border border-base-300">
 			<div class="h-[calc(100dvh-21rem)] min-h-56 w-full md:h-[calc(100dvh-17.5rem)]">
-				<Map
-					options={{
-						center: mapCenter,
-						zoom: selectedLocation ? 13 : 11,
-						minZoom: 1,
-						maxZoom: 18
+				<OfferMap
+					offers={mapOffers.map((offer) => ({
+						id: offer.id,
+						lat: offer.location!.latitude,
+						lon: offer.location!.longitude
+					}))}
+					center={mapCenter}
+					zoom={selectedLocation ? 13 : 11}
+					userLocation={selectedLocation
+						? { lat: selectedLocation.lat, lon: selectedLocation.lon }
+						: null}
+					onselect={(id) => {
+						const offer = mapOffers.find((candidate) => candidate.id === id);
+						if (offer) openBottomSheet(offer);
 					}}
 					class="h-full w-full"
-				>
-					<TileLayer
-						url={'https://tile.openstreetmap.org/{z}/{x}/{y}.png'}
-						attribution="&copy; <a href='https://www.openstreetmap.org/copyright'>OpenStreetMap</a> contributors"
-					/>
-
-					<!-- User location marker -->
-					{#if selectedLocation}
-						<Marker
-							latLng={[selectedLocation.lat, selectedLocation.lon]}
-							width={40}
-							height={40}
-							html={customMarkerHtml('#10b981')}
-						/>
-					{/if}
-
-					<!-- Business markers -->
-					{#each mapOffers as offer (offer.id)}
-						<Marker
-							latLng={[offer.location!.latitude, offer.location!.longitude]}
-							width={40}
-							height={40}
-							html={customMarkerHtml('#570df8')}
-							onclick={() => openBottomSheet(offer)}
-						/>
-					{/each}
-				</Map>
+				/>
 			</div>
 
 			<!-- Map legend -->

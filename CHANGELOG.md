@@ -18,6 +18,7 @@ All notable changes to GoBento are documented in this file. The format is based 
 ### Changed
 
 - Faster, shorter page transitions and staggered lists that no longer wait seconds on long pages.
+- Maps and analytics charts load after the screen, so the page appears first and fills in.
 - One title scale, page width and card style across the app.
 - Every dependency updated to its latest release; TypeScript stays on 6.0.3.
 - Formatting and linting now run through `bun fmt` and `bun lint` (`bun run fmt`, `bun run lint`).

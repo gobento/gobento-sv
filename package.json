@@ -75,7 +75,6 @@
 		"postgres": "4.3.0",
 		"satori": "0.64.3",
 		"sharp": "0.35.6",
-		"sveaflet": "0.1.5",
 		"svelte": "5.60.2",
 		"svelte-check": "^4.8.0",
 		"sveltekit-superforms": "3.1.0",

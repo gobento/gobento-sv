@@ -10,11 +10,8 @@
 		rangeLabel,
 		type AnalyticsDays
 	} from '#lib/analytics.js';
-	import { formatDate, formatDayMonth } from '#lib/dates.js';
 	import type { PageData } from './$types';
 	import { enhance } from '$app/forms';
-	import { Chart, Svg, Area, Axis, Highlight, Tooltip } from 'layerchart';
-	import { scaleTime, scaleLinear } from 'd3-scale';
 	import IconDownload from '~icons/fluent/arrow-download-24-regular';
 	import IconBox from '~icons/fluent/box-24-regular';
 	import IconMoney from '~icons/fluent/money-24-regular';
@@ -28,6 +25,14 @@
 	import Segmented from '#lib/components/ui/Segmented.svelte';
 
 	let { data }: { data: PageData } = $props();
+
+	// Charts are code-split: the page shell paints before layerchart arrives.
+	const trendChart = import('#lib/components/analytics/TrendChart.svelte').then(
+		(module) => module.default
+	);
+	const peakHoursChart = import('#lib/components/analytics/PeakHoursChart.svelte').then(
+		(module) => module.default
+	);
 
 	const reservationsData = $derived(
 		data.reservationsData.map((row) => ({
@@ -158,45 +163,15 @@
 		<Card class="animate-soft-pop stagger" style="--i: {0}">
 			<h2 class="mb-4 text-base font-semibold">Reservations over time</h2>
 			{#if reservationsData.length > 0}
-				<div class="h-56 sm:h-64">
-					<Chart
-						data={reservationsData}
-						x="date"
-						xScale={scaleTime()}
-						y="count"
-						yScale={scaleLinear()}
-						yDomain={[0, null]}
-						yNice
-						padding={{ left: 16, bottom: 24, top: 8 }}
-						tooltipContext={{ mode: 'bisect-x' }}
-					>
-						<Svg>
-							<Area line={{ class: 'stroke-primary stroke-2' }} fill="transparent" />
-							<Axis
-								placement="left"
-								grid
-								rule={{ class: 'stroke-base-content/10' }}
-								labelProps={{ class: 'text-xs fill-base-content/60' }}
-							/>
-							<Axis
-								placement="bottom"
-								format={formatDayMonth}
-								rule={{ class: 'stroke-base-content/10' }}
-								labelProps={{ class: 'text-xs fill-base-content/60' }}
-							/>
-							<Highlight points lines />
-						</Svg>
-						<Tooltip.Root>
-							{#snippet children({ data: point })}
-								<Tooltip.Header>{formatDate(point.date)}</Tooltip.Header>
-								<Tooltip.List>
-									<Tooltip.Item label="Reservations" value={point.count} />
-									<Tooltip.Item label="Revenue" value={`€${euro(point.revenue, 2)}`} />
-								</Tooltip.List>
-							{/snippet}
-						</Tooltip.Root>
-					</Chart>
-				</div>
+				{#await trendChart}
+					<div class="h-56 w-full skeleton sm:h-64"></div>
+				{:then TrendChart}
+					<TrendChart data={reservationsData} metric="count" />
+				{:catch}
+					<p class="py-16 text-center text-sm text-base-content/50">
+						The chart could not be loaded.
+					</p>
+				{/await}
 			{:else}
 				<p class="py-16 text-center text-sm text-base-content/50">
 					No reservations in the last {data.days} days yet.
@@ -207,45 +182,15 @@
 		<Card class="animate-soft-pop stagger" style="--i: {1}">
 			<h2 class="mb-4 text-base font-semibold">Revenue over time</h2>
 			{#if reservationsData.length > 0}
-				<div class="h-56 sm:h-64">
-					<Chart
-						data={reservationsData}
-						x="date"
-						xScale={scaleTime()}
-						y="revenue"
-						yScale={scaleLinear()}
-						yDomain={[0, null]}
-						yNice
-						padding={{ left: 16, bottom: 24, top: 8 }}
-						tooltipContext={{ mode: 'bisect-x' }}
-					>
-						<Svg>
-							<Area line={{ class: 'stroke-success stroke-2' }} fill="transparent" />
-							<Axis
-								placement="left"
-								grid
-								rule={{ class: 'stroke-base-content/10' }}
-								labelProps={{ class: 'text-xs fill-base-content/60' }}
-								format={(value: number) => `€${euro(value)}`}
-							/>
-							<Axis
-								placement="bottom"
-								format={formatDayMonth}
-								rule={{ class: 'stroke-base-content/10' }}
-								labelProps={{ class: 'text-xs fill-base-content/60' }}
-							/>
-							<Highlight points lines />
-						</Svg>
-						<Tooltip.Root>
-							{#snippet children({ data: point })}
-								<Tooltip.Header>{formatDate(point.date)}</Tooltip.Header>
-								<Tooltip.List>
-									<Tooltip.Item label="Revenue" value={`€${euro(point.revenue, 2)}`} />
-								</Tooltip.List>
-							{/snippet}
-						</Tooltip.Root>
-					</Chart>
-				</div>
+				{#await trendChart}
+					<div class="h-56 w-full skeleton sm:h-64"></div>
+				{:then TrendChart}
+					<TrendChart data={reservationsData} metric="revenue" color="success" />
+				{:catch}
+					<p class="py-16 text-center text-sm text-base-content/50">
+						The chart could not be loaded.
+					</p>
+				{/await}
 			{:else}
 				<p class="py-16 text-center text-sm text-base-content/50">
 					No revenue in the last {data.days} days yet.
@@ -259,42 +204,15 @@
 				Peak pickup hours
 			</h2>
 			{#if data.peakHoursData.length > 0}
-				<div class="h-56 sm:h-64">
-					<Chart
-						data={data.peakHoursData}
-						x="hour"
-						y="pickups"
-						yScale={scaleLinear()}
-						yDomain={[0, null]}
-						yNice
-						padding={{ left: 16, bottom: 24, top: 8, right: 8 }}
-						tooltipContext={{ mode: 'bisect-x' }}
-					>
-						<Svg>
-							<Area line={{ class: 'stroke-info stroke-2' }} fill="transparent" />
-							<Axis
-								placement="left"
-								grid
-								rule={{ class: 'stroke-base-content/10' }}
-								labelProps={{ class: 'text-xs fill-base-content/60' }}
-							/>
-							<Axis
-								placement="bottom"
-								rule={{ class: 'stroke-base-content/10' }}
-								labelProps={{ class: 'text-xs fill-base-content/60' }}
-							/>
-							<Highlight points lines />
-						</Svg>
-						<Tooltip.Root>
-							{#snippet children({ data: point })}
-								<Tooltip.Header>{point.hour}</Tooltip.Header>
-								<Tooltip.List>
-									<Tooltip.Item label="Pickups" value={point.pickups} />
-								</Tooltip.List>
-							{/snippet}
-						</Tooltip.Root>
-					</Chart>
-				</div>
+				{#await peakHoursChart}
+					<div class="h-56 w-full skeleton sm:h-64"></div>
+				{:then PeakHoursChart}
+					<PeakHoursChart data={data.peakHoursData} />
+				{:catch}
+					<p class="py-16 text-center text-sm text-base-content/50">
+						The chart could not be loaded.
+					</p>
+				{/await}
 			{:else}
 				<p class="py-16 text-center text-sm text-base-content/50">No pickups in this period.</p>
 			{/if}
