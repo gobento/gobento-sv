@@ -3,6 +3,8 @@ import html
 import re
 from typing import Final
 
+from settings.config import APP_URL
+
 # The website links here with ?start=err_<reference>; Telegram allows [A-Za-z0-9_-]{1,64}.
 _ERROR_PAYLOAD: Final = re.compile(r"^err_([A-Za-z0-9-]{1,60})$")
 
@@ -51,3 +53,66 @@ def admin_header(name: str, username: str | None, user_id: int, reference: str |
 ADMIN_HINT: Final = "Reply to a customer's message to answer them."
 REPLY_SENT: Final = "✓ Sent"
 REPLY_UNKNOWN: Final = "Reply to one of the forwarded customer messages to answer."
+
+
+def payment_hello(language: str) -> str:
+    """Greeting of the payments bot: open the app or support it with Stars."""
+    if language == "de":
+        return (
+            "Willkommen bei GoBento! 🍱\n\n"
+            "Hier kannst du Zahlungen mit Telegram Stars abschließen und das Projekt unterstützen.\n\n"
+            "Öffne die App, um Essen in deiner Nähe zu retten."
+        )
+    return (
+        "Welcome to GoBento! 🍱\n\n"
+        "Complete Telegram Stars payments here and support the project.\n\n"
+        "Open the app to rescue food near you."
+    )
+
+
+def paysupport(language: str) -> str:
+    if language == "de":
+        return (
+            "Bei Problemen mit einer Zahlung wende dich bitte über /start an unser Team. "
+            "Wir helfen dir und erstatten Stars-Fehler, wenn etwas doppelt abgebucht wurde."
+        )
+    return (
+        "For payment problems, reach the team via /start. "
+        "We will help and refund Stars if something was charged twice."
+    )
+
+
+def terms(language: str) -> str:
+    label = "Nutzungsbedingungen" if language == "de" else "Terms of service"
+    return f"{label}: {APP_URL}/terms-of-service"
+
+
+def privacy(language: str) -> str:
+    label = "Datenschutzerklärung" if language == "de" else "Privacy policy"
+    return f"{label}: {APP_URL}/privacy-policy"
+
+
+def stars_received(language: str, amount: int) -> str:
+    if language == "de":
+        return f"⭐ Danke! {amount} Stars erhalten. Deine Bestellung ist jetzt aktiv."
+    return f"⭐ Thank you! {amount} Stars received. Your order is active now."
+
+
+def stars_failed(language: str) -> str:
+    if language == "de":
+        return (
+            "Deine Zahlung kam an, aber wir konnten die Bestellung noch nicht bestätigen. "
+            "Bitte wende dich mit dieser Nachricht an den Support."
+        )
+    return (
+        "Your payment arrived, but we could not confirm the order yet. "
+        "Please contact support with this message."
+    )
+
+
+def set_cmd_done(display_name: str) -> str:
+    return f"✅ Profile photo, name („{display_name}“) and descriptions updated!"
+
+
+def set_cmd_failed(errors: list[str]) -> str:
+    return "⚠️ Not everything could be set:\n" + "\n".join(errors)
