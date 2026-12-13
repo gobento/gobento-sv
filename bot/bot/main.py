@@ -16,15 +16,22 @@ from handlers import register_handlers
 from settings.config import ADMINS, APP_URL, DATA_PATH, ROLE, TOKEN
 from store import Store
 
-DISPLAY_NAME: Final = "GoBento Support"
-DESCRIPTION: Final[dict[str, str]] = {
-    "en": "Questions about an order, your account or an error in GoBento? Write to us here; the team answers in this chat.",
-    "de": "Fragen zu einer Bestellung, deinem Konto oder einem Fehler in GoBento? Schreib uns hier; das Team antwortet in diesem Chat.",
-}
-SHORT_DESCRIPTION: Final[dict[str, str]] = {
-    "en": "GoBento support: we answer right here.",
-    "de": "GoBento-Support: Wir antworten direkt hier.",
-}
+if ROLE == "payments":
+    import bot_profile
+
+    DISPLAY_NAME: Final = bot_profile.BOT_DISPLAY_NAME
+    DESCRIPTION: Final[dict[str, str]] = bot_profile.DESCRIPTION
+    SHORT_DESCRIPTION: Final[dict[str, str]] = bot_profile.SHORT_DESCRIPTION
+else:
+    DISPLAY_NAME: Final = "GoBento Support"
+    DESCRIPTION: Final[dict[str, str]] = {
+        "en": "Questions about an order, your account or an error in GoBento? Write to us here; the team answers in this chat.",
+        "de": "Fragen zu einer Bestellung, deinem Konto oder einem Fehler in GoBento? Schreib uns hier; das Team antwortet in diesem Chat.",
+    }
+    SHORT_DESCRIPTION: Final[dict[str, str]] = {
+        "en": "GoBento support: we answer right here.",
+        "de": "GoBento-Support: Wir antworten direkt hier.",
+    }
 
 
 async def post_init(app: Application) -> None:
