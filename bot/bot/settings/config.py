@@ -13,3 +13,9 @@ ADMINS: Final[List[int]] = loads(getenv("ADMINS", "[]"))
 # SQLite file that remembers which forwarded message belongs to which customer.
 DATA_PATH: Final[str] = getenv("DATA_PATH", "./data")
 APP_URL: Final[str] = getenv("APP_URL", "https://gobento-sv.vercel.app").rstrip("/")
+# "support" relays customer messages, "payments" handles Telegram Stars checkouts.
+ROLE: Final[str] = getenv("ROLE", "support")
+# Shared with the web app: it authorises the successful-payment callback.
+PAYMENT_WEBHOOK_SECRET: Final[str] = getenv("PAYMENT_WEBHOOK_SECRET", "")
+# Folder with the bot artwork used by /set_cmd.
+ASSETS_PATH: Final[str] = getenv("ASSETS_PATH", "./assets")

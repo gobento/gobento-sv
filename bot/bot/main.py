@@ -7,13 +7,13 @@ arrives with the customer's first hello.
 import logging
 from typing import Final
 
-from telegram import BotCommand, Update
+from telegram import BotCommand, BotCommandScopeChat, MenuButtonWebApp, Update, WebAppInfo
 from telegram.constants import ParseMode
 from telegram.error import TelegramError
 from telegram.ext import Application, ApplicationBuilder, Defaults
 
 from handlers import register_handlers
-from settings.config import DATA_PATH, TOKEN
+from settings.config import ADMINS, APP_URL, DATA_PATH, ROLE, TOKEN
 from store import Store
 
 DISPLAY_NAME: Final = "GoBento Support"
@@ -31,8 +31,43 @@ async def post_init(app: Application) -> None:
     app.bot_data["store"] = Store(DATA_PATH)
     bot = app.bot
     await bot.delete_webhook(drop_pending_updates=False)
-    await bot.set_my_commands([BotCommand("start", "Contact GoBento support")])
-    await bot.set_my_commands([BotCommand("start", "GoBento-Support kontaktieren")], language_code="de")
+
+    en = [BotCommand("start", "Open GoBento")]
+    de = [BotCommand("start", "GoBento öffnen")]
+    if ROLE == "payments":
+        en += [
+            BotCommand("paysupport", "Payment support"),
+            BotCommand("terms", "Terms of use"),
+            BotCommand("privacy", "Privacy policy"),
+        ]
+        de += [
+            BotCommand("paysupport", "Hilfe zu Zahlungen"),
+            BotCommand("terms", "Nutzungsbedingungen"),
+            BotCommand("privacy", "Datenschutz"),
+        ]
+    else:
+        en[0] = BotCommand("start", "Contact GoBento support")
+        de[0] = BotCommand("start", "GoBento-Support kontaktieren")
+    await bot.set_my_commands(en)
+    await bot.set_my_commands(de, language_code="de")
+
+    # The branding command is only listed for the team.
+    admin_commands = en + [BotCommand("set_cmd", "Set photo, name and description")]
+    for admin_id in ADMINS:
+        try:
+            await bot.set_my_commands(
+                admin_commands, scope=BotCommandScopeChat(chat_id=admin_id)
+            )
+        except TelegramError as e:
+            logging.warning("Could not set the command menu for admin %s: %s", admin_id, e)
+
+    try:
+        await bot.set_chat_menu_button(
+            menu_button=MenuButtonWebApp(text="GoBento", web_app=WebAppInfo(url=APP_URL))
+        )
+    except TelegramError as e:
+        logging.warning("Could not set the menu button: %s", e)
+
     # Name and descriptions are rate-limited by Telegram, so only touch them when they differ.
     for language, code in (("en", None), ("de", "de")):
         try:
