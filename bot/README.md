@@ -35,5 +35,6 @@ persistent `DATA_PATH`. After pulling new code, restart it: the code is only rea
 Each admin has to press Start in the bot once, otherwise Telegram does not let the bot message them.
 
 The payments bot runs from the same checkout with its own environment file (`ROLE=payments`,
-`TELEGRAM`, `PAYMENT_WEBHOOK_SECRET`, a separate `DATA_PATH`) and its own service, so the support bot
-keeps answering. The web app needs the same bot token and webhook secret in its environment.
+`TELEGRAM_STARS_BOT_TOKEN`, `TELEGRAM_STARS_WEBHOOK_SECRET`, a separate `DATA_PATH`) and its own
+service, so the support bot keeps answering. The web app reads the same two names from its own
+environment.
