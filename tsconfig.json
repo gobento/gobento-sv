@@ -5,6 +5,6 @@
 		"strict": true,
 		"types": ["$app/types"]
 	},
-	"include": ["src", "test", "*"],
-	"exclude": ["src/service-worker", "src/service-worker.js"]
+	"include": ["src", "test", "scripts", "*"],
+	"exclude": ["src/service-worker", "src/service-worker.ts"]
 }

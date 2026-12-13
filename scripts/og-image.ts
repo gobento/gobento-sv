@@ -1,5 +1,5 @@
 // Renders the branded social card (static/og.png) with headless Chromium.
-// Run with: bun scripts/og-image.mjs
+// Run with: bun scripts/og-image.ts
 import { chromium } from '@playwright/test';
 import sharp from 'sharp';
 import { readdirSync, readFileSync } from 'node:fs';
@@ -102,7 +102,7 @@ await page.evaluate(() => document.fonts.ready);
 
 // Report whether the bundled woff2 carries multiple weights (variable font).
 const widths = await page.evaluate(() => {
-	const measure = (weight) => {
+	const measure = (weight: number) => {
 		const s = document.createElement('span');
 		s.style.cssText = `font: ${weight} 40px Nunito; position:absolute; visibility:hidden; white-space:nowrap;`;
 		s.textContent = 'GoBento';

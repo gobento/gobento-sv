@@ -52,6 +52,7 @@
         "eslint-plugin-svelte": "3.24.1",
         "ethers": "6.17.0",
         "globals": "17.15.0",
+        "jiti": "^2.7.0",
         "jsqr": "1.4.0",
         "layerchart": "2.16.0",
         "leaflet": "1.9.4",
