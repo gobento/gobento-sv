@@ -192,11 +192,11 @@
 	</a>
 
 	<!-- Offer Name -->
-	<h1 class="px-6 pt-6 text-3xl leading-tight font-bold lg:text-4xl">
+	<h1 class="page-title px-4 pt-6 sm:px-4 sm:px-6">
 		{data.offer.name}
 	</h1>
 
-	<div class="px-6">
+	<div class="px-4 sm:px-6">
 		<PriceDisplay
 			originalValue={data.offer.displayOriginalValue}
 			price={data.offer.displayPrice}
@@ -207,7 +207,7 @@
 
 	<!-- Pickup Location -->
 	{#if data.location}
-		<div class="px-6">
+		<div class="px-4 sm:px-6">
 			<LocationCard
 				name={data.location.name}
 				address={data.location.address}
@@ -220,7 +220,7 @@
 			/>
 		</div>
 	{:else}
-		<div class="flex items-center gap-3 px-6">
+		<div class="flex items-center gap-3 px-4 sm:px-6">
 			<div class="rounded-lg bg-linear-to-br from-primary/20 to-primary/10 p-2.5">
 				<IconStore class="size-6 text-primary" />
 			</div>
@@ -231,7 +231,7 @@
 		</div>
 	{/if}
 
-	<div class="px-6 pt-6">
+	<div class="px-4 pt-6 sm:px-6">
 		<!-- Status Card -->
 		<OfferStatusCard
 			isUser={data.isUser}
@@ -251,7 +251,7 @@
 	</div>
 
 	{#if data.isUser}
-		<div class="px-6 pt-6 pb-2">
+		<div class="px-4 pt-6 pb-2 sm:px-6">
 			<button
 				type="button"
 				class="btn w-full gap-2 btn-ghost text-base-content/60 btn-sm"

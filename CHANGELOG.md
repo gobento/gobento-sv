@@ -17,6 +17,8 @@ All notable changes to GoBento are documented in this file. The format is based 
 
 ### Changed
 
+- Faster, shorter page transitions and staggered lists that no longer wait seconds on long pages.
+- One title scale, page width and card style across the app.
 - Every dependency updated to its latest release; TypeScript stays on 6.0.3.
 - Formatting and linting now run through `bun fmt` and `bun lint` (`bun run fmt`, `bun run lint`).
 - The PWA plugin moved to its `withPwa()` API on `@vite-pwa/sveltekit` 2.

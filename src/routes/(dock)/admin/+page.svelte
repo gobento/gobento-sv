@@ -197,7 +197,7 @@
 
 	<div class="mb-8 grid gap-6 lg:grid-cols-2">
 		<!-- By status -->
-		<div class="card bg-base-100 shadow">
+		<div class="surface card">
 			<div class="card-body">
 				<h3 class="card-title text-base">Payments by status</h3>
 				<div class="flex flex-wrap gap-2">
@@ -213,7 +213,7 @@
 		</div>
 
 		<!-- By method -->
-		<div class="card bg-base-100 shadow">
+		<div class="surface card">
 			<div class="card-body">
 				<h3 class="card-title text-base">Payments by method</h3>
 				<div class="flex flex-wrap gap-4">
@@ -236,7 +236,7 @@
 
 	<!-- Completed by currency -->
 	{#if data.transactions.currencyBreakdown.length > 0}
-		<div class="card mb-8 bg-base-100 shadow">
+		<div class="surface card mb-8">
 			<div class="card-body">
 				<h3 class="card-title text-base">Completed revenue by currency</h3>
 				<div class="overflow-x-auto">
@@ -271,7 +271,7 @@
 	<h2 class="mb-3 flex items-center gap-2 text-lg font-semibold">
 		<IconReceipt class="size-5 text-primary" /> Payment attempts
 	</h2>
-	<div class="card bg-base-100 shadow">
+	<div class="surface card">
 		<div class="card-body">
 			<p class="text-sm text-base-content/60">
 				{data.attempts.total} logged attempts across every payment option tried.

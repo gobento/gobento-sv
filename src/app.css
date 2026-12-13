@@ -105,6 +105,7 @@
 
 	--animate-pop-in: pop-in 0.5s var(--ease-spring) both;
 	--animate-rise-in: rise-in 0.55s var(--ease-spring-soft) both;
+	--animate-page-in: fade-in 0.22s ease-out both;
 	--animate-fade-in: fade-in 0.3s ease-out both;
 	--animate-burst: celebrate-burst 0.6s var(--ease-spring) both;
 	--animate-float: float-y 3s ease-in-out infinite;
@@ -438,11 +439,11 @@
 }
 
 ::view-transition-old(page) {
-	animation: vt-out 0.14s ease-in both;
+	animation: vt-out 0.1s ease-in both;
 }
 
 ::view-transition-new(page) {
-	animation: vt-in 0.26s var(--ease-out-quint) both;
+	animation: vt-in 0.18s var(--ease-out-quint) both;
 }
 
 ::view-transition-old(root),
@@ -475,6 +476,11 @@
 
 	.page-narrow {
 		@apply mx-auto w-full max-w-2xl px-4 pt-5 pb-10 sm:px-6 md:pt-8;
+	}
+
+	/* One title scale for every page, whether it comes from PageHeader or a page. */
+	.page-title {
+		@apply text-2xl leading-tight font-extrabold tracking-tight sm:text-3xl;
 	}
 
 	/* Desktop sidebar link */
@@ -629,8 +635,9 @@
 }
 
 @utility stagger {
-	/* Use with an inline `--i` index: delays an entrance animation per item. */
-	animation-delay: calc(var(--i, 0) * 55ms);
+	/* Use with an inline `--i` index: delays an entrance animation per item.
+	   Capped so a long list never makes the last row wait seconds. */
+	animation-delay: calc(min(var(--i, 0), 8) * 45ms);
 }
 
 @media (prefers-reduced-motion: reduce) {

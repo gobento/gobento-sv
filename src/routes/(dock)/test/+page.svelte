@@ -86,7 +86,7 @@
 		</div>
 
 		<!-- Upload Form -->
-		<div class="card mb-4 bg-base-100 sm:mb-6">
+		<div class="surface card mb-4 sm:mb-6">
 			<div class="card-body p-4 sm:p-6">
 				<FileUpload
 					action="?/upload"
@@ -110,7 +110,7 @@
 			</div>
 
 			<!-- Uploaded Image Card -->
-			<div class="card mb-4 bg-base-100 sm:mb-6">
+			<div class="surface card mb-4 sm:mb-6">
 				<figure class="px-4 pt-4">
 					<img
 						src={form.url}
@@ -155,7 +155,7 @@
 
 		<!-- Upload History -->
 		{#if uploadHistory.length > 0}
-			<div class="card bg-base-100">
+			<div class="surface card">
 				<div class="card-body p-4 sm:p-6">
 					<div class="mb-4 flex items-center justify-between">
 						<h2 class="text-lg font-bold sm:text-xl">Recent Uploads</h2>

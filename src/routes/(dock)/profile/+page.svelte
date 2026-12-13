@@ -133,7 +133,7 @@
 			<div class="flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
 				<IconSettings class="size-6" />
 			</div>
-			<h1 class="text-2xl font-bold tracking-tight sm:text-3xl">Settings</h1>
+			<h1 class="page-title">Settings</h1>
 		</div>
 
 		<!-- Account -->
@@ -232,7 +232,7 @@
 				<!-- Receipts & Orders -->
 				<a
 					href={resolve('/(dock)/reservations')}
-					class="group card border border-base-300 bg-base-100 shadow-sm transition hover:bg-base-200/50"
+					class="group surface card transition hover:bg-base-200/50"
 				>
 					<div class="card-body flex-row items-center gap-4 p-5">
 						<div
@@ -352,7 +352,7 @@
 		{/if}
 
 		<!-- Hero Header -->
-		<div class="card overflow-hidden bg-base-100 shadow-sm">
+		<div class="surface card overflow-hidden">
 			<div class="relative h-28 bg-linear-to-br from-primary via-primary to-accent sm:h-32">
 				{#if canEdit}
 					<a
@@ -392,10 +392,10 @@
 
 				<!-- Name / Title -->
 				{#if orgProfile}
-					<h1 class="mt-4 text-2xl font-bold sm:text-3xl">{orgProfile.name}</h1>
+					<h1 class="page-title mt-4">{orgProfile.name}</h1>
 					<p class="mt-2 max-w-xl text-base-content/70">{orgProfile.description}</p>
 				{:else if isAdmin}
-					<h1 class="mt-4 text-2xl font-bold sm:text-3xl">Administrator</h1>
+					<h1 class="page-title mt-4">Administrator</h1>
 				{:else if canEdit && (isBusiness || isCharity)}
 					<h1 class="mt-4 text-2xl font-bold text-base-content/50 sm:text-3xl">
 						Profile Incomplete

@@ -116,7 +116,7 @@
 		>
 			<IconLeaf class="size-8 text-white" />
 		</div>
-		<h1 class="text-3xl font-bold">Your Impact Story</h1>
+		<h1 class="page-title">Your Impact Story</h1>
 		<p class="text-lg opacity-70">Every Food rescue makes a difference. One Bento at a time.</p>
 	</div>
 
@@ -124,9 +124,7 @@
 	<div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
 		{#each impactCards as card, i (card.title)}
 			<Reveal delay={i * 90}>
-				<div
-					class="card bg-base-100 transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl"
-				>
+				<div class="surface card transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl">
 					<div class="card-body">
 						<div class="inline-flex rounded-xl p-3 {card.bgColor} w-fit">
 							<card.icon class="size-6 {card.color}" />
@@ -146,7 +144,7 @@
 	</div>
 
 	<!-- Secondary Metrics -->
-	<div class="card bg-base-100">
+	<div class="surface card">
 		<div class="card-body">
 			<h2 class="card-title flex items-center gap-2 text-2xl">
 				<IconSparkle class="size-6 text-accent" />
@@ -198,7 +196,7 @@
 	</div>
 
 	<!-- Achievement Badges -->
-	<div class="card bg-base-100">
+	<div class="surface card">
 		<div class="card-body">
 			<h2 class="card-title flex items-center gap-2 text-2xl">
 				<IconTrophy class="size-6 text-warning" />
@@ -221,7 +219,7 @@
 
 	<!-- Recent Activity -->
 	{#if data.recentActivity.length > 0}
-		<div class="card bg-base-100">
+		<div class="surface card">
 			<div class="card-body">
 				<h2 class="card-title flex items-center gap-2 text-2xl">
 					<IconHeart class="size-6 text-error" />

@@ -149,7 +149,7 @@
 		class="space-y-6 pb-28"
 	>
 		<!-- Offer Image -->
-		<div class="card border border-base-300 bg-base-100 shadow-sm">
+		<div class="surface card">
 			<div class="card-body gap-6">
 				<div class="flex items-start gap-3">
 					<div
@@ -267,7 +267,7 @@
 		</div>
 
 		<!-- Basic Information -->
-		<div class="card border border-base-300 bg-base-100 shadow-sm">
+		<div class="surface card">
 			<div class="card-body gap-6">
 				<div class="flex items-start gap-3">
 					<div
@@ -318,7 +318,7 @@
 		</div>
 
 		<!-- Pricing -->
-		<div class="card border border-base-300 bg-base-100 shadow-sm">
+		<div class="surface card">
 			<div class="card-body gap-6">
 				<div class="flex items-start gap-3">
 					<div
@@ -414,7 +414,7 @@
 		</div>
 
 		<!-- Quantity & Location -->
-		<div class="card border border-base-300 bg-base-100 shadow-sm">
+		<div class="surface card">
 			<div class="card-body gap-6">
 				<div class="flex items-start gap-3">
 					<div
@@ -474,7 +474,7 @@
 		</div>
 
 		<!-- Pickup Times -->
-		<div class="card border border-base-300 bg-base-100 shadow-sm">
+		<div class="surface card">
 			<div class="card-body gap-6">
 				<div class="flex items-start gap-3">
 					<div
@@ -525,7 +525,7 @@
 		</div>
 
 		<!-- Recurring & Expiration -->
-		<div class="card border border-base-300 bg-base-100 shadow-sm">
+		<div class="surface card">
 			<div class="card-body gap-6">
 				<div class="flex items-start gap-3">
 					<div

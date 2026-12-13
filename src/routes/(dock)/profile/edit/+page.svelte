@@ -227,7 +227,7 @@
 	>
 		{#if needsProfile && !isUser}
 			<!-- Profile Section -->
-			<div class="card border border-base-300 bg-base-100 shadow-sm">
+			<div class="surface card">
 				<div class="card-body gap-6">
 					<div class="flex items-start gap-3">
 						<div
@@ -357,7 +357,7 @@
 
 		{#if isCharity}
 			<!-- Accepted Food Types -->
-			<div class="card border border-base-300 bg-base-100 shadow-sm">
+			<div class="surface card">
 				<div class="card-body gap-6">
 					<div class="flex items-start gap-3">
 						<div
@@ -411,7 +411,7 @@
 		{/if}
 
 		<!-- Payment Settings -->
-		<div class="card border border-base-300 bg-base-100 shadow-sm">
+		<div class="surface card">
 			<div class="card-body gap-6">
 				<div class="flex items-start gap-3">
 					<div

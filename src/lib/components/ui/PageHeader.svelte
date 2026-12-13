@@ -27,7 +27,7 @@
 	}: Props = $props();
 </script>
 
-<header class="mb-6 animate-rise-in {className}">
+<header class="mb-6 animate-page-in {className}">
 	{#if backHref}
 		<!-- eslint-disable svelte/no-navigation-without-resolve -- callers pass resolved or external URLs -->
 		<a
@@ -44,7 +44,7 @@
 				<IconTile {icon} size="lg" />
 			{/if}
 			<div class="min-w-0">
-				<h1 class="text-2xl leading-tight font-extrabold tracking-tight sm:text-3xl">{title}</h1>
+				<h1 class="page-title">{title}</h1>
 				{#if description}
 					<p class="mt-0.5 text-sm text-base-content/60 sm:text-base">{description}</p>
 				{/if}

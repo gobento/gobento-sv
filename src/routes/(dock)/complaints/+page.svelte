@@ -38,7 +38,7 @@
 	{/if}
 
 	{#if data.complaints.length === 0}
-		<div class="card border border-base-300 bg-base-100">
+		<div class="surface card">
 			<div class="card-body items-center py-16 text-center">
 				<div class="mb-6 flex h-20 w-20 items-center justify-center rounded-xl bg-base-200">
 					<IconCheckmark class="h-10 w-10 text-success" />
@@ -58,10 +58,7 @@
 
 		<div class="grid gap-5 md:grid-cols-2">
 			{#each data.complaints as complaint (complaint.id)}
-				<div
-					class="card border border-base-300 bg-base-100"
-					class:border-warning={complaint.status === 'open'}
-				>
+				<div class="surface card" class:border-warning={complaint.status === 'open'}>
 					<div class="card-body p-6">
 						<div class="flex flex-wrap items-start justify-between gap-3">
 							<div class="min-w-0 flex-1">

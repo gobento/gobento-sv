@@ -24,7 +24,7 @@
 </svelte:head>
 
 {#snippet reviewCard(item: (typeof data.items)[number], pending: boolean)}
-	<div class="card border border-base-300 bg-base-100" class:border-warning={pending}>
+	<div class="surface card" class:border-warning={pending}>
 		<div class="card-body gap-4 p-6">
 			<div class="flex flex-wrap items-start justify-between gap-3">
 				<div class="flex min-w-0 flex-1 items-start gap-4">
@@ -164,7 +164,7 @@
 	{/if}
 
 	{#if data.items.length === 0}
-		<div class="card border border-base-300 bg-base-100">
+		<div class="surface card">
 			<div class="card-body items-center py-16 text-center">
 				<div class="mb-6 flex h-20 w-20 items-center justify-center rounded-xl bg-base-200">
 					<IconCheckmark class="h-10 w-10 text-success" />

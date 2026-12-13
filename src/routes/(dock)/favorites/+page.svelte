@@ -60,7 +60,7 @@
 			{#each data.favorites as favorite (favorite.locationId)}
 				{@const isRemoving = removingIds.has(favorite.locationId)}
 				<div
-					class="group card relative overflow-hidden bg-base-100 transition-all duration-200 hover:border-primary/50"
+					class="group surface card relative overflow-hidden transition-all duration-200 hover:border-primary/50"
 					class:opacity-50={isRemoving}
 					class:pointer-events-none={isRemoving}
 				>

@@ -47,11 +47,11 @@
 		</a>
 	</nav>
 
-	<header class="mt-6 mb-6 animate-rise-in">
+	<header class="mt-6 mb-6 animate-page-in">
 		{#if eyebrow}
 			<p class="eyebrow mb-1">{eyebrow}</p>
 		{/if}
-		<h1 class="text-3xl leading-tight font-extrabold tracking-tight">{title}</h1>
+		<h1 class="page-title">{title}</h1>
 		{#if description}
 			<p class="mt-2 text-base-content/70">{description}</p>
 		{/if}

@@ -119,7 +119,7 @@
 				<IconLocation class="h-7 w-7 text-primary-content" />
 			</div>
 			<div>
-				<h1 class="text-3xl font-bold tracking-tight">Edit Location</h1>
+				<h1 class="page-title">Edit Location</h1>
 				<p class="mt-2 text-base text-base-content/60">{data.business.name}</p>
 			</div>
 		</div>
@@ -140,7 +140,7 @@
 				}
 			};
 		}}
-		class="card border-2 border-base-300 bg-base-100"
+		class="surface card border-2"
 	>
 		<div class="card-body p-8">
 			{#if form?.error}

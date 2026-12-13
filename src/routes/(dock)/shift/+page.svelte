@@ -390,7 +390,7 @@
 		{:else}
 			<ul class="space-y-3">
 				{#each data.pickups as pickup (pickup.id)}
-					<li class="card border border-base-300 bg-base-100 shadow-sm">
+					<li class="surface card">
 						<div class="card-body gap-3 p-4">
 							<div class="flex items-start justify-between gap-3">
 								<div class="min-w-0">

@@ -273,7 +273,7 @@
 				isSubmitting = false;
 			};
 		}}
-		class="card border-2 border-base-300 bg-base-100"
+		class="surface card border-2"
 	>
 		<div class="card-body p-8">
 			{#if form?.message}

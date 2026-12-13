@@ -131,7 +131,7 @@
 	</div>
 
 	<!-- Timeline -->
-	<div class="card mb-8 bg-base-100 shadow">
+	<div class="surface card mb-8">
 		<div class="card-body">
 			<h2 class="card-title text-base">
 				Requests per {data.bucket}
@@ -242,7 +242,7 @@
 	</div>
 
 	{#if data.slowPages.length > 0}
-		<div class="card mb-8 bg-base-100 shadow">
+		<div class="surface card mb-8">
 			<div class="card-body">
 				<h3 class="card-title text-base">Slowest pages to render (LCP p75)</h3>
 				<div class="overflow-x-auto">
@@ -301,7 +301,7 @@
 	</div>
 
 	<div class="mb-8 grid gap-6 lg:grid-cols-2">
-		<div class="card bg-base-100 shadow">
+		<div class="surface card">
 			<div class="card-body">
 				<h3 class="card-title text-base">Requests by account type</h3>
 				<div class="flex flex-wrap gap-2">
@@ -315,7 +315,7 @@
 				</div>
 			</div>
 		</div>
-		<div class="card bg-base-100 shadow">
+		<div class="surface card">
 			<div class="card-body">
 				<h3 class="card-title text-base">Requests by device</h3>
 				<div class="flex flex-wrap gap-2">
@@ -337,7 +337,7 @@
 	</h2>
 	<div class="space-y-2">
 		{#each data.errors as error, i (error.kind + error.message)}
-			<div class="card bg-base-100 shadow-sm">
+			<div class="surface-sm card">
 				<div class="card-body gap-1 p-4">
 					<div class="flex flex-wrap items-center gap-2">
 						<span

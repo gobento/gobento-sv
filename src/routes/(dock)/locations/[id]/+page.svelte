@@ -155,7 +155,7 @@
 	<div class="card-body p-8 pt-20">
 		<div class="flex items-start justify-between gap-6">
 			<div class="min-w-0 flex-1">
-				<h1 class="mb-1 text-lg font-bold tracking-tight">
+				<h1 class="mb-1 truncate text-2xl font-extrabold tracking-tight">
 					<!-- eslint-disable svelte/no-navigation-without-resolve -- resolve() result stored in businessHref -->
 					<a href={businessHref} class="link-hover">{data.business.name}</a>
 				</h1>
@@ -197,7 +197,7 @@
 </div>
 
 <div class="mx-auto w-full max-w-5xl pb-10">
-	<div class="px-6">
+	<div class="px-4 sm:px-6">
 		<LocationCard
 			name={data.location.name}
 			address={data.location.address}
@@ -211,7 +211,7 @@
 	</div>
 
 	<!-- Offers Section -->
-	<div class="mb-8 px-6">
+	<div class="mb-8 px-4 sm:px-6">
 		<div class="mb-6 flex items-center justify-between">
 			<h2 class="text-xl font-bold">
 				{data.offers.length}
@@ -221,7 +221,7 @@
 
 		{#if data.offers.length === 0}
 			<!-- Empty State -->
-			<div class="card border border-base-300 bg-base-100">
+			<div class="surface card">
 				<div class="card-body items-center py-16 text-center">
 					<div class="mb-6 flex h-20 w-20 items-center justify-center rounded-xl bg-base-200">
 						<IconTag class="h-10 w-10 text-base-content/40" />

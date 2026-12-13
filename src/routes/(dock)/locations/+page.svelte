@@ -81,9 +81,7 @@
 			class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5"
 		>
 			{#each filteredLocations as location (location.id)}
-				<div
-					class="card overflow-hidden border border-base-300 bg-base-100 transition-colors hover:border-primary"
-				>
+				<div class="surface card overflow-hidden transition-colors hover:border-primary">
 					<a href={resolve('/(dock)/locations/[id]', { id: location.id })}>
 						<!-- Image Header -->
 						<div class="relative h-32 bg-linear-to-br from-primary/20 via-primary/10 to-base-200">
@@ -143,7 +141,7 @@
 
 		<!-- Universal Offers -->
 		{#if data.allLocationsOfferCount > 0}
-			<div class="card mt-6 border-2 border-info bg-base-100">
+			<div class="surface card mt-6 border-2 border-info">
 				<div class="card-body p-5">
 					<div class="mb-4 flex items-start gap-3">
 						<div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-info/10">

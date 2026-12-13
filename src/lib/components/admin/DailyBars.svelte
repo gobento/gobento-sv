@@ -27,7 +27,7 @@
 	}
 </script>
 
-<div class="card bg-base-100 shadow">
+<div class="surface card">
 	<div class="card-body gap-2">
 		<div class="flex items-baseline justify-between gap-2">
 			<h3 class="card-title text-base">{label}</h3>
