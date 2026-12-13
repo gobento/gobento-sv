@@ -14,3 +14,7 @@ bun.lockb
 # Tool-managed files
 /.prompts/
 /project.inlang/
+
+# Python environment and caches (nested .gitignore)
+/bot/venv/
+/bot/.pytest_cache/

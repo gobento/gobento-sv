@@ -183,7 +183,6 @@
 	});
 
 	const places = $derived.by(() => {
-		// eslint-disable-next-line svelte/prefer-svelte-reactivity -- local lookup, rebuilt on every run
 		const byId = new Map<
 			string,
 			{

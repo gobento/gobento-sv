@@ -57,7 +57,6 @@
 
 	/** What to pack: still-open orders grouped by offer. */
 	const packing = $derived.by(() => {
-		// eslint-disable-next-line svelte/prefer-svelte-reactivity -- local lookup, rebuilt on every run
 		const byOffer = new Map<
 			string,
 			{ name: string; description: string; count: number; first: Date }

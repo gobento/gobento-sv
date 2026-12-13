@@ -74,13 +74,12 @@
 														{:else if segment.type === 'bold'}
 															<strong class="font-bold text-base-content">{segment.text}</strong>
 														{:else if segment.type === 'link'}
-															<!-- eslint-disable svelte/no-navigation-without-resolve -- external markdown links -->
 															<a
 																class="link font-semibold link-primary"
 																href={segment.href}
 																rel="noreferrer"
 																target="_blank">{segment.text}</a
-															><!-- eslint-enable svelte/no-navigation-without-resolve -->
+															>
 														{:else}
 															{segment.text}
 														{/if}

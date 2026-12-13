@@ -38,10 +38,11 @@ chore(deps): Bump dependencies and pin TypeScript 6.0.3
 
 ## Formatting and linting
 
-Use `bun fmt` to format and `bun lint` to lint; don't call prettier or other tools directly. The
-repo wraps both as `bun run fmt` / `bun run lint` (and `bun run fmt:check`), which run them with
-`--smol` to keep memory use down. Style options live in `bunfig.toml` (`[fmt]`: tabs, single quotes,
-100 columns).
+Use `bun fmt` to format and `bun lint` to lint; don't call other formatters or linters directly.
+There is no ESLint or Prettier setup: Bun's built-in linter needs no config, and the formatter is
+configured in `bunfig.toml` (`[fmt]`: tabs, single quotes, 100 columns). The repo wraps both as
+`bun run fmt` / `bun run lint` (and `bun run fmt:check`), which run them with `--smol` to keep
+memory use down.
 
 ## Changelog
 

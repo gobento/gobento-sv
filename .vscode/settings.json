@@ -1,5 +1,5 @@
 {
-	// Formatting is Bun's built-in `bun fmt` (configured by .prettierrc), which has no
-	// editor integration yet: run `bun fmt` before committing.
+	// Formatting is Bun's built-in `bun fmt` (configured by bunfig.toml's [fmt] section),
+	// which has no editor integration yet: run `bun fmt` before committing.
 	"editor.formatOnSave": false
 }

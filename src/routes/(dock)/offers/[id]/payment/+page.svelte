@@ -295,7 +295,6 @@
 					</div>
 				</div>
 
-				<!-- eslint-disable svelte/no-navigation-without-resolve -- external Telegram invoice link -->
 				<a
 					class="btn btn-block btn-primary"
 					href={starsPending.invoiceUrl}
@@ -304,8 +303,6 @@
 				>
 					Open the Stars invoice
 				</a>
-				<!-- eslint-enable svelte/no-navigation-without-resolve -->
-
 				<form
 					method="POST"
 					action="?/checkStars"

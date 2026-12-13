@@ -47,11 +47,10 @@
 			<Button type="submit" block loading={sending}>Continue</Button>
 		</form>
 
-		<!-- eslint-disable svelte/no-navigation-without-resolve -- query string appended to a resolved path -->
 		<a
 			href={`${resolve('/(public)/auth/login')}?next=${encodeURIComponent(data.next)}`}
 			class="btn mt-3 btn-block gap-2 btn-ghost"
-			><!-- eslint-enable svelte/no-navigation-without-resolve -->
+		>
 			<IconBack class="size-4" /> Other ways to sign in
 		</a>
 	</div>

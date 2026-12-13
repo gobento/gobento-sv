@@ -54,7 +54,6 @@
 			class="pickup-qr w-52 overflow-hidden rounded-2xl bg-white p-2 shadow-sm"
 			aria-label="Pickup QR code"
 		>
-			<!-- eslint-disable-next-line svelte/no-at-html-tags -- SVG generated locally by uqr from our own code -->
 			{@html svg}
 		</div>
 		<p class="font-mono text-2xl font-bold tracking-[0.3em] tabular-nums" dir="ltr">

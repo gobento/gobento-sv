@@ -118,13 +118,12 @@
 					{item.section}
 				</p>
 			{/if}
-			<!-- eslint-disable svelte/no-navigation-without-resolve -- fixed app paths from navigation.ts -->
 			<a
 				href={item.path}
 				aria-current={isActive ? 'page' : undefined}
 				class="nav-item"
 				class:nav-item-active={isActive}
-				><!-- eslint-enable svelte/no-navigation-without-resolve -->
+			>
 				{@render glyph(item, isActive)}
 				<span>{item.label}</span>
 			</a>
@@ -154,14 +153,13 @@
 <nav aria-label="Main" class="tabbar md:hidden">
 	{#each bar.tabs as item (item.path)}
 		{@const isActive = item.path === active}
-		<!-- eslint-disable svelte/no-navigation-without-resolve -- fixed app paths from navigation.ts -->
 		<a
 			href={item.path}
 			data-sveltekit-preload-data="tap"
 			aria-current={isActive ? 'page' : undefined}
 			class="tabbar-item"
 			class:tabbar-item-active={isActive}
-			><!-- eslint-enable svelte/no-navigation-without-resolve -->
+		>
 			<span class="tabbar-icon">{@render glyph(item, isActive)}</span>
 			<span class="tabbar-label">{item.label}</span>
 		</a>
@@ -200,13 +198,12 @@
 				</li>
 			{/if}
 			<li class="animate-rise-in stagger" style:--i={index}>
-				<!-- eslint-disable svelte/no-navigation-without-resolve -- fixed app paths from navigation.ts -->
 				<a
 					href={item.path}
 					aria-current={isActive ? 'page' : undefined}
 					class="nav-item py-3"
 					class:nav-item-active={isActive}
-					><!-- eslint-enable svelte/no-navigation-without-resolve -->
+				>
 					{@render glyph(item, isActive)}
 					<span class="flex-1">{item.label}</span>
 					<ChevronIcon class="size-5 opacity-40 rtl:rotate-180" />

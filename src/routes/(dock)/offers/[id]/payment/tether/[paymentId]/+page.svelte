@@ -220,7 +220,6 @@
 						role="img"
 						aria-label="QR code with the payment details for your wallet"
 					>
-						<!-- eslint-disable-next-line svelte/no-at-html-tags -- generated locally from our own payment URI -->
 						{@html qrSvg}
 					</div>
 				</div>
