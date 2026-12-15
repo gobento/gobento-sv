@@ -105,6 +105,10 @@
 	});
 </script>
 
+<svelte:head>
+	<title>Edit location · GoBento</title>
+</svelte:head>
+
 <!-- Header -->
 <div class="page-narrow">
 	<div class="mb-8 flex items-center justify-between">

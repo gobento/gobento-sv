@@ -322,6 +322,10 @@
 	});
 </script>
 
+<svelte:head>
+	<title>Welcome · GoBento</title>
+</svelte:head>
+
 <div class="space-y-6">
 	<!-- Progress stepper -->
 	{#if currentStep !== 'intro'}

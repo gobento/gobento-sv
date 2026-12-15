@@ -113,7 +113,7 @@
 </script>
 
 <Seo
-	title="{data.offer.name} - Save up to {savingsPercent}%"
+	title="{data.offer.name} · GoBento"
 	description={offerDescription}
 	image={ogImage}
 	imageAlt="{data.offer.name} at {data.business.name}"

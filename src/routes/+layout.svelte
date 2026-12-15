@@ -50,7 +50,7 @@
 </script>
 
 <svelte:head>
-	<title>GoBento • Save food and money</title>
+	<title>GoBento</title>
 </svelte:head>
 
 {@render children()}

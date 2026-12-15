@@ -55,10 +55,6 @@
 	]);
 </script>
 
-<svelte:head>
-	<title>{data.isCharity ? 'Pickups' : 'Orders'} · GoBento</title>
-</svelte:head>
-
 <BaseLayout
 	title={data.isCharity ? 'Pickups' : 'Orders'}
 	description={data.isCharity

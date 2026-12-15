@@ -24,10 +24,6 @@
 				: null;
 </script>
 
-<svelte:head>
-	<title>Complaints</title>
-</svelte:head>
-
 <BaseLayout
 	title="Complaints"
 	description="Problems reported by customers about your offers and locations"

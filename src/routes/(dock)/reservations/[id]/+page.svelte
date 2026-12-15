@@ -184,7 +184,7 @@
 </script>
 
 <svelte:head>
-	<title>{data.offer.name} · {data.business.name}</title>
+	<title>{data.offer.name} · GoBento</title>
 	<meta name="robots" content="noindex" />
 </svelte:head>
 

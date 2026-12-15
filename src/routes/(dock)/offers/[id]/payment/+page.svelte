@@ -140,11 +140,13 @@
 	const offerHref = $derived(resolve('/(dock)/offers/[id]', { id: data.offer.id }));
 </script>
 
-<svelte:head>
-	<title>Checkout · {data.offer.name}</title>
-</svelte:head>
-
-<BaseLayout title="Checkout" width="narrow" backHref={offerHref} backLabel="Back to offer">
+<BaseLayout
+	title="Checkout"
+	pageTitle="Checkout · {data.offer.name}"
+	width="narrow"
+	backHref={offerHref}
+	backLabel="Back to offer"
+>
 	<div class="space-y-5 pb-24 md:pb-0">
 		<PaymentProgress current={1} />
 

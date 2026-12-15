@@ -108,6 +108,10 @@
 	]);
 </script>
 
+<svelte:head>
+	<title>Impact · GoBento</title>
+</svelte:head>
+
 <div class="page">
 	<!-- Header -->
 	<div class="space-y-3 text-center">

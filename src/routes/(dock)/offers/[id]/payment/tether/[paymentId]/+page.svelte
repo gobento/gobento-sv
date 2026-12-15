@@ -159,12 +159,9 @@
 	}
 </script>
 
-<svelte:head>
-	<title>Send payment · {data.offer.name}</title>
-</svelte:head>
-
 <BaseLayout
 	title="Send your payment"
+	pageTitle="Send payment · {data.offer.name}"
 	description={data.offer.name}
 	width="narrow"
 	backHref={resolve('/(dock)/offers/[id]/payment', { id: data.offer.id })}

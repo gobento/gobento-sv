@@ -48,7 +48,7 @@
 </script>
 
 <Seo
-	title="{data.business.name} - {data.location.name}"
+	title="{data.location.name} · GoBento"
 	description={locationDescription}
 	image={data.locationImage.url}
 	imageAlt="{data.business.name} location"

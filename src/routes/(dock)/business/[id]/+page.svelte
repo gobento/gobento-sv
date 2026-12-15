@@ -23,7 +23,7 @@
 </script>
 
 <Seo
-	title={data.business.name}
+	title="{data.business.name} · GoBento"
 	description="{data.business.name}: {data.locations.length} {data.locations.length === 1
 		? 'location'
 		: 'locations'} on GoBento."

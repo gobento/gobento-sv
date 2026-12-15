@@ -5,6 +5,8 @@
 
 	interface Props {
 		title: string;
+		/** Document title without the brand suffix; defaults to `title`. */
+		pageTitle?: string;
 		description?: string;
 		icon?: Component;
 		backHref?: string;
@@ -17,6 +19,7 @@
 
 	let {
 		title,
+		pageTitle = title,
 		description,
 		icon,
 		backHref,
@@ -26,6 +29,10 @@
 		children
 	}: Props = $props();
 </script>
+
+<svelte:head>
+	<title>{pageTitle} · GoBento</title>
+</svelte:head>
 
 <div class={width === 'narrow' ? 'page-narrow' : 'page'}>
 	<PageHeader {title} {description} {icon} {backHref} {backLabel} {actions} />

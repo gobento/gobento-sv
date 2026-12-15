@@ -19,10 +19,6 @@
 	const reviewedItems = $derived(data.items.filter((item) => item.status !== 'pending'));
 </script>
 
-<svelte:head>
-	<title>Moderation</title>
-</svelte:head>
-
 {#snippet reviewCard(item: (typeof data.items)[number], pending: boolean)}
 	<div class="surface card" class:border-warning={pending}>
 		<div class="card-body gap-4 p-6">
