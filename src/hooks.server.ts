@@ -55,7 +55,6 @@ const rateLimitHandle: Handle = async ({ event, resolve }) => {
 };
 
 const authHandle: Handle = async ({ event, resolve }) => {
-	console.log('🔍 Session - Checking session');
 	const sessionToken = event.cookies.get('session');
 
 	if (!sessionToken) {

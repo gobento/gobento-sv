@@ -161,7 +161,6 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 			: null
 	};
 
-	console.log('result', result);
 	return result;
 };
 
