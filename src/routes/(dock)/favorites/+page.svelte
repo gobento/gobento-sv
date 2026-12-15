@@ -40,10 +40,6 @@
 	);
 </script>
 
-<svelte:head>
-	<title>My Favorite Locations</title>
-</svelte:head>
-
 <BaseLayout title="My Favorite Locations" {description} icon={IconHeart}>
 	{#if data.favorites.length === 0}
 		<NotFound
@@ -84,7 +80,6 @@
 							action="?/removeFavorite"
 							use:enhance={handleRemove(favorite.locationId)}
 							class="absolute top-3 right-3 z-10"
-							onclick={(e) => e.stopPropagation()}
 						>
 							<input type="hidden" name="locationId" value={favorite.locationId} />
 							<button
