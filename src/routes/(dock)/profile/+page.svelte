@@ -82,6 +82,12 @@
 					label: 'Moderator',
 					emptyMessage: ''
 				};
+			case 'employee':
+				return {
+					icon: IconUser,
+					label: 'Staff Member',
+					emptyMessage: ''
+				};
 			case 'admin':
 				return {
 					icon: IconShield,
@@ -110,6 +116,10 @@
 		return currency === 'EUR' ? '€' : `${currency} `;
 	}
 </script>
+
+<svelte:head>
+	<title>Settings · GoBento</title>
+</svelte:head>
 
 {#snippet infoItem(Icon: Component, label: string, value: string)}
 	<div class="flex items-center gap-4 rounded-2xl border border-base-300 bg-base-100 p-4">
@@ -394,13 +404,13 @@
 				{#if orgProfile}
 					<h1 class="page-title mt-4">{orgProfile.name}</h1>
 					<p class="mt-2 max-w-xl text-base-content/70">{orgProfile.description}</p>
-				{:else if isAdmin}
-					<h1 class="page-title mt-4">Administrator</h1>
 				{:else if canEdit && (isBusiness || isCharity)}
 					<h1 class="mt-4 text-2xl font-bold text-base-content/50 sm:text-3xl">
 						Profile Incomplete
 					</h1>
 					<p class="mt-2 text-base-content/60">{config.emptyMessage}</p>
+				{:else}
+					<h1 class="page-title mt-4">{config.label}</h1>
 				{/if}
 
 				<!-- Badges -->
