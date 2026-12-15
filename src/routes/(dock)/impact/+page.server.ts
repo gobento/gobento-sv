@@ -72,13 +72,17 @@ export const load: PageServerLoad = async ({ locals }) => {
 	}
 
 	// Count by business type
+	const businessTypeById = new Map(
+		businessProfiles.map((profile) => [profile.accountId, profile.businessType])
+	);
+
 	const typeCounts: Record<string, number> = {};
-	claimedReservations.forEach((res) => {
-		const profile = businessProfiles.find((p) => p.accountId === res.businessAccountId);
-		if (profile?.businessType) {
-			typeCounts[profile.businessType] = (typeCounts[profile.businessType] || 0) + 1;
+	for (const res of claimedReservations) {
+		const businessType = businessTypeById.get(res.businessAccountId);
+		if (businessType) {
+			typeCounts[businessType] = (typeCounts[businessType] || 0) + 1;
 		}
-	});
+	}
 
 	const favoriteCategory =
 		Object.entries(typeCounts).sort(([, a], [, b]) => b - a)[0]?.[0] || 'N/A';

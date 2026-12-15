@@ -6,7 +6,7 @@ import {
 	payments,
 	businessWallets
 } from '#lib/server/schema.js';
-import { eq, desc } from 'drizzle-orm';
+import { eq, desc, inArray } from 'drizzle-orm';
 import { error } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
 
@@ -29,32 +29,41 @@ export const load: PageServerLoad = async ({ locals }) => {
 		.where(eq(monthlySettlements.businessAccountId, account.id))
 		.orderBy(desc(monthlySettlements.year), desc(monthlySettlements.month));
 
-	// Get detailed payment information for each settlement
-	const settlementsWithPayments = await Promise.all(
-		settlements.map(async (settlement) => {
-			const paymentsInSettlement = await db
-				.select({
-					id: settlementPayments.id,
-					paymentId: settlementPayments.paymentId,
-					businessAmount: settlementPayments.businessAmount,
-					currency: settlementPayments.currency,
-					paymentMethod: settlementPayments.paymentMethod,
-					addedAt: settlementPayments.addedAt,
-					offerId: payments.offerId,
-					completedAt: payments.completedAt,
-					status: payments.status
-				})
-				.from(settlementPayments)
-				.innerJoin(payments, eq(settlementPayments.paymentId, payments.id))
-				.where(eq(settlementPayments.settlementId, settlement.id))
-				.orderBy(desc(settlementPayments.addedAt));
+	// Get detailed payment information for every settlement in one query
+	const settlementIds = settlements.map((settlement) => settlement.id);
+	const paymentRows =
+		settlementIds.length > 0
+			? await db
+					.select({
+						settlementId: settlementPayments.settlementId,
+						id: settlementPayments.id,
+						paymentId: settlementPayments.paymentId,
+						businessAmount: settlementPayments.businessAmount,
+						currency: settlementPayments.currency,
+						paymentMethod: settlementPayments.paymentMethod,
+						addedAt: settlementPayments.addedAt,
+						offerId: payments.offerId,
+						completedAt: payments.completedAt,
+						status: payments.status
+					})
+					.from(settlementPayments)
+					.innerJoin(payments, eq(settlementPayments.paymentId, payments.id))
+					.where(inArray(settlementPayments.settlementId, settlementIds))
+					.orderBy(desc(settlementPayments.addedAt))
+			: [];
 
-			return {
-				...settlement,
-				payments: paymentsInSettlement
-			};
-		})
-	);
+	type SettlementPayment = Omit<(typeof paymentRows)[number], 'settlementId'>;
+	const paymentsBySettlement = new Map<string, SettlementPayment[]>();
+	for (const { settlementId, ...payment } of paymentRows) {
+		const list = paymentsBySettlement.get(settlementId) ?? [];
+		list.push(payment);
+		paymentsBySettlement.set(settlementId, list);
+	}
+
+	const settlementsWithPayments = settlements.map((settlement) => ({
+		...settlement,
+		payments: paymentsBySettlement.get(settlement.id) ?? []
+	}));
 
 	// Calculate summary statistics
 	const totalPendingIban = settlements

@@ -61,38 +61,41 @@ export const load: PageServerLoad = async ({ locals }) => {
 	);
 	const imageMap = new Map(imageEntries);
 
-	// Fetch offer counts for each location
-	const offerCounts = await Promise.all(
-		favorites.map(async (fav) => {
-			const result = await db
-				.select({ count: count() })
-				.from(businessOffers)
-				.where(eq(businessOffers.locationId, fav.locationId));
+	// Fetch offer counts for all favorite locations in one query
+	const offerCountRows =
+		locationIds.length > 0
+			? await db
+					.select({ locationId: businessOffers.locationId, count: count() })
+					.from(businessOffers)
+					.where(inArray(businessOffers.locationId, locationIds))
+					.groupBy(businessOffers.locationId)
+			: [];
 
-			return {
-				locationId: fav.locationId,
-				count: result[0].count
-			};
-		})
+	const offerCountMap = new Map(offerCountRows.map((row) => [row.locationId, row.count]));
+
+	// Many favorites can share a business logo: sign each file once.
+	const logoKeys = new Set(
+		favorites.flatMap((fav) => (fav.businessLogo ? [fav.businessLogo.key] : []))
+	);
+	const signedLogos = new Map(
+		await Promise.all(
+			[...logoKeys].map(async (key) => [key, await getSignedDownloadUrl(key)] as const)
+		)
 	);
 
-	const offerCountMap = new Map(offerCounts.map((oc) => [oc.locationId, oc.count]));
-
 	return {
-		favorites: await Promise.all(
-			favorites.map(async (fav) => {
-				const logoUrl = fav.businessLogo ? await getSignedDownloadUrl(fav.businessLogo.key) : null;
+		favorites: favorites.map((fav) => {
+			const logoUrl = fav.businessLogo ? (signedLogos.get(fav.businessLogo.key) ?? null) : null;
 
-				return {
-					...fav,
-					locationImage: imageMap.get(fav.locationId) || null,
-					offerCount: offerCountMap.get(fav.locationId) || 0,
-					business: {
-						logo: logoUrl ? { url: logoUrl } : null
-					}
-				};
-			})
-		)
+			return {
+				...fav,
+				locationImage: imageMap.get(fav.locationId) || null,
+				offerCount: offerCountMap.get(fav.locationId) || 0,
+				business: {
+					logo: logoUrl ? { url: logoUrl } : null
+				}
+			};
+		})
 	};
 };
 

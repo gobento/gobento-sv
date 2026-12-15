@@ -45,60 +45,60 @@ export const load: PageServerLoad = async ({ url }) => {
 		.leftJoin(businessLocations, eq(businessOffers.locationId, businessLocations.id))
 		.where(and(...conditions));
 
-	// Generate signed URLs for all logos
-	const offers = await Promise.all(
-		offersData.map(async (row) => {
-			let distance: number | null = null;
-
-			if (lat && lon && row.location) {
-				const userLat = parseFloat(lat);
-				const userLon = parseFloat(lon);
-				distance = calculateDistance(
-					userLat,
-					userLon,
-					row.location.latitude,
-					row.location.longitude
-				);
-			}
-
-			// Generate signed URL for the logo
-			const logoUrl = await getSignedDownloadUrl(row.logo.key);
-
-			return {
-				id: row.offer.id,
-				name: row.offer.name,
-				description: row.offer.description,
-				price: priceWithMargin(row.offer.price),
-				originalValue: row.offer.originalValue,
-				currency: row.offer.currency,
-				isRecurring: row.offer.isRecurring,
-				validUntil: row.offer.validUntil,
-				pickupTimeFrom: row.offer.pickupTimeFrom,
-				pickupTimeUntil: row.offer.pickupTimeUntil,
-				business: {
-					name: row.business.name,
-					type: row.business.businessType,
-					country: row.business.country,
-					logo: {
-						id: row.logo.id,
-						url: logoUrl,
-						fileName: row.logo.fileName
-					}
-				},
-				location: row.location
-					? {
-							id: row.location.id,
-							name: row.location.name,
-							address: row.location.address,
-							city: row.location.city,
-							latitude: row.location.latitude,
-							longitude: row.location.longitude
-						}
-					: null,
-				distance
-			};
-		})
+	// Many offers share a logo file: sign each file once.
+	const signedLogos = new Map(
+		await Promise.all(
+			[...new Set(offersData.map((row) => row.logo.key))].map(
+				async (key) => [key, await getSignedDownloadUrl(key)] as const
+			)
+		)
 	);
+
+	const offers = offersData.map((row) => {
+		let distance: number | null = null;
+
+		if (lat && lon && row.location) {
+			const userLat = parseFloat(lat);
+			const userLon = parseFloat(lon);
+			distance = calculateDistance(userLat, userLon, row.location.latitude, row.location.longitude);
+		}
+
+		const logoUrl = signedLogos.get(row.logo.key)!;
+
+		return {
+			id: row.offer.id,
+			name: row.offer.name,
+			description: row.offer.description,
+			price: priceWithMargin(row.offer.price),
+			originalValue: row.offer.originalValue,
+			currency: row.offer.currency,
+			isRecurring: row.offer.isRecurring,
+			validUntil: row.offer.validUntil,
+			pickupTimeFrom: row.offer.pickupTimeFrom,
+			pickupTimeUntil: row.offer.pickupTimeUntil,
+			business: {
+				name: row.business.name,
+				type: row.business.businessType,
+				country: row.business.country,
+				logo: {
+					id: row.logo.id,
+					url: logoUrl,
+					fileName: row.logo.fileName
+				}
+			},
+			location: row.location
+				? {
+						id: row.location.id,
+						name: row.location.name,
+						address: row.location.address,
+						city: row.location.city,
+						latitude: row.location.latitude,
+						longitude: row.location.longitude
+					}
+				: null,
+			distance
+		};
+	});
 
 	// Sort by distance if coordinates provided
 	if (lat && lon) {
