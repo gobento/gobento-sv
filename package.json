@@ -16,6 +16,7 @@
 		"check": "bun --smol x svelte-kit sync && bun --smol x svelte-check --tsconfig ./tsconfig.json && tsc -p tsconfig.service-worker.json",
 		"check:watch": "bun --smol x svelte-kit sync && bun --smol x svelte-check --tsconfig ./tsconfig.json --watch",
 		"test": "bun --smol x vitest run",
+		"test:e2e": "bun --smol x playwright test",
 		"db:snapshot": "drizzle-kit export --sql > src/lib/server/mock/schema.sql",
 		"test:watch": "bun --smol x vitest",
 		"lint": "bun --smol lint",
