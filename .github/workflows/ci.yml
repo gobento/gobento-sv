@@ -6,14 +6,43 @@ on:
     branches: [main]
   pull_request:
 
+# A new push supersedes an older run on the same branch/PR: cancel the stale one
+# instead of paying for it. Main runs are left to finish.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
-  check-and-test:
+  # `check` and `test` are independent, so they get one runner each and run in
+  # parallel instead of back to back in a single job.
+  check:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
+      # Reuse downloaded package tarballs between runs; invalidated by bun.lock.
+      - uses: actions/cache@v4
+        with:
+          path: ~/.bun/install/cache
+          key: ${{ runner.os }}-bun-${{ hashFiles('bun.lock') }}
+          restore-keys: ${{ runner.os }}-bun-
       - run: bun install --frozen-lockfile
       # Offline mock mode: no secrets or services needed for checks and tests.
       - run: cp .env.example .env
       - run: bun run check
+
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - uses: actions/cache@v4
+        with:
+          path: ~/.bun/install/cache
+          key: ${{ runner.os }}-bun-${{ hashFiles('bun.lock') }}
+          restore-keys: ${{ runner.os }}-bun-
+      - run: bun install --frozen-lockfile
+      - run: cp .env.example .env
       - run: bun run test
