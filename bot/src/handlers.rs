@@ -373,3 +373,46 @@ impl AppState {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn parse_command_splits_command_and_args() {
+        assert_eq!(
+            parse_command("/start err_abc-1"),
+            Some(("/start".to_string(), "err_abc-1".to_string()))
+        );
+        // In groups Telegram appends the bot name to the command.
+        assert_eq!(
+            parse_command("/terms@GoBentoBot"),
+            Some(("/terms".to_string(), String::new()))
+        );
+        assert_eq!(
+            parse_command("  /privacy datenschutz  "),
+            Some(("/privacy".to_string(), "datenschutz".to_string()))
+        );
+    }
+
+    #[test]
+    fn parse_command_ignores_plain_text() {
+        assert_eq!(parse_command("hello"), None);
+        assert_eq!(parse_command(""), None);
+        assert_eq!(parse_command("/"), Some(("/".to_string(), String::new())));
+    }
+
+    #[test]
+    fn full_name_joins_first_and_last_name() {
+        assert_eq!(
+            full_name(&json!({"first_name": "Ada", "last_name": "Lovelace"})),
+            "Ada Lovelace"
+        );
+        assert_eq!(full_name(&json!({"first_name": "Ada"})), "Ada");
+        assert_eq!(
+            full_name(&json!({"first_name": "Ada", "last_name": ""})),
+            "Ada"
+        );
+        assert_eq!(full_name(&json!({})), "");
+    }
+}

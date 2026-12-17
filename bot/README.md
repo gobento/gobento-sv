@@ -25,7 +25,7 @@ The same code also runs the payments bot (`ROLE=payments`):
 ```sh
 cp example.env .env   # fill in TELEGRAM and ADMINS
 cargo run             # from bot/
-cargo test            # texts, Stars payloads and the reply store
+cargo test            # unit tests plus the end-to-end tests against a mock Telegram API
 ```
 
 `cargo fmt` and `cargo clippy --all-targets -- -D warnings` should stay clean; CI runs `cargo test`.

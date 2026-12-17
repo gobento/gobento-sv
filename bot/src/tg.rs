@@ -22,10 +22,15 @@ impl BotApi {
             .timeout(std::time::Duration::from_secs(40))
             .connect_timeout(std::time::Duration::from_secs(10))
             .build()?;
-        Ok(Self {
-            api: format!("https://api.telegram.org/bot{token}"),
-            client,
-        })
+        // BOT_API_URL points at a local Bot API server (or a mock in tests);
+        // Telegram's own endpoint is the default.
+        let api = match std::env::var("BOT_API_URL") {
+            Ok(base) if !base.is_empty() => {
+                format!("{}/bot{token}", base.trim_end_matches('/'))
+            }
+            _ => format!("https://api.telegram.org/bot{token}"),
+        };
+        Ok(Self { api, client })
     }
 
     pub async fn call(&self, method: &str, body: &Value) -> Result<Value> {
