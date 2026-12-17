@@ -1,9 +1,4 @@
-__pycache__/
-*.py[cod]
-.pytest_cache/
+target/
 .env
-.venv
-venv/
 data/
-bot/data/
 *.db

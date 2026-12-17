@@ -46,3 +46,26 @@ jobs:
       - run: bun install --frozen-lockfile
       - run: cp .env.example .env
       - run: bun run test
+
+  bot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: bot
+    env:
+      # CI restores a cold target directory, so incremental artifacts never pay off, and full debug
+      # info only slows codegen and linking; line tables keep backtraces readable.
+      CARGO_INCREMENTAL: 0
+      CARGO_PROFILE_DEV_DEBUG: line-tables-only
+      CARGO_PROFILE_TEST_DEBUG: line-tables-only
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      # Prunes the target directory, splits cache entries and keys them on the toolchain and the
+      # lockfile instead of archiving all of bot/target as one blob.
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: bot
+      # cargo test also compiles the binary, so a separate cargo check would compile it twice.
+      - run: cargo test --locked
