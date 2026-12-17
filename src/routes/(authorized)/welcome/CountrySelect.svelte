@@ -30,8 +30,8 @@
 	}: Props = $props();
 
 	let isOpen = $state(false);
-	let dropdownRef: HTMLDivElement;
-	let buttonRef: HTMLButtonElement;
+	let dropdownRef = $state<HTMLDivElement>();
+	let buttonRef = $state<HTMLButtonElement>();
 
 	const selectedCountry = $derived(countries.find((c) => c.code === value));
 

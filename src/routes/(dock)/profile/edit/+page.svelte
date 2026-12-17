@@ -18,6 +18,7 @@
 	import IconStar from '~icons/fluent/star-24-filled';
 	import BaseLayout from '#lib/components/layout/BaseLayout.svelte';
 	import { FOOD_TYPES, FOOD_TYPE_LABELS } from '#lib/foodTypes.js';
+	import { untrack } from 'svelte';
 
 	interface Props {
 		data: PageData;
@@ -25,21 +26,24 @@
 
 	let { data }: Props = $props();
 
+	// The page seeds its editable fields once; the server data is not re-applied afterwards.
+	const initial = untrack(() => data);
+
 	let saving = $state(false);
 	let selectedFile = $state<File | null>(null);
-	let previewUrl = $state<string | null>(data.profilePictureUrl);
+	let previewUrl = $state<string | null>(initial.profilePictureUrl);
 	let fileInputError = $state<string | null>(null);
 	let formError = $state<string | null>(null);
 
 	// Businesses keep payment details in their wallet, users in their profile;
 	// charities have none.
 	const payment =
-		data.account.accountType === 'business'
-			? data.wallet
-			: data.profile && 'ibanEnabled' in data.profile
-				? data.profile
+		initial.account.accountType === 'business'
+			? initial.wallet
+			: initial.profile && 'ibanEnabled' in initial.profile
+				? initial.profile
 				: null;
-	const orgProfile = data.profile && 'name' in data.profile ? data.profile : null;
+	const orgProfile = initial.profile && 'name' in initial.profile ? initial.profile : null;
 
 	// Form fields
 	let editName = $state(orgProfile?.name || '');
@@ -69,7 +73,7 @@
 	const anyTestRequired = $derived(ibanNeedsTest || tetherNeedsTest);
 
 	let hasExistingPicture = $state(!!orgProfile?.profilePictureId);
-	let keepExistingPicture = $state(hasExistingPicture);
+	let keepExistingPicture = $state(untrack(() => hasExistingPicture));
 
 	function handleFileSelect(e: Event) {
 		const input = e.target as HTMLInputElement;
@@ -133,7 +137,7 @@
 	const isUser = $derived(data.account.accountType === 'user');
 
 	// Charity food-type preferences (which surplus food they want to receive)
-	let selectedFoodTypes = $state<string[]>([...(data.foodPreferences ?? [])]);
+	let selectedFoodTypes = $state<string[]>(untrack(() => [...(data.foodPreferences ?? [])]));
 
 	function toggleFoodType(type: string) {
 		if (selectedFoodTypes.includes(type)) {

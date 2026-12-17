@@ -1,6 +1,7 @@
 <!-- src/routes/welcome/+page.svelte -->
 <script lang="ts">
 	import type { Component } from 'svelte';
+	import { untrack } from 'svelte';
 	import type { PageData } from './$types';
 	import { superForm } from 'sveltekit-superforms';
 	import { valibotClient } from 'sveltekit-superforms/adapters';
@@ -32,11 +33,15 @@
 
 	let { data }: Props = $props();
 
-	const { form, errors, enhance, submitting, message } = superForm(data.form, {
-		validators: valibotClient(welcomeSchema),
-		resetForm: false,
-		invalidateAll: false
-	});
+	// The form is set up once from the server data; superForm owns the form state after that.
+	const { form, errors, enhance, submitting, message } = superForm(
+		untrack(() => data.form),
+		{
+			validators: valibotClient(welcomeSchema),
+			resetForm: false,
+			invalidateAll: false
+		}
+	);
 
 	interface AccountType {
 		id: 'user' | 'business' | 'charity';
@@ -120,7 +125,7 @@
 	let currentStep = $state<StepId>('intro');
 	let selectedFile = $state<File | null>(null);
 	let previewUrl = $state<string | null>(null);
-	let fileInput: HTMLInputElement;
+	let fileInput = $state<HTMLInputElement>();
 	let fileError = $state<string | null>(null);
 
 	const needsProfile = $derived(

@@ -51,8 +51,11 @@
 		class: className = 'table w-full table-sm'
 	}: Props = $props();
 
-	let sortKey = $state<string | null>(defaultSortKey ?? null);
-	let sortDirection = $state<SortDirection>(defaultSortDirection);
+	// The user's sort choice wins; until they sort, the table follows the defaults.
+	let chosenSortKey = $state<string | null>(null);
+	let chosenSortDirection = $state<SortDirection | null>(null);
+	const sortKey = $derived(chosenSortKey ?? defaultSortKey ?? null);
+	const sortDirection = $derived(chosenSortDirection ?? defaultSortDirection);
 
 	const alignClass = {
 		left: 'text-left',
@@ -76,12 +79,9 @@
 
 	function toggleSort(column: Column) {
 		if (!column.sortable) return;
-		if (sortKey === column.key) {
-			sortDirection = sortDirection === 'asc' ? 'desc' : 'asc';
-		} else {
-			sortKey = column.key;
-			sortDirection = 'asc';
-		}
+		chosenSortKey = column.key;
+		chosenSortDirection =
+			sortKey === column.key ? (sortDirection === 'asc' ? 'desc' : 'asc') : 'asc';
 	}
 
 	const sortedRows = $derived.by(() => {

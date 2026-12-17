@@ -20,11 +20,12 @@
 	import OptimizedLocationImage from '#lib/components/images/OptimizedLocationImage.svelte';
 	import ComplaintModal from '#lib/components/complaints/ComplaintModal.svelte';
 	import { formatDate, formatTime, formatPrice } from '#lib/util.js';
+	import { untrack } from 'svelte';
 
 	let { data, form } = $props();
 
 	// State for favorite - initialize from server data
-	let isFavorite = $state(data.isFavorite ?? false);
+	let isFavorite = $state(untrack(() => data.isFavorite ?? false));
 	let isTogglingFavorite = $state(false);
 
 	let complaintOpen = $state(false);

@@ -14,6 +14,7 @@
 	import { PUBLIC_PAYMENT_FEE } from '$app/env/public';
 	import BaseLayout from '#lib/components/layout/BaseLayout.svelte';
 	import DateField from '#lib/components/ui/DateField.svelte';
+	import { untrack } from 'svelte';
 
 	let { data, form } = $props();
 
@@ -103,7 +104,7 @@
 	let price = $state('');
 	let currency = $state('EUR');
 	let quantity = $state('1');
-	let locationId = $state(data.preselectedLocationId || '');
+	let locationId = $state(untrack(() => data.preselectedLocationId || ''));
 	let isRecurring = $state(false);
 	let pickupTimeFrom = $state('');
 	let pickupTimeUntil = $state('');

@@ -10,6 +10,7 @@
 	import IconCamera from '~icons/fluent/camera-24-regular';
 	import IconDelete from '~icons/fluent/delete-24-regular';
 	import IconError from '~icons/fluent/error-circle-24-regular';
+	import { untrack } from 'svelte';
 
 	let { data, form } = $props();
 
@@ -18,12 +19,12 @@
 	let imagePreviewUrl = $state<string | null>(null);
 	let dragActive = $state(false);
 	let shouldRemoveImage = $state(false);
-	let fileInput: HTMLInputElement;
+	let fileInput = $state<HTMLInputElement>();
 
 	const MAX_IMAGE_SIZE = 5 * 1024 * 1024; // 5MB
 
 	// Form fields
-	let name = $state(data.location.name);
+	let name = $state(untrack(() => data.location.name));
 
 	// Image handling functions
 	function handleFileSelect(event: Event) {

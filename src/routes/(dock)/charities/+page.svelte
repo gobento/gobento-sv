@@ -25,6 +25,7 @@
 	import RegularGiftCard from '#lib/components/charities/RegularGiftCard.svelte';
 	import RequestPickupModal from '#lib/components/charities/RequestPickupModal.svelte';
 	import RegularGiftModal from '#lib/components/charities/RegularGiftModal.svelte';
+	import { untrack } from 'svelte';
 
 	interface Props {
 		data: PageData;
@@ -32,8 +33,10 @@
 
 	let { data }: Props = $props();
 
-	let foodType = $state(data.filters.foodType ?? '');
-	let country = $state(data.filters.country ?? '');
+	// Filters seed the form once; the URL drives them after that.
+	const initialFilters = untrack(() => data.filters);
+	let foodType = $state(initialFilters.foodType ?? '');
+	let country = $state(initialFilters.country ?? '');
 	let tab = $state<'gifts' | 'find'>('gifts');
 
 	// Only the choice of dialog is kept here; each dialog owns its own form state.
