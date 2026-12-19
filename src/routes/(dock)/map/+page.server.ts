@@ -30,13 +30,36 @@ export const load: PageServerLoad = async ({ url }) => {
 		);
 	}
 
+	// Only the fields the map actually renders: the page is client-rendered and
+	// this whole result is serialized into the page payload.
 	const offersData = await db
 		.select({
-			offer: businessOffers,
-			business: businessProfiles,
-			businessAccount: accounts,
-			logo: files,
-			location: businessLocations
+			offer: {
+				id: businessOffers.id,
+				name: businessOffers.name,
+				description: businessOffers.description,
+				price: businessOffers.price,
+				originalValue: businessOffers.originalValue,
+				currency: businessOffers.currency,
+				isRecurring: businessOffers.isRecurring,
+				validUntil: businessOffers.validUntil,
+				pickupTimeFrom: businessOffers.pickupTimeFrom,
+				pickupTimeUntil: businessOffers.pickupTimeUntil
+			},
+			business: {
+				name: businessProfiles.name,
+				businessType: businessProfiles.businessType,
+				country: businessProfiles.country
+			},
+			logo: { id: files.id, key: files.key, fileName: files.fileName },
+			location: {
+				id: businessLocations.id,
+				name: businessLocations.name,
+				address: businessLocations.address,
+				city: businessLocations.city,
+				latitude: businessLocations.latitude,
+				longitude: businessLocations.longitude
+			}
 		})
 		.from(businessOffers)
 		.innerJoin(accounts, eq(businessOffers.businessAccountId, accounts.id))

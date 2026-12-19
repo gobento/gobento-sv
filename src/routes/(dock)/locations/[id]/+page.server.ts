@@ -39,80 +39,76 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 	// Check if current user is the owner
 	const isOwner = location.businessAccountId === account.id;
 
-	// Fetch the business profile for this location
-	const businesses = await db
-		.select({
-			name: businessProfiles.name,
-			logo: files
-		})
-		.from(businessProfiles)
-		.where(eq(businessProfiles.accountId, location.businessAccountId))
-		.leftJoin(files, eq(businessProfiles.profilePictureId, files.id))
-		.limit(1);
+	// The rest only depends on `location`: run it all in one round trip.
+	const [businesses, image, offerRows, favorite, [locationCount]] = await Promise.all([
+		db
+			.select({
+				name: businessProfiles.name,
+				logo: files
+			})
+			.from(businessProfiles)
+			.where(eq(businessProfiles.accountId, location.businessAccountId))
+			.leftJoin(files, eq(businessProfiles.profilePictureId, files.id))
+			.limit(1),
+		db.select().from(files).where(eq(files.id, location.imageId)).limit(1),
+		db
+			.select({
+				id: businessOffers.id,
+				name: businessOffers.name,
+				description: businessOffers.description,
+				originalValue: businessOffers.originalValue,
+				price: businessOffers.price,
+				currency: businessOffers.currency,
+				isActive: businessOffers.isActive,
+				isRecurring: businessOffers.isRecurring,
+				validUntil: businessOffers.validUntil,
+				quantity: businessOffers.quantity,
+				pickupTimeFrom: businessOffers.pickupTimeFrom,
+				pickupTimeUntil: businessOffers.pickupTimeUntil,
+				createdAt: businessOffers.createdAt,
+				imageKey: files.key
+			})
+			.from(businessOffers)
+			.leftJoin(files, eq(businessOffers.imageId, files.id))
+			.where(eq(businessOffers.locationId, params.id))
+			.orderBy(businessOffers.createdAt),
+		isUser
+			? db
+					.select()
+					.from(favoriteLocations)
+					.where(
+						and(
+							eq(favoriteLocations.accountId, account.id),
+							eq(favoriteLocations.locationId, params.id)
+						)
+					)
+					.limit(1)
+			: Promise.resolve([]),
+		db
+			.select({ count: sql<number>`count(*)::int` })
+			.from(businessLocations)
+			.where(eq(businessLocations.businessAccountId, location.businessAccountId))
+	]);
 
 	if (businesses.length === 0) {
 		throw error(404, 'Business not found');
 	}
 
 	const business = businesses[0];
-
-	const image = await db.select().from(files).where(eq(files.id, location.imageId)).limit(1);
 	const locationImage = { ...image[0], url: await getSignedDownloadUrl(image[0].key) };
+	const isFavorite = favorite.length > 0;
+	const businessLocationCount = locationCount.count;
 
-	// Fetch offers for this location (with their image keys)
-	const offerRows = await db
-		.select({
-			id: businessOffers.id,
-			name: businessOffers.name,
-			description: businessOffers.description,
-			originalValue: businessOffers.originalValue,
-			price: businessOffers.price,
-			currency: businessOffers.currency,
-			isActive: businessOffers.isActive,
-			isRecurring: businessOffers.isRecurring,
-			validUntil: businessOffers.validUntil,
-			quantity: businessOffers.quantity,
-			pickupTimeFrom: businessOffers.pickupTimeFrom,
-			pickupTimeUntil: businessOffers.pickupTimeUntil,
-			createdAt: businessOffers.createdAt,
-			imageKey: files.key
-		})
-		.from(businessOffers)
-		.leftJoin(files, eq(businessOffers.imageId, files.id))
-		.where(eq(businessOffers.locationId, params.id))
-		.orderBy(businessOffers.createdAt);
-
-	// Generate signed URLs for each offer's image
-	const offers = await Promise.all(
-		offerRows.map(async ({ imageKey, ...offer }) => ({
-			...offer,
-			imageUrl: imageKey ? await getSignedDownloadUrl(imageKey) : null
-		}))
-	);
-
-	// Check if location is favorited by current user (only for users)
-	let isFavorite = false;
-	if (isUser) {
-		const favorite = await db
-			.select()
-			.from(favoriteLocations)
-			.where(
-				and(
-					eq(favoriteLocations.accountId, account.id),
-					eq(favoriteLocations.locationId, params.id)
-				)
-			)
-			.limit(1);
-
-		isFavorite = favorite.length > 0;
-	}
-
-	const logoUrl = await getSignedDownloadUrl(business.logo!.key);
-
-	const [{ count: businessLocationCount }] = await db
-		.select({ count: sql<number>`count(*)::int` })
-		.from(businessLocations)
-		.where(eq(businessLocations.businessAccountId, location.businessAccountId));
+	// Generate signed URLs for each offer's image and the business logo
+	const [offers, logoUrl] = await Promise.all([
+		Promise.all(
+			offerRows.map(async ({ imageKey, ...offer }) => ({
+				...offer,
+				imageUrl: imageKey ? await getSignedDownloadUrl(imageKey) : null
+			}))
+		),
+		getSignedDownloadUrl(business.logo!.key)
+	]);
 
 	return {
 		location: { ...location, logo: { url: locationImage?.url } },

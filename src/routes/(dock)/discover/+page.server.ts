@@ -36,42 +36,47 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 
 	// Category and text filters run in the browser so they feel instant; the
 	// server only decides which offers are live and how far away they are.
-	const [rows, reservedRows, favoriteRows] = await Promise.all([
-		db
-			.select({
-				id: businessOffers.id,
-				name: businessOffers.name,
-				price: businessOffers.price,
-				originalValue: businessOffers.originalValue,
-				quantity: businessOffers.quantity,
-				isRecurring: businessOffers.isRecurring,
-				pickupTimeFrom: businessOffers.pickupTimeFrom,
-				pickupTimeUntil: businessOffers.pickupTimeUntil,
-				businessName: businessProfiles.name,
-				businessType: businessProfiles.businessType,
-				country: businessProfiles.country,
-				logoKey: logoFiles.key,
-				offerImageKey: offerFiles.key,
-				locationId: businessLocations.id,
-				locationName: businessLocations.name,
-				locationCity: businessLocations.city,
-				latitude: businessLocations.latitude,
-				longitude: businessLocations.longitude,
-				locationImageKey: locationFiles.key
-			})
-			.from(businessOffers)
-			.innerJoin(businessProfiles, eq(businessOffers.businessAccountId, businessProfiles.accountId))
-			.innerJoin(logoFiles, eq(businessProfiles.profilePictureId, logoFiles.id))
-			.leftJoin(businessLocations, eq(businessOffers.locationId, businessLocations.id))
-			.leftJoin(offerFiles, eq(businessOffers.imageId, offerFiles.id))
-			.leftJoin(locationFiles, eq(businessLocations.imageId, locationFiles.id))
-			.where(
-				and(
-					eq(businessOffers.isActive, true),
-					or(isNull(businessOffers.validUntil), gt(businessOffers.validUntil, new Date()))
-				)
+	const offersQuery = db
+		.select({
+			id: businessOffers.id,
+			name: businessOffers.name,
+			price: businessOffers.price,
+			originalValue: businessOffers.originalValue,
+			quantity: businessOffers.quantity,
+			isRecurring: businessOffers.isRecurring,
+			pickupTimeFrom: businessOffers.pickupTimeFrom,
+			pickupTimeUntil: businessOffers.pickupTimeUntil,
+			businessName: businessProfiles.name,
+			businessType: businessProfiles.businessType,
+			country: businessProfiles.country,
+			logoKey: logoFiles.key,
+			offerImageKey: offerFiles.key,
+			locationId: businessLocations.id,
+			locationName: businessLocations.name,
+			locationCity: businessLocations.city,
+			latitude: businessLocations.latitude,
+			longitude: businessLocations.longitude,
+			locationImageKey: locationFiles.key
+		})
+		.from(businessOffers)
+		.innerJoin(businessProfiles, eq(businessOffers.businessAccountId, businessProfiles.accountId))
+		.innerJoin(logoFiles, eq(businessProfiles.profilePictureId, logoFiles.id))
+		.leftJoin(businessLocations, eq(businessOffers.locationId, businessLocations.id))
+		.leftJoin(offerFiles, eq(businessOffers.imageId, offerFiles.id))
+		.leftJoin(locationFiles, eq(businessLocations.imageId, locationFiles.id))
+		.where(
+			and(
+				eq(businessOffers.isActive, true),
+				or(isNull(businessOffers.validUntil), gt(businessOffers.validUntil, new Date()))
 			)
-			.orderBy(desc(businessOffers.createdAt)),
+		)
+		.orderBy(desc(businessOffers.createdAt));
+
+	const [rows, reservedRows, favoriteRows] = await Promise.all([
+		// Without an origin the SQL order is the final order, so the limit is
+		// exact. With one, rows are ranked by distance in JS afterwards and the
+		// query stays unbounded so the nearest offers are never cut off.
+		origin ? offersQuery : offersQuery.limit(MAX_OFFERS),
 		db
 			.select({
 				offerId: reservations.offerId,

@@ -15,7 +15,7 @@ import { platformWalletAddress } from '#lib/server/payments/tether.js';
 import { superValidate, setError } from 'sveltekit-superforms';
 import { valibot } from 'sveltekit-superforms/adapters';
 import { initPaymentSchema } from './schema';
-import { CurrencyService, priceWithMargin } from '#lib/server/payments/currency.js';
+import { currencyService, priceWithMargin } from '#lib/server/payments/currency.js';
 import { starsEnabled, usdtToStars } from '#lib/server/telegram/stars.js';
 import { isMockEnabled } from '#lib/server/mock/index.js';
 import { payments } from '#lib/server/schema.js';
@@ -202,7 +202,7 @@ export const actions: Actions = {
 			// Stars are worth roughly one USDT per STARS_PER_USDT, so reuse the
 			// normal currency conversion and round up to whole Stars.
 			const sourceCurrency = wallet.ibanEnabled ? 'EUR' : wallet.tetherEnabled ? 'USDT' : 'IRR';
-			const conversion = await new CurrencyService().convertToUsdt(price, sourceCurrency);
+			const conversion = await currencyService.convertToUsdt(price, sourceCurrency);
 			const stars = usdtToStars(conversion.amountUsdt);
 
 			const starsResult = await PaymentHandler.initiateStarsPayment({

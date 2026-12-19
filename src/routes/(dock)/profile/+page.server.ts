@@ -44,11 +44,11 @@ export const load: PageServerLoad = async ({ locals, cookies }) => {
 
 	// Load profile data based on account type
 	if (accountType === 'business') {
-		const businessResult = await db
-			.select()
-			.from(businessProfiles)
-			.where(eq(businessProfiles.accountId, accountId))
-			.limit(1);
+		const [businessResult, walletResult] = await Promise.all([
+			db.select().from(businessProfiles).where(eq(businessProfiles.accountId, accountId)).limit(1),
+			// Load wallet configuration for business accounts
+			db.select().from(businessWallets).where(eq(businessWallets.accountId, accountId)).limit(1)
+		]);
 
 		if (businessResult[0]) {
 			profile = businessResult[0];
@@ -64,13 +64,6 @@ export const load: PageServerLoad = async ({ locals, cookies }) => {
 				profilePictureUrl = await getSignedDownloadUrl(fileResult[0].key);
 			}
 		}
-
-		// Load wallet configuration for business accounts
-		const walletResult = await db
-			.select()
-			.from(businessWallets)
-			.where(eq(businessWallets.accountId, accountId))
-			.limit(1);
 
 		if (walletResult[0]) {
 			wallet = walletResult[0];
@@ -97,46 +90,41 @@ export const load: PageServerLoad = async ({ locals, cookies }) => {
 			}
 		}
 	} else if (accountType === 'user') {
-		// Load user profile with payment preferences
-		const userResult = await db
-			.select()
-			.from(userProfiles)
-			.where(eq(userProfiles.accountId, accountId))
-			.limit(1);
+		// Load user profile with payment preferences, plus the impact summary
+		const [userResult, claimed, receiptCountResult, activeCountResult] = await Promise.all([
+			db.select().from(userProfiles).where(eq(userProfiles.accountId, accountId)).limit(1),
+			// Compact impact summary from claimed reservations
+			db
+				.select({
+					originalValue: businessOffers.originalValue,
+					price: businessOffers.price,
+					currency: businessOffers.currency
+				})
+				.from(reservations)
+				.innerJoin(businessOffers, eq(reservations.offerId, businessOffers.id))
+				.where(and(eq(reservations.userAccountId, accountId), eq(reservations.status, 'claimed'))),
+			// Receipts are available for claimed/completed reservations; active ones are upcoming pickups
+			db
+				.select({ count: sql<number>`count(*)::int` })
+				.from(reservations)
+				.where(
+					and(
+						eq(reservations.userAccountId, accountId),
+						inArray(reservations.status, ['claimed', 'completed'])
+					)
+				),
+			db
+				.select({ count: sql<number>`count(*)::int` })
+				.from(reservations)
+				.where(and(eq(reservations.userAccountId, accountId), eq(reservations.status, 'active')))
+		]);
 
 		if (userResult[0]) {
 			profile = userResult[0];
 		}
 
-		// Compact impact summary from claimed reservations
-		const claimed = await db
-			.select({
-				originalValue: businessOffers.originalValue,
-				price: businessOffers.price,
-				currency: businessOffers.currency
-			})
-			.from(reservations)
-			.innerJoin(businessOffers, eq(reservations.offerId, businessOffers.id))
-			.where(and(eq(reservations.userAccountId, accountId), eq(reservations.status, 'claimed')));
-
 		const mealsRescued = claimed.length;
 		const moneySaved = claimed.reduce((sum, r) => sum + (r.originalValue - r.price), 0);
-
-		// Receipts are available for claimed/completed reservations; active ones are upcoming pickups
-		const receiptCountResult = await db
-			.select({ count: sql<number>`count(*)::int` })
-			.from(reservations)
-			.where(
-				and(
-					eq(reservations.userAccountId, accountId),
-					inArray(reservations.status, ['claimed', 'completed'])
-				)
-			);
-
-		const activeCountResult = await db
-			.select({ count: sql<number>`count(*)::int` })
-			.from(reservations)
-			.where(and(eq(reservations.userAccountId, accountId), eq(reservations.status, 'active')));
 
 		userImpact = {
 			mealsRescued,

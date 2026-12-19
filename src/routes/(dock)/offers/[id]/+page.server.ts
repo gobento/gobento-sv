@@ -13,6 +13,7 @@ import {
 	complaints
 } from '#lib/server/schema.js';
 import { eq, and, sql } from 'drizzle-orm';
+import { alias } from 'drizzle-orm/pg-core';
 import { getSignedDownloadUrl } from '#lib/server/backblaze.js';
 import { priceWithMargin } from '#lib/server/payments/currency.js';
 import { randomUUID } from 'crypto';
@@ -24,16 +25,22 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 	const account = locals.account!;
 
 	// Fetch offer with location and business details
+	const offerFiles = alias(files, 'offerFiles');
+	const locationFiles = alias(files, 'locationFiles');
 	const offerData = await db
 		.select({
 			offer: businessOffers,
 			location: businessLocations,
 			business: businessProfiles,
 			businessAccount: accounts,
-			logo: files
+			logo: files,
+			offerImage: offerFiles,
+			locationImage: locationFiles
 		})
 		.from(businessOffers)
 		.leftJoin(businessLocations, eq(businessOffers.locationId, businessLocations.id))
+		.leftJoin(offerFiles, eq(businessOffers.imageId, offerFiles.id))
+		.leftJoin(locationFiles, eq(businessLocations.imageId, locationFiles.id))
 		.innerJoin(accounts, eq(businessOffers.businessAccountId, accounts.id))
 		.innerJoin(businessProfiles, eq(accounts.id, businessProfiles.accountId))
 		.innerJoin(files, eq(businessProfiles.profilePictureId, files.id))
@@ -44,76 +51,51 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 		throw error(404, 'Offer not found');
 	}
 
-	const { offer, location, business, logo } = offerData[0];
+	const { offer, location, business, logo, offerImage, locationImage } = offerData[0];
 
-	// Get business payment preferences
-	const [wallet] = await db
-		.select()
-		.from(businessWallets)
-		.where(eq(businessWallets.accountId, offer.businessAccountId))
-		.limit(1);
+	const [[wallet], [reservationCount], [existingReservation]] = await Promise.all([
+		db
+			.select()
+			.from(businessWallets)
+			.where(eq(businessWallets.accountId, offer.businessAccountId))
+			.limit(1),
+		// Count active reservations for this offer
+		db
+			.select({ count: sql<number>`cast(count(*) as integer)` })
+			.from(reservations)
+			.where(and(eq(reservations.offerId, offer.id), eq(reservations.status, 'active'))),
+		// Check for existing active reservation by current user
+		offer.isActive
+			? db
+					.select()
+					.from(reservations)
+					.where(
+						and(
+							eq(reservations.offerId, offer.id),
+							eq(reservations.userAccountId, account.id),
+							eq(reservations.status, 'active')
+						)
+					)
+					.limit(1)
+			: Promise.resolve([])
+	]);
 
 	if (!wallet || (!wallet.ibanEnabled && !wallet.tetherEnabled)) {
 		throw error(500, 'Business has not configured payment methods');
 	}
 
-	// Count active reservations for this offer
-	const [reservationCount] = await db
-		.select({ count: sql<number>`cast(count(*) as integer)` })
-		.from(reservations)
-		.where(and(eq(reservations.offerId, offer.id), eq(reservations.status, 'active')));
-
 	const activeReservationCount = reservationCount?.count || 0;
 	const availableQuantity = offer.quantity - activeReservationCount;
-
-	// Check for existing active reservation by current user
-	let userReservation = null;
-	if (offer.isActive && account) {
-		const [existingReservation] = await db
-			.select()
-			.from(reservations)
-			.where(
-				and(
-					eq(reservations.offerId, offer.id),
-					eq(reservations.userAccountId, account.id),
-					eq(reservations.status, 'active')
-				)
-			)
-			.limit(1);
-
-		if (existingReservation) {
-			userReservation = existingReservation;
-		}
-	}
+	const userReservation = existingReservation ?? null;
 
 	const isOwner = account.id === offer.businessAccountId;
 	const isUser = account.accountType === 'user';
 	const isCharity = account.accountType === 'charity';
-	const logoUrl = await getSignedDownloadUrl(logo.key);
-
-	// Get the offer's own image URL if exists
-	let offerImageUrl = null;
-	if (offer.imageId) {
-		const [offerImage] = await db.select().from(files).where(eq(files.id, offer.imageId)).limit(1);
-
-		if (offerImage) {
-			offerImageUrl = await getSignedDownloadUrl(offerImage.key);
-		}
-	}
-
-	// Get location image URL if exists
-	let locationImageUrl = null;
-	if (location?.imageId) {
-		const [locationImage] = await db
-			.select()
-			.from(files)
-			.where(eq(files.id, location.imageId))
-			.limit(1);
-
-		if (locationImage) {
-			locationImageUrl = await getSignedDownloadUrl(locationImage.key);
-		}
-	}
+	const [logoUrl, offerImageUrl, locationImageUrl] = await Promise.all([
+		getSignedDownloadUrl(logo.key),
+		offerImage ? getSignedDownloadUrl(offerImage.key) : null,
+		locationImage ? getSignedDownloadUrl(locationImage.key) : null
+	]);
 
 	const result = {
 		offer: {

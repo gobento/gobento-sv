@@ -121,16 +121,20 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		}))
 	);
 
-	// Unfiltered stats for the summary bar
-	const allOffers = await db
-		.select({ isActive: businessOffers.isActive, locationId: businessOffers.locationId })
+	// Unfiltered stats for the summary bar, aggregated in the database
+	const [statsRow] = await db
+		.select({
+			total: sql<number>`count(*)::int`,
+			active: sql<number>`count(*) FILTER (WHERE ${businessOffers.isActive})::int`,
+			allLocations: sql<number>`count(*) FILTER (WHERE ${businessOffers.locationId} IS NULL)::int`
+		})
 		.from(businessOffers)
 		.where(eq(businessOffers.businessAccountId, account.id));
 
 	const stats = {
-		total: allOffers.length,
-		active: allOffers.filter((o) => o.isActive).length,
-		allLocations: allOffers.filter((o) => o.locationId === null).length
+		total: statsRow?.total ?? 0,
+		active: statsRow?.active ?? 0,
+		allLocations: statsRow?.allLocations ?? 0
 	};
 
 	return {

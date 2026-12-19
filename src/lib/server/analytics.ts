@@ -52,7 +52,7 @@ export async function getAnalyticsData(
 	const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
 
 	// Reservations over time
-	const reservationsData = await db
+	const reservationsQuery = db
 		.select({
 			date: sql<string>`DATE(${reservations.reservedAt})`,
 			count: sql<number>`COUNT(*)::int`,
@@ -70,7 +70,7 @@ export async function getAnalyticsData(
 		.orderBy(sql`DATE(${reservations.reservedAt})`);
 
 	// Offer performance. Only reservations inside the window count towards it.
-	const offerPerformanceData = await db
+	const offerPerformanceQuery = db
 		.select({
 			id: businessOffers.id,
 			name: businessOffers.name,
@@ -93,7 +93,7 @@ export async function getAnalyticsData(
 		.limit(5);
 
 	// Peak hours
-	const peakHoursData = await db
+	const peakHoursQuery = db
 		.select({
 			hour: sql<string>`TO_CHAR(${reservations.pickupFrom}, 'HH24:00')`,
 			pickups: sql<number>`COUNT(*)::int`
@@ -110,7 +110,7 @@ export async function getAnalyticsData(
 		.orderBy(sql`TO_CHAR(${reservations.pickupFrom}, 'HH24:00')`);
 
 	// Location performance, with the same window applied to reservations
-	const locationPerformanceData = await db
+	const locationPerformanceQuery = db
 		.select({
 			id: businessLocations.id,
 			name: businessLocations.name,
@@ -133,7 +133,7 @@ export async function getAnalyticsData(
 		.groupBy(businessLocations.id)
 		.orderBy(desc(sql`COUNT(${reservations.id})`));
 
-	const [totalReservations] = await db
+	const totalReservationsQuery = db
 		.select({
 			count: sql<number>`COUNT(*)::int`,
 			revenue: sql<number>`COALESCE(SUM(${businessOffers.price}), 0)::float`,
@@ -148,7 +148,7 @@ export async function getAnalyticsData(
 			)
 		);
 
-	const [activeOffers] = await db
+	const activeOffersQuery = db
 		.select({ count: sql<number>`COUNT(*)::int` })
 		.from(businessOffers)
 		.where(
@@ -158,11 +158,31 @@ export async function getAnalyticsData(
 			)
 		);
 
-	const [favorites] = await db
+	const favoritesQuery = db
 		.select({ count: sql<number>`COUNT(DISTINCT ${favoriteLocations.accountId})::int` })
 		.from(favoriteLocations)
 		.innerJoin(businessLocations, eq(favoriteLocations.locationId, businessLocations.id))
 		.where(eq(businessLocations.businessAccountId, businessAccountId));
+
+	// The queries are independent: run them all at once instead of waiting for
+	// each round trip in turn.
+	const [
+		reservationsData,
+		offerPerformanceData,
+		peakHoursData,
+		locationPerformanceData,
+		[totalReservations],
+		[activeOffers],
+		[favorites]
+	] = await Promise.all([
+		reservationsQuery,
+		offerPerformanceQuery,
+		peakHoursQuery,
+		locationPerformanceQuery,
+		totalReservationsQuery,
+		activeOffersQuery,
+		favoritesQuery
+	]);
 
 	const count = totalReservations?.count ?? 0;
 

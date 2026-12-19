@@ -117,19 +117,12 @@ async function uploadProfilePicture(
 }
 
 async function loadBusinessProfile(accountId: string) {
-	const [profile] = await db
-		.select()
-		.from(businessProfiles)
-		.where(eq(businessProfiles.accountId, accountId))
-		.limit(1);
+	const [[profile], [wallet]] = await Promise.all([
+		db.select().from(businessProfiles).where(eq(businessProfiles.accountId, accountId)).limit(1),
+		db.select().from(businessWallets).where(eq(businessWallets.accountId, accountId)).limit(1)
+	]);
 
 	const profilePictureUrl = await getProfilePictureUrl(profile?.profilePictureId);
-
-	const [wallet] = await db
-		.select()
-		.from(businessWallets)
-		.where(eq(businessWallets.accountId, accountId))
-		.limit(1);
 
 	return { profile, profilePictureUrl, wallet, foodPreferences: [] as string[] };
 }

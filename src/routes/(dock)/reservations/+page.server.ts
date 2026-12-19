@@ -6,7 +6,7 @@ import {
 	businessProfiles,
 	files
 } from '#lib/server/schema.js';
-import { eq, and, desc, lt } from 'drizzle-orm';
+import { eq, and, desc, inArray } from 'drizzle-orm';
 import { priceWithMargin } from '#lib/server/payments/currency.js';
 import { error, fail } from '@sveltejs/kit';
 import type { PageServerLoad, Actions } from './$types';
@@ -21,17 +21,6 @@ export const load: PageServerLoad = async ({ locals }) => {
 
 	// A missed pickup stays "active" until someone looks at it; settle those
 	// first so the list never shows an order as upcoming after its window closed.
-	await db
-		.update(reservations)
-		.set({ status: 'expired' })
-		.where(
-			and(
-				eq(reservations.userAccountId, account.id),
-				eq(reservations.status, 'active'),
-				lt(reservations.pickupUntil, new Date())
-			)
-		);
-
 	const rows = await db
 		.select({
 			id: reservations.id,
@@ -54,6 +43,19 @@ export const load: PageServerLoad = async ({ locals }) => {
 		.where(eq(reservations.userAccountId, account.id))
 		.orderBy(desc(reservations.pickupFrom));
 
+	// Only write when this visit actually finds an expired order - a plain view
+	// of the list must not run an UPDATE.
+	const now = new Date();
+	const isExpired = (row: (typeof rows)[number]) =>
+		row.status === 'active' && row.pickupUntil < now;
+	const expiredIds = rows.filter(isExpired).map((row) => row.id);
+	if (expiredIds.length > 0) {
+		await db
+			.update(reservations)
+			.set({ status: 'expired' })
+			.where(and(eq(reservations.userAccountId, account.id), inArray(reservations.id, expiredIds)));
+	}
+
 	// Many orders share a business, so sign each logo only once.
 	const logoKeys = [...new Set(rows.map((row) => row.logoKey).filter((key) => key !== null))];
 	const logoUrls = new Map(
@@ -64,12 +66,16 @@ export const load: PageServerLoad = async ({ locals }) => {
 
 	return {
 		isCharity,
-		reservations: rows.map(({ logoKey, price, ...row }) => ({
-			...row,
-			// Charities reserve donated bags; only customers pay.
-			price: isCharity ? null : priceWithMargin(price),
-			logoUrl: logoKey ? (logoUrls.get(logoKey) ?? null) : null
-		}))
+		reservations: rows.map((row) => {
+			const { logoKey, price, ...rest } = row;
+			return {
+				...rest,
+				status: isExpired(row) ? 'expired' : row.status,
+				// Charities reserve donated bags; only customers pay.
+				price: isCharity ? null : priceWithMargin(price),
+				logoUrl: logoKey ? (logoUrls.get(logoKey) ?? null) : null
+			};
+		})
 	};
 };
 

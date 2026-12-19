@@ -32,24 +32,23 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export const load: PageServerLoad = async ({ locals, url }) => {
 	const owner = requireOwner(locals);
 
-	const team = await db
-		.select({
-			accountId: employees.accountId,
-			name: employees.name,
-			email: accounts.email,
-			locationId: employees.locationId,
-			locationName: businessLocations.name,
-			createdAt: employees.createdAt
-		})
-		.from(employees)
-		.innerJoin(accounts, eq(employees.accountId, accounts.id))
-		.leftJoin(businessLocations, eq(employees.locationId, businessLocations.id))
-		.where(eq(employees.employerAccountId, owner.id))
-		.orderBy(employees.name);
-
-	const locations =
+	const [team, locations, [sso]] = await Promise.all([
+		db
+			.select({
+				accountId: employees.accountId,
+				name: employees.name,
+				email: accounts.email,
+				locationId: employees.locationId,
+				locationName: businessLocations.name,
+				createdAt: employees.createdAt
+			})
+			.from(employees)
+			.innerJoin(accounts, eq(employees.accountId, accounts.id))
+			.leftJoin(businessLocations, eq(employees.locationId, businessLocations.id))
+			.where(eq(employees.employerAccountId, owner.id))
+			.orderBy(employees.name),
 		owner.accountType === 'business'
-			? await db
+			? db
 					.select({
 						id: businessLocations.id,
 						name: businessLocations.name,
@@ -58,18 +57,18 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 					.from(businessLocations)
 					.where(eq(businessLocations.businessAccountId, owner.id))
 					.orderBy(businessLocations.name)
-			: [];
-
-	const [sso] = await db
-		.select({
-			issuer: ssoConnections.issuer,
-			clientId: ssoConnections.clientId,
-			enabled: ssoConnections.enabled,
-			requireSso: ssoConnections.requireSso
-		})
-		.from(ssoConnections)
-		.where(eq(ssoConnections.employerAccountId, owner.id))
-		.limit(1);
+			: Promise.resolve([]),
+		db
+			.select({
+				issuer: ssoConnections.issuer,
+				clientId: ssoConnections.clientId,
+				enabled: ssoConnections.enabled,
+				requireSso: ssoConnections.requireSso
+			})
+			.from(ssoConnections)
+			.where(eq(ssoConnections.employerAccountId, owner.id))
+			.limit(1)
+	]);
 
 	return {
 		team,
