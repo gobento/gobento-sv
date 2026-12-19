@@ -19,6 +19,7 @@ All notable changes to GoBento are documented in this file. The format is based 
 
 ### Changed
 
+- The Persian interface mirrors properly: layouts, icons and spacing now follow right-to-left text.
 - The admin telemetry page shows period-over-period changes, a response-status
   breakdown and the slowest routes.
 - Discover stays smooth with long offer lists: reorder animations only run for short lists.
