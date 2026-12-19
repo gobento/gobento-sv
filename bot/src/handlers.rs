@@ -14,6 +14,7 @@ use std::collections::HashMap;
 use std::sync::Mutex;
 
 use serde_json::{Value, json};
+use tokio::task::JoinSet;
 
 use crate::bot_profile;
 use crate::config::{Config, Role};
@@ -203,7 +204,6 @@ impl AppState {
             self.set_reference(id, reference.clone());
         }
         let hello = texts::hello(language, reference.as_deref());
-        let _ = self.bot.reply_text(message, &hello, None).await;
 
         let header = format!(
             "{}\nopened the support chat",
@@ -214,39 +214,59 @@ impl AppState {
                 reference.as_deref(),
             )
         );
-        self.to_admins(message, &header, false).await;
+        // Greet the customer while the team is told.
+        let (_, _) = tokio::join!(
+            self.bot.reply_text(message, &hello, None),
+            self.to_admins(message, &header, false),
+        );
     }
 
     /// Sends the header line (and a copy of the message) to every admin, remembering the customer.
     async fn to_admins(&self, message: &Value, header: &str, copy: bool) {
         let customer_chat_id = get_i64(message, "/chat/id").unwrap_or(0);
         let message_id = get_i64(message, "/message_id").unwrap_or(0);
-        for admin in &self.cfg.admins {
-            let note = match self.bot.send_message(*admin, header, None).await {
-                Ok(note) => note,
-                Err(e) => {
-                    // An admin who never pressed Start cannot be messaged; the others still are.
-                    tracing::warn!("Could not relay to admin {admin}: {e}");
-                    continue;
-                }
-            };
-            if let Some(note_id) = tg::result_message_id(&note) {
-                let _ = self.store.remember(*admin, note_id, customer_chat_id);
-            }
-            if copy {
-                match self
-                    .bot
-                    .copy_message(*admin, customer_chat_id, message_id)
-                    .await
-                {
-                    Ok(copied) => {
-                        if let Some(copied_id) = tg::result_message_id(&copied) {
-                            let _ = self.store.remember(*admin, copied_id, customer_chat_id);
-                        }
+        // Every admin is served concurrently; one slow chat does not delay the others.
+        let mut tasks = JoinSet::new();
+        for admin in self.cfg.admins.iter().copied() {
+            let bot = self.bot.clone();
+            let header = header.to_string();
+            tasks.spawn(async move {
+                let mut relayed = Vec::new();
+                let note = match bot.send_message(admin, &header, None).await {
+                    Ok(note) => note,
+                    Err(e) => {
+                        // An admin who never pressed Start cannot be messaged; the others still are.
+                        tracing::warn!("Could not relay to admin {admin}: {e}");
+                        return (admin, relayed);
                     }
-                    Err(e) => tracing::warn!("Could not copy to admin {admin}: {e}"),
+                };
+                if let Some(note_id) = tg::result_message_id(&note) {
+                    relayed.push(note_id);
                 }
+                if copy {
+                    match bot.copy_message(admin, customer_chat_id, message_id).await {
+                        Ok(copied) => {
+                            if let Some(copied_id) = tg::result_message_id(&copied) {
+                                relayed.push(copied_id);
+                            }
+                        }
+                        Err(e) => tracing::warn!("Could not copy to admin {admin}: {e}"),
+                    }
+                }
+                (admin, relayed)
+            });
+        }
+        let mut entries = Vec::new();
+        while let Some(joined) = tasks.join_next().await {
+            match joined {
+                Ok((admin, relayed)) => {
+                    entries.extend(relayed.into_iter().map(|id| (admin, id)));
+                }
+                Err(e) => tracing::warn!("Relay task failed: {e}"),
             }
+        }
+        if !entries.is_empty() {
+            let _ = self.store.remember_all(&entries, customer_chat_id);
         }
     }
 
@@ -258,15 +278,17 @@ impl AppState {
             id,
             self.reference_of(id).as_deref(),
         );
-        self.to_admins(message, &header, true).await;
 
-        // Confirm once per conversation, not after every message.
-        if self.acknowledge(id) {
-            let _ = self
-                .bot
-                .reply_text(message, texts::received(user_lang(user)), None)
-                .await;
-        }
+        // Confirm once per conversation, not after every message, while the team is told.
+        let confirm = async {
+            if self.acknowledge(id) {
+                let _ = self
+                    .bot
+                    .reply_text(message, texts::received(user_lang(user)), None)
+                    .await;
+            }
+        };
+        let (_, ()) = tokio::join!(self.to_admins(message, &header, true), confirm);
     }
 
     async fn on_admin_reply(&self, message: &Value) {
@@ -357,20 +379,28 @@ impl AppState {
         let charge_id = payment
             .get("telegram_payment_charge_id")
             .and_then(Value::as_str)
-            .unwrap_or("");
+            .unwrap_or("")
+            .to_string();
         let amount = payment
             .get("total_amount")
             .and_then(Value::as_i64)
             .unwrap_or(0);
-        if stars::confirm_payment(&self.http, &self.cfg, &checkout, charge_id, amount).await {
-            let text = texts::stars_received(language, amount);
-            let _ = self.bot.reply_text(message, &text, None).await;
-        } else {
-            let _ = self
-                .bot
-                .reply_text(message, texts::stars_failed(language), None)
-                .await;
-        }
+        // Confirming can take a while (the web app is retried): run it in the background so
+        // other updates keep flowing. The customer still gets exactly one reply, as before.
+        let bot = self.bot.clone();
+        let http = self.http.clone();
+        let cfg = self.cfg.clone();
+        let message = message.clone();
+        tokio::spawn(async move {
+            if stars::confirm_payment(&http, &cfg, &checkout, &charge_id, amount).await {
+                let text = texts::stars_received(language, amount);
+                let _ = bot.reply_text(&message, &text, None).await;
+            } else {
+                let _ = bot
+                    .reply_text(&message, texts::stars_failed(language), None)
+                    .await;
+            }
+        });
     }
 }
 

@@ -37,14 +37,12 @@ impl Store {
         })
     }
 
-    pub fn remember(
-        &self,
-        admin_chat_id: i64,
-        admin_message_id: i64,
-        customer_chat_id: i64,
-    ) -> Result<()> {
+    /// Remembers several relayed messages with a single file write.
+    pub fn remember_all(&self, entries: &[(i64, i64)], customer_chat_id: i64) -> Result<()> {
         let mut relayed = self.relayed.lock().expect("store lock");
-        relayed.insert(key(admin_chat_id, admin_message_id), customer_chat_id);
+        for (admin_chat_id, admin_message_id) in entries {
+            relayed.insert(key(*admin_chat_id, *admin_message_id), customer_chat_id);
+        }
         let tmp = self.path.with_extension("json.tmp");
         fs::write(&tmp, serde_json::to_vec(&*relayed)?)?;
         fs::rename(&tmp, &self.path)?;
@@ -77,7 +75,7 @@ mod tests {
         let dir = temp_dir();
         let path = dir.to_str().unwrap();
         let store = Store::open(path).unwrap();
-        store.remember(1, 10, 99).unwrap();
+        store.remember_all(&[(1, 10)], 99).unwrap();
         assert_eq!(store.customer_for(1, 10), Some(99));
         assert_eq!(store.customer_for(1, 11), None);
         // Survives a restart.

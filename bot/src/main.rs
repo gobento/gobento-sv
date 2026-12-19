@@ -11,9 +11,13 @@ mod store;
 mod texts;
 mod tg;
 
+use std::collections::HashMap;
+use std::sync::Arc;
 use std::time::Duration;
 
 use serde_json::{Value, json};
+use tokio::sync::Semaphore;
+use tokio::task::JoinHandle;
 use tracing_subscriber::EnvFilter;
 
 use crate::config::{Config, Role};
@@ -150,14 +154,15 @@ async fn post_init(bot: &BotApi, cfg: &Config) {
         } else {
             support_short_description(language)
         };
-        if get_text(bot, "getMyName", "name", code).await.as_deref() != Some(display_name) {
+        let (name, current_description, current_short_description) = tokio::join!(
+            get_text(bot, "getMyName", "name", code),
+            get_text(bot, "getMyDescription", "description", code),
+            get_text(bot, "getMyShortDescription", "short_description", code),
+        );
+        if name.as_deref() != Some(display_name) {
             set_text(bot, "setMyName", "name", display_name, code, language).await;
         }
-        if get_text(bot, "getMyDescription", "description", code)
-            .await
-            .as_deref()
-            != Some(description)
-        {
+        if current_description.as_deref() != Some(description) {
             set_text(
                 bot,
                 "setMyDescription",
@@ -168,11 +173,7 @@ async fn post_init(bot: &BotApi, cfg: &Config) {
             )
             .await;
         }
-        if get_text(bot, "getMyShortDescription", "short_description", code)
-            .await
-            .as_deref()
-            != Some(short_description)
-        {
+        if current_short_description.as_deref() != Some(short_description) {
             set_text(
                 bot,
                 "setMyShortDescription",
@@ -186,18 +187,40 @@ async fn post_init(bot: &BotApi, cfg: &Config) {
     }
 }
 
-async fn poll(state: &AppState) {
+/// Updates handled at the same time; the rest wait for a free slot.
+const MAX_CONCURRENT_UPDATES: usize = 8;
+/// Telegram holds getUpdates open this long; the request timeout must outlast it.
+const LONG_POLL_SECS: u64 = 25;
+
+/// The chat an update belongs to. Updates of one chat run in order, different chats in parallel.
+fn chat_key(update: &Value) -> i64 {
+    [
+        "/message/chat/id",
+        "/message/from/id",
+        "/pre_checkout_query/from/id",
+    ]
+    .iter()
+    .find_map(|pointer| update.pointer(pointer).and_then(Value::as_i64))
+    .unwrap_or(0)
+}
+
+async fn poll(state: &Arc<AppState>) {
     let mut offset: i64 = 0;
     let mut backoff: u64 = 1;
+    let slots = Arc::new(Semaphore::new(MAX_CONCURRENT_UPDATES));
+    // The newest running task per chat, so a chat's next update waits for it.
+    let mut chats: HashMap<i64, JoinHandle<()>> = HashMap::new();
     tracing::info!("polling");
     loop {
         let resp = state
             .bot
             .client
             .get(format!("{}/getUpdates", state.bot.api))
+            // The long poll plus the round trip can exceed the shared client timeout.
+            .timeout(Duration::from_secs(LONG_POLL_SECS + 20))
             .query(&[
                 ("offset", offset.to_string()),
-                ("timeout", "25".to_string()),
+                ("timeout", LONG_POLL_SECS.to_string()),
                 (
                     "allowed_updates",
                     r#"["message","pre_checkout_query"]"#.to_string(),
@@ -214,11 +237,26 @@ async fn poll(state: &AppState) {
                         .and_then(Value::as_array)
                         .cloned()
                         .unwrap_or_default();
+                    // A finished chain needs no further ordering.
+                    chats.retain(|_, task| !task.is_finished());
                     for update in updates {
                         if let Some(id) = update.get("update_id").and_then(Value::as_i64) {
                             offset = offset.max(id + 1);
                         }
-                        state.handle_update(&update).await;
+                        let chat = chat_key(&update);
+                        let previous = chats.remove(&chat);
+                        let Ok(slot) = slots.clone().acquire_owned().await else {
+                            return;
+                        };
+                        let state = Arc::clone(state);
+                        let task = tokio::spawn(async move {
+                            if let Some(previous) = previous {
+                                let _ = previous.await;
+                            }
+                            state.handle_update(&update).await;
+                            drop(slot);
+                        });
+                        chats.insert(chat, task);
                     }
                 }
                 Ok(value) => {
@@ -257,7 +295,7 @@ async fn main() {
 
     post_init(&bot, &cfg).await;
 
-    let state = AppState::new(cfg, bot, store);
+    let state = Arc::new(AppState::new(cfg, bot, store));
 
     tokio::select! {
         _ = poll(&state) => {}
