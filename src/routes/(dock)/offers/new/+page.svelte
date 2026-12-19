@@ -112,13 +112,13 @@
 
 	// Calculate what the buyer will actually pay
 	const paymentFee = parseFloat(PUBLIC_PAYMENT_FEE || '0');
-	const buyerTotal = $derived(() => {
+	const buyerTotal = $derived.by(() => {
 		const priceNum = parseFloat(price);
 		if (isNaN(priceNum) || priceNum <= 0) return null;
 		return (priceNum + paymentFee).toFixed(2);
 	});
 
-	const savingsPercentage = $derived(() => {
+	const savingsPercentage = $derived.by(() => {
 		const orig = parseFloat(originalValue);
 		const disc = parseFloat(price);
 		if (isNaN(orig) || isNaN(disc) || orig <= 0 || disc <= 0) return null;
@@ -384,12 +384,12 @@
 				</div>
 
 				<!-- Payment Fee Info -->
-				{#if buyerTotal()}
+				{#if buyerTotal}
 					<div class="rounded-2xl border border-info/20 bg-info/5 p-4">
 						<div class="flex items-start gap-3">
 							<IconInfo class="size-5 shrink-0 text-info" />
 							<div class="flex-1 text-sm">
-								<p class="font-semibold">Customer will pay {buyerTotal()} {currency}</p>
+								<p class="font-semibold">Customer will pay {buyerTotal} {currency}</p>
 								<p class="mt-1 text-base-content/70">
 									A {paymentFee.toFixed(2)}
 									{currency} platform fee is added at checkout to cover transaction costs and service
@@ -400,7 +400,7 @@
 					</div>
 				{/if}
 
-				{#if savingsPercentage()}
+				{#if savingsPercentage}
 					<div
 						class="flex items-center justify-between rounded-2xl bg-primary p-4 text-primary-content"
 					>
@@ -408,7 +408,7 @@
 							<p class="text-sm font-medium text-primary-content/70">Customer savings</p>
 							<p class="text-xs text-primary-content/60">Off the original value</p>
 						</div>
-						<p class="text-3xl font-bold">{savingsPercentage()}%</p>
+						<p class="text-3xl font-bold">{savingsPercentage}%</p>
 					</div>
 				{/if}
 			</div>

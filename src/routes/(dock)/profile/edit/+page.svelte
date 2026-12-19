@@ -154,7 +154,7 @@
 	const enabledPaymentMethodsCount = $derived((ibanEnabled ? 1 : 0) + (tetherEnabled ? 1 : 0));
 	const showPreferredSelection = $derived(enabledPaymentMethodsCount > 1);
 
-	const canSave = $derived(() => {
+	const canSave = $derived.by(() => {
 		// Must have at least one payment method
 		if (!ibanEnabled && !tetherEnabled) return false;
 
@@ -664,11 +664,7 @@
 					class="btn flex-1 btn-ghost"
 					class:btn-disabled={saving}>Cancel</a
 				>
-				<button
-					type="submit"
-					class="btn flex-[2] gap-2 btn-primary"
-					disabled={saving || !canSave()}
-				>
+				<button type="submit" class="btn flex-[2] gap-2 btn-primary" disabled={saving || !canSave}>
 					{#if saving}
 						<span class="loading loading-sm loading-spinner"></span>
 						{tracksPayments && anyTestRequired ? 'Verifying payment...' : 'Saving...'}

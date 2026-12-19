@@ -38,6 +38,9 @@
 		untrack(() => data.form),
 		{
 			validators: valibotClient(welcomeSchema),
+			// The schema covers every step; validating it on each keystroke is
+			// wasted work - check on submit and when leaving a field instead.
+			validationMethod: 'onsubmit',
 			resetForm: false,
 			invalidateAll: false
 		}
