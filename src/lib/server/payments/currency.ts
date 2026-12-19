@@ -30,7 +30,8 @@ export class CurrencyService {
 				{
 					headers: {
 						Accept: 'application/json'
-					}
+					},
+					signal: AbortSignal.timeout(5000)
 				}
 			);
 
@@ -96,9 +97,6 @@ export class CurrencyService {
 		rate: number;
 		timestamp: Date;
 	}> {
-		console.log('amount', amount);
-		console.log('fromCurrency', fromCurrency);
-
 		if (fromCurrency === 'USDT') {
 			return {
 				amountUsdt: Math.ceil(amount * 100) / 100,
@@ -134,3 +132,6 @@ export class CurrencyService {
 export function priceWithMargin(businessPrice: number) {
 	return Math.ceil(businessPrice * (1 + parseInt(FEE_PERCENTAGE) / 100));
 }
+
+/** Shared instance so the 5-minute rate cache survives across requests. */
+export const currencyService = new CurrencyService();

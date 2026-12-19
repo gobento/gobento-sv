@@ -74,7 +74,8 @@ export async function createStarsInvoice(
 					payload,
 					currency: STARS_CURRENCY,
 					prices: [{ label: params.title, amount: params.stars }]
-				})
+				}),
+				signal: AbortSignal.timeout(5000)
 			}
 		);
 		const body = (await response.json()) as {

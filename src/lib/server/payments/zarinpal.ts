@@ -69,7 +69,8 @@ export class ZarinpalService {
 						mobile: params.mobile,
 						...params.metadata
 					}
-				})
+				}),
+				signal: AbortSignal.timeout(5000)
 			});
 
 			const result: ZarinpalRequestResponse = await response.json();
@@ -120,7 +121,8 @@ export class ZarinpalService {
 					merchant_id: ZARINPAL_MERCHANT_ID,
 					authority: params.authority,
 					amount: params.amount
-				})
+				}),
+				signal: AbortSignal.timeout(5000)
 			});
 
 			const result: ZarinpalVerifyResponse = await response.json();

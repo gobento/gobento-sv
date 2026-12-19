@@ -40,7 +40,8 @@ export const GET: RequestHandler = async ({ url, cookies }) => {
 	try {
 		const tokens = await google.validateAuthorizationCode(code, codeVerifier);
 		const response = await fetch('https://openidconnect.googleapis.com/v1/userinfo', {
-			headers: { Authorization: `Bearer ${tokens.accessToken()}` }
+			headers: { Authorization: `Bearer ${tokens.accessToken()}` },
+			signal: AbortSignal.timeout(5000)
 		});
 
 		if (!response.ok) {

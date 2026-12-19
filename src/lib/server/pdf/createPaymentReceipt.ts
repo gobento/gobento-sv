@@ -43,7 +43,17 @@ const METHOD_LABELS: Record<string, string> = {
 	tether: 'Tether (USDT)'
 };
 
-const fromDataUrl = (url: string) => Uint8Array.from(Buffer.from(url.split(',')[1], 'base64'));
+// The base64 data URLs are large and identical for every receipt: decode each
+// font once per process instead of on every request.
+const decoded = new Map<string, Uint8Array>();
+const fromDataUrl = (url: string) => {
+	let bytes = decoded.get(url);
+	if (!bytes) {
+		bytes = Uint8Array.from(Buffer.from(url.split(',')[1], 'base64'));
+		decoded.set(url, bytes);
+	}
+	return bytes;
+};
 
 /** Latin digits throughout: they render in every font and never get reordered. */
 function money(amount: number, currency: string): string {

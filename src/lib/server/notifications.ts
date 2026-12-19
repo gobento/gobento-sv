@@ -48,11 +48,13 @@ export async function sendNotification(topic: string, payload: NotificationPaylo
 		}
 
 		const url = `${NTFY_SERVER}/${topic}`;
-		console.log('Sending to ntfy:', url);
-		console.log('Headers:', headers);
-		console.log('Message:', payload.message);
 
-		const response = await fetch(url, { method: 'POST', headers, body: payload.message });
+		const response = await fetch(url, {
+			method: 'POST',
+			headers,
+			body: payload.message,
+			signal: AbortSignal.timeout(5000)
+		});
 		let responseText: string;
 		try {
 			responseText = await response.text();

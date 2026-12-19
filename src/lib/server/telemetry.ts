@@ -105,7 +105,14 @@ export function recordClientEvents(event: RequestEvent, events: ClientTelemetry[
 }
 
 /** Drop rows past the retention window. Called from the admin page load. */
+let lastPrune = 0;
+const PRUNE_INTERVAL_MS = 10 * 60 * 1000;
+
 export async function pruneTelemetry(now = new Date()): Promise<void> {
+	// The admin page can be opened much more often than rows expire; one
+	// DELETE per ten minutes is plenty and keeps it off the request path.
+	if (now.getTime() - lastPrune < PRUNE_INTERVAL_MS) return;
+	lastPrune = now.getTime();
 	const cutoff = new Date(now.getTime() - TELEMETRY_RETENTION_DAYS * 24 * 60 * 60 * 1000);
 	await db.delete(telemetryEvents).where(lt(telemetryEvents.createdAt, cutoff));
 }

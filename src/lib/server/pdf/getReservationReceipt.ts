@@ -59,17 +59,14 @@ export async function getReservationReceipt(
 		};
 	}
 
-	const [offer] = await db
-		.select()
-		.from(businessOffers)
-		.where(eq(businessOffers.id, payment.offerId));
-
-	const [user] = await db.select().from(accounts).where(eq(accounts.id, payment.userAccountId));
-
-	const [business] = await db
-		.select({ name: businessProfiles.name })
-		.from(businessProfiles)
-		.where(eq(businessProfiles.accountId, payment.businessAccountId));
+	const [[offer], [user], [business]] = await Promise.all([
+		db.select().from(businessOffers).where(eq(businessOffers.id, payment.offerId)),
+		db.select().from(accounts).where(eq(accounts.id, payment.userAccountId)),
+		db
+			.select({ name: businessProfiles.name })
+			.from(businessProfiles)
+			.where(eq(businessProfiles.accountId, payment.businessAccountId))
+	]);
 
 	const [location] = offer?.locationId
 		? await db

@@ -9,6 +9,18 @@ export class TokenBucket<_Key> {
 
 	private storage = new Map<_Key, Bucket>();
 
+	/** Above this many tracked keys, fully refilled buckets are dropped. */
+	private static readonly MAX_BUCKETS = 10_000;
+
+	private prune(now: number) {
+		if (this.storage.size < TokenBucket.MAX_BUCKETS) return;
+		const refillMs = this.refillIntervalSeconds * 1000;
+		for (const [key, bucket] of this.storage) {
+			const refills = Math.floor((now - bucket.refilledAt) / refillMs);
+			if (bucket.count + refills >= this.max) this.storage.delete(key);
+		}
+	}
+
 	public check(key: _Key, cost: number): boolean {
 		if (cost > this.max) return false;
 		const bucket = this.storage.get(key) ?? null;
@@ -28,6 +40,7 @@ export class TokenBucket<_Key> {
 		let bucket = this.storage.get(key) ?? null;
 		const now = Date.now();
 		if (bucket === null) {
+			this.prune(now);
 			bucket = {
 				count: this.max - cost,
 				refilledAt: now
