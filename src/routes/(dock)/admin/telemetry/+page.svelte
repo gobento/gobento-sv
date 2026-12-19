@@ -52,6 +52,12 @@
 		return `${value < 10 ? value.toFixed(1) : Math.round(value)} %`;
 	}
 
+	/** "+12 % vs previous window" label, or null when there is nothing to compare. */
+	function delta(value: number | null): string | null {
+		if (value === null || Math.abs(value) < 0.05) return null;
+		return `${value > 0 ? '↑' : '↓'} ${Math.abs(value)} % vs previous`;
+	}
+
 	const bucketLabel = (iso: string) =>
 		data.bucket === 'hour' ? formatTimeOfDay(iso) : formatDayMonth(iso);
 
@@ -74,6 +80,17 @@
 
 	let openStack = $state<number | null>(null);
 </script>
+
+{#snippet deltaLine(value: number | null, tone: 'ghost' | 'warning')}
+	{@const label = delta(value)}
+	{#if label}
+		<span
+			class="badge mr-1 badge-xs {tone === 'warning' && (value ?? 0) > 0
+				? 'badge-warning'
+				: 'badge-ghost'}">{label}</span
+		>
+	{/if}
+{/snippet}
 
 <BaseLayout
 	title="Telemetry"
@@ -98,14 +115,17 @@
 			<div class="stat">
 				<div class="stat-title">Requests</div>
 				<div class="stat-value text-2xl">{data.summary.requests.toLocaleString('en-US')}</div>
-				<div class="stat-desc">Last {rangeLabels[data.range]}</div>
+				<div class="stat-desc">
+					{@render deltaLine(data.summary.requestsDelta, 'ghost')}
+					Last {rangeLabels[data.range]}
+				</div>
 			</div>
 		</div>
 		<div class="stats shadow">
 			<div class="stat">
 				<div class="stat-title">Server error rate</div>
 				<div class="stat-value text-2xl">
-					{percent(data.summary.serverErrors, data.summary.requests)}
+					{data.summary.errorRate === null ? '–' : `${data.summary.errorRate} %`}
 				</div>
 				<div class="stat-desc">
 					{data.summary.serverErrors} × 5xx · {data.summary.clientErrors} × 4xx
@@ -116,7 +136,10 @@
 			<div class="stat">
 				<div class="stat-title">Response time</div>
 				<div class="stat-value text-2xl">{ms(data.summary.p50)}</div>
-				<div class="stat-desc">Median · p95 {ms(data.summary.p95)}</div>
+				<div class="stat-desc">
+					{@render deltaLine(data.summary.p95Delta, 'warning')}
+					Median · p95 {ms(data.summary.p95)}
+				</div>
 			</div>
 		</div>
 		<div class="stats shadow">
@@ -124,6 +147,7 @@
 				<div class="stat-title">Errors</div>
 				<div class="stat-value text-2xl">{data.summary.crashes + data.summary.browserErrors}</div>
 				<div class="stat-desc">
+					{@render deltaLine(data.summary.errorsDelta, 'warning')}
 					{data.summary.crashes} server crashes · {data.summary.browserErrors} in browsers
 				</div>
 			</div>
@@ -300,7 +324,33 @@
 		</table>
 	</div>
 
-	<div class="mb-8 grid gap-6 lg:grid-cols-2">
+	<h2 class="mb-3 flex items-center gap-2 text-lg font-semibold">
+		<IconGauge class="size-5 text-primary" /> Slowest routes
+	</h2>
+	<div class="mb-8 overflow-x-auto rounded-box border border-base-300">
+		<table class="table table-sm">
+			<thead>
+				<tr>
+					<th>Route</th>
+					<th class="text-right">Samples</th>
+					<th class="text-right">p95</th>
+				</tr>
+			</thead>
+			<tbody>
+				{#each data.slowRoutes as row (row.route)}
+					<tr>
+						<td class="font-mono text-xs">{displayRoute(row.route)}</td>
+						<td class="text-right">{row.samples}</td>
+						<td class="text-right">{ms(row.p95)}</td>
+					</tr>
+				{:else}
+					<tr><td colspan="3" class="text-base-content/50">Not enough requests yet.</td></tr>
+				{/each}
+			</tbody>
+		</table>
+	</div>
+
+	<div class="mb-8 grid gap-6 lg:grid-cols-3">
 		<div class="surface card">
 			<div class="card-body">
 				<h3 class="card-title text-base">Requests by account type</h3>
@@ -325,6 +375,24 @@
 						</span>
 					{:else}
 						<span class="text-base-content/50">No data</span>
+					{/each}
+				</div>
+			</div>
+		</div>
+		<div class="surface card">
+			<div class="card-body">
+				<h3 class="card-title text-base">Response status</h3>
+				<div class="flex flex-wrap gap-2">
+					{#each Object.entries(data.statuses) as [bucket, count] (bucket)}
+						<span
+							class="badge gap-1 badge-lg {bucket === '5xx'
+								? 'badge-error'
+								: bucket === '4xx'
+									? 'badge-warning'
+									: 'badge-neutral'}"
+						>
+							{bucket}: <strong>{percent(count, data.summary.requests)}</strong>
+						</span>
 					{/each}
 				</div>
 			</div>
@@ -378,6 +446,6 @@
 
 	<p class="mt-8 text-xs text-base-content/50">
 		Events are kept for {data.retentionDays} days. Requests are grouped by route, never by concrete URL,
-		and store only the account type, not who made them.
+		and carry only the account type and an opaque account id - never a name or email.
 	</p>
 </BaseLayout>
