@@ -12,39 +12,44 @@ export default defineConfig({
 		...withPwa(
 			{
 				preprocess: vitePreprocess(),
-				// adapter-auto only supports some environments, see https://svelte.dev/docs/kit/adapter-auto
-				// for a list. If your environment is not supported, or you settled on a
+				// adapter-auto only supports some environments, see https://svelte.dev/docs/kit/adapters
+				// for a list. If your environment is not supported or you settled on a
 				// specific environment, switch out the adapter.
 				adapter: adapter(),
 				// Look for a new deploy every 5 minutes (plus on focus and on responses).
 				version: { pollInterval: 5 * 60 * 1000 }
 			},
-			{
-				devOptions: {
-					enabled: true,
-					type: 'module'
-				}
-			}
+			{}
 		),
 		paraglideVitePlugin({
 			project: './project.inlang',
 			outdir: './.svelte-kit/paraglide', // SvelteKit manages this folder
 			strategy: ['localStorage', 'preferredLanguage', 'baseLocale']
 		}),
-		tailwindcss({ optimize: { minify: true } }),
+		tailwindcss(),
 		Icons({
 			compiler: 'svelte',
-			autoInstall: true,
+			autoInstall: false,
 			iconCustomizer(collection, icon, props) {
 				props.mode = 'url';
 			}
 		})
 	],
+	optimizeDeps: {
+		// These are only imported lazily, so pre-bundle them up front instead of
+		// re-optimizing and reloading the page on first navigation.
+		include: ['layerchart', 'd3-scale', 'leaflet', 'uqr']
+	},
 	server: {
 		allowedHosts: true,
 		port: 3021,
 		watch: {
-			ignored: ['!**/paraglide/**'] // Force watch paraglide
+			// Vite resolves chokidar 4 here, which matches string entries as exact
+			// paths - so use a predicate instead of globs. Skip node_modules, git
+			// and everything in .svelte-kit except the generated paraglide files.
+			ignored: (path) =>
+				/[\\/](node_modules|\.git)[\\/]/.test(path) ||
+				(path.includes('.svelte-kit') && !path.includes('paraglide'))
 		}
 	}
 });
