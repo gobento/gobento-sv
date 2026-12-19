@@ -118,7 +118,7 @@
 						maxlength="500"
 						placeholder="Optional note (shown to the applicant, e.g. rejection reason)…"
 						aria-label="Review note"
-						class="input-bordered input flex-1"
+						class="input-bordered input w-full sm:flex-1"
 					/>
 					<div class="flex gap-2">
 						<button
