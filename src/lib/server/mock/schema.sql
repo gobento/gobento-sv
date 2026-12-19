@@ -343,6 +343,7 @@ CREATE TABLE "telemetry_events" (
 	"stack" text,
 	"error_id" text,
 	"account_type" text,
+	"account_id" text,
 	"device" text,
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL
 );
@@ -450,3 +451,4 @@ CREATE INDEX "reservations_reserved_at_idx" ON "reservations" USING btree ("rese
 CREATE INDEX "sessions_account_idx" ON "sessions" USING btree ("account_id");
 CREATE INDEX "settlement_payments_settlement_idx" ON "settlement_payments" USING btree ("settlement_id");
 CREATE INDEX "telemetry_events_kind_created_idx" ON "telemetry_events" USING btree ("kind","created_at");
+CREATE INDEX "telemetry_events_account_created_idx" ON "telemetry_events" USING btree ("account_id","created_at");

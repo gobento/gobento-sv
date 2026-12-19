@@ -27,11 +27,18 @@ export const telemetryEvents = pgTable(
 		stack: text('stack'),
 		errorId: text('error_id'),
 		accountType: text('account_type'),
+		// Opaque account id, so an account can be shown its own telemetry
+		// (businesses on /analytics) without exposing anyone else's.
+		accountId: text('account_id'),
 		device: text('device', { enum: ['mobile', 'desktop', 'bot'] }),
 		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
 	},
 	(table) => ({
-		kindCreated: index('telemetry_events_kind_created_idx').on(table.kind, table.createdAt)
+		kindCreated: index('telemetry_events_kind_created_idx').on(table.kind, table.createdAt),
+		accountCreated: index('telemetry_events_account_created_idx').on(
+			table.accountId,
+			table.createdAt
+		)
 	})
 );
 

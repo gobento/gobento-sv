@@ -45,6 +45,7 @@ function baseFields(event: RequestEvent) {
 		route: event.route.id,
 		method: event.request.method,
 		accountType: event.locals.account?.accountType ?? null,
+		accountId: event.locals.account?.id ?? null,
 		device: deviceFromUserAgent(event.request.headers.get('user-agent'))
 	};
 }
@@ -80,6 +81,7 @@ export function recordServerError(
 
 export function recordClientEvents(event: RequestEvent, events: ClientTelemetry[]): void {
 	const accountType = event.locals.account?.accountType ?? null;
+	const accountId = event.locals.account?.id ?? null;
 	const device = deviceFromUserAgent(event.request.headers.get('user-agent'));
 	persist(
 		events.map((item) =>
@@ -90,6 +92,7 @@ export function recordClientEvents(event: RequestEvent, events: ClientTelemetry[
 						value: item.value,
 						route: item.route,
 						accountType,
+						accountId,
 						device
 					}
 				: {
@@ -98,6 +101,7 @@ export function recordClientEvents(event: RequestEvent, events: ClientTelemetry[
 						stack: item.stack,
 						route: item.route,
 						accountType,
+						accountId,
 						device
 					}
 		)
