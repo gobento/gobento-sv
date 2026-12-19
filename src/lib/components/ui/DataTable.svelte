@@ -58,9 +58,9 @@
 	const sortDirection = $derived(chosenSortDirection ?? defaultSortDirection);
 
 	const alignClass = {
-		left: 'text-left',
+		left: 'text-start',
 		center: 'text-center',
-		right: 'text-right'
+		right: 'text-end'
 	};
 
 	function getSortValue(item: T, column: Column): SortableValue {
@@ -89,7 +89,7 @@
 		const column = columns.find((c) => c.key === sortKey);
 		if (!column) return rows;
 		const direction = sortDirection === 'asc' ? 1 : -1;
-		return [...rows].sort(
+		return rows.toSorted(
 			(a, b) => compare(getSortValue(a, column), getSortValue(b, column)) * direction
 		);
 	});

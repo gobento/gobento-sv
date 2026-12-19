@@ -166,12 +166,12 @@
 		};
 		const discountOf = (offer: Offer) => discountPercent(offer.originalValue, offer.price);
 
-		add('Biggest discount', [...pool].sort((a, b) => discountOf(b) - discountOf(a))[0]);
+		add('Biggest discount', pool.toSorted((a, b) => discountOf(b) - discountOf(a))[0]);
 		add(
 			'Almost gone',
 			pool.filter((offer) => offer.available <= 3).sort((a, b) => a.available - b.available)[0]
 		);
-		add('Lowest price', [...pool].sort((a, b) => a.price - b.price)[0]);
+		add('Lowest price', pool.toSorted((a, b) => a.price - b.price)[0]);
 		add(
 			'Closing soon',
 			pool
@@ -439,7 +439,7 @@
 						{/each}
 					{:else}
 						{#each filtered as offer, index (offer.id)}
-							<div class="flex">
+							<div class="cv-auto flex">
 								{@render offerTile(offer, index)}
 							</div>
 						{/each}

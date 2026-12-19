@@ -179,6 +179,24 @@
 		scrollbar-gutter: stable;
 	}
 
+	/* Balanced headings, no orphans in body copy. */
+	h1,
+	h2,
+	h3,
+	.card-title {
+		text-wrap: balance;
+	}
+	p,
+	li {
+		text-wrap: pretty;
+	}
+
+	/* After the person interacted with it, an invalid field says so on its own. */
+	:where(input, select, textarea):user-invalid {
+		border-color: var(--color-error);
+		outline-color: var(--color-error);
+	}
+
 	body {
 		@apply bg-base-200 font-sans text-base-content antialiased;
 		/* Kill the mobile tap delay and the grey tap flash. */
@@ -629,6 +647,12 @@
 
 @utility safe-bottom {
 	padding-bottom: max(1rem, env(safe-area-inset-bottom));
+}
+
+@utility cv-auto {
+	/* Skip rendering off-screen list items; the intrinsic size keeps the scrollbar honest. */
+	content-visibility: auto;
+	contain-intrinsic-size: auto 22rem;
 }
 
 @utility stagger {
