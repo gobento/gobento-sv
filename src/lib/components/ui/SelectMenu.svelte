@@ -1,6 +1,8 @@
 <!-- src/lib/components/ui/SelectMenu.svelte -->
-<!-- A dropdown styled with daisyUI's dropdown + menu, for filters and other
-     non-form choices. Form fields that submit a value keep using <select>. -->
+<!-- A dropdown for filters and other non-form choices, built on the Popover API
+     (light dismiss, Escape and the top layer come from the browser) and CSS
+     anchor positioning (the menu stays attached to its button). Form fields
+     that submit a value keep using <select>. -->
 <script lang="ts">
 	import FormField from './FormField.svelte';
 	import IconChevron from '~icons/fluent/chevron-down-24-regular';
@@ -39,29 +41,13 @@
 		onchange
 	}: Props = $props();
 
+	let menu = $state<HTMLUListElement | null>(null);
 	let open = $state(false);
-	let root = $state<HTMLDivElement | null>(null);
 	const current = $derived(options.find((option) => option.value === value) ?? null);
-
-	// Close on a click elsewhere or Escape, like a native menu.
-	$effect(() => {
-		if (!open) return;
-		const onPointer = (event: PointerEvent) => {
-			if (root && !root.contains(event.target as Node)) open = false;
-		};
-		const onKey = (event: KeyboardEvent) => {
-			if (event.key === 'Escape') open = false;
-		};
-		document.addEventListener('pointerdown', onPointer);
-		document.addEventListener('keydown', onKey);
-		return () => {
-			document.removeEventListener('pointerdown', onPointer);
-			document.removeEventListener('keydown', onKey);
-		};
-	});
+	const menuId = $derived(`${id}-options`);
 
 	function choose(option: Option) {
-		open = false;
+		menu?.hidePopover();
 		if (option.disabled || option.value === value) return;
 		value = option.value;
 		onchange?.(option.value);
@@ -69,16 +55,17 @@
 </script>
 
 {#snippet control()}
-	<div class="dropdown w-full" bind:this={root}>
+	<!-- anchor-scope keeps --menu local, so several SelectMenus can share a page. -->
+	<div class="relative w-full [anchor-scope:--menu]">
 		<button
 			{id}
 			type="button"
-			class="btn w-full justify-between font-semibold"
+			class="btn w-full justify-between font-semibold [anchor-name:--menu]"
 			aria-haspopup="listbox"
 			aria-expanded={open}
-			aria-controls={`${id}-options`}
+			aria-controls={menuId}
+			popovertarget={menuId}
 			{disabled}
-			onclick={() => (open = !open)}
 		>
 			<span class="truncate {current ? '' : 'text-base-content/50'}">
 				{current?.label ?? placeholder}
@@ -88,33 +75,34 @@
 			/>
 		</button>
 
-		{#if open}
-			<ul
-				id={`${id}-options`}
-				role="listbox"
-				aria-label={label}
-				class="dropdown-content menu z-[60] mt-1 max-h-72 w-max max-w-[min(20rem,calc(100vw-2rem))] min-w-full flex-nowrap overflow-y-auto rounded-box border border-base-300 bg-base-100 p-1 shadow-xl"
-			>
-				{#each options as option (option.value)}
-					<li>
-						<button
-							type="button"
-							role="option"
-							class="flex items-center gap-2"
-							class:menu-active={option.value === value}
-							disabled={option.disabled}
-							aria-selected={option.value === value}
-							onclick={() => choose(option)}
-						>
-							<span class="flex-1 truncate text-start">{option.label}</span>
-							{#if option.value === value}
-								<IconCheck class="size-4 shrink-0" />
-							{/if}
-						</button>
-					</li>
-				{/each}
-			</ul>
-		{/if}
+		<ul
+			bind:this={menu}
+			id={menuId}
+			popover
+			role="listbox"
+			aria-label={label}
+			ontoggle={(event) => (open = event.newState === 'open')}
+			class="menu mt-1 hidden max-h-72 w-max max-w-[min(20rem,calc(100vw-2rem))] flex-nowrap overflow-y-auto rounded-box border border-base-300 bg-base-100 p-1 shadow-xl open:flex [min-width:anchor-size(width)] [position-anchor:--menu] [position-area:block-end_span-inline-start]"
+		>
+			{#each options as option (option.value)}
+				<li>
+					<button
+						type="button"
+						role="option"
+						class="flex items-center gap-2"
+						class:menu-active={option.value === value}
+						disabled={option.disabled}
+						aria-selected={option.value === value}
+						onclick={() => choose(option)}
+					>
+						<span class="flex-1 truncate text-start">{option.label}</span>
+						{#if option.value === value}
+							<IconCheck class="size-4 shrink-0" />
+						{/if}
+					</button>
+				</li>
+			{/each}
+		</ul>
 	</div>
 {/snippet}
 
