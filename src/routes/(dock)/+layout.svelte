@@ -120,6 +120,7 @@
 			{/if}
 			<a
 				href={item.path}
+				data-sveltekit-preload-data="tap"
 				aria-current={isActive ? 'page' : undefined}
 				class="nav-item"
 				class:nav-item-active={isActive}

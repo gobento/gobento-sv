@@ -122,11 +122,14 @@
 		}
 	});
 
-	// One tick per second while the pickup is still ahead or under way.
+	// One tick per second while the pickup is still ahead or under way, and only
+	// while the page is visible - a hidden tab has nothing to count down.
 	$effect(() => {
 		if (!isActive) return;
 		now = Date.now();
-		const timer = setInterval(() => (now = Date.now()), 1000);
+		const timer = setInterval(() => {
+			if (document.visibilityState === 'visible') now = Date.now();
+		}, 1000);
 		return () => clearInterval(timer);
 	});
 

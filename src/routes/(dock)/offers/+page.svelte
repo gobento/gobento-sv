@@ -29,8 +29,9 @@
 
 	let { data } = $props();
 
-	// Preload offer images for a snappier experience.
-	useImagePreloader(() => extractImageUrls(data.offers));
+	// Preload the images of the first cards only - the rest load lazily as the
+	// list scrolls, so preloading everything would just compete with them.
+	useImagePreloader(() => extractImageUrls(data.offers).slice(0, 6));
 
 	type StatusFilter = 'all' | 'active' | 'inactive';
 	const statusOptions = $derived([

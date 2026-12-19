@@ -12,6 +12,11 @@
 	let problem = $state<string | null>(null);
 	let lastValue = '';
 	let lastAt = 0;
+	let lastDecode = 0;
+
+	/** Decode at most ~10 frames per second, downscaled to this width. */
+	const DECODE_INTERVAL_MS = 100;
+	const MAX_DECODE_SIZE = 480;
 
 	type Detector = { detect: (source: CanvasImageSource) => Promise<{ rawValue: string }[]> };
 
@@ -54,15 +59,22 @@
 
 			const tick = async () => {
 				if (stopped || !video) return;
-				if (!paused && video.readyState >= 2) {
+				// Decoding is expensive: a handful of frames per second is plenty
+				// for a QR code held in view, and saves CPU and battery.
+				const now = performance.now();
+				if (!paused && video.readyState >= 2 && now - lastDecode >= DECODE_INTERVAL_MS) {
+					lastDecode = now;
 					try {
 						if (detector) {
 							const [hit] = await detector.detect(video);
 							if (hit?.rawValue) emit(hit.rawValue);
 						} else if (jsQR && context) {
-							canvas.width = video.videoWidth;
-							canvas.height = video.videoHeight;
-							context.drawImage(video, 0, 0);
+							// Decode a downscaled frame instead of the full camera
+							// resolution - jsQR only needs a readable code.
+							const scale = Math.min(1, MAX_DECODE_SIZE / video.videoWidth);
+							canvas.width = Math.round(video.videoWidth * scale);
+							canvas.height = Math.round(video.videoHeight * scale);
+							context.drawImage(video, 0, 0, canvas.width, canvas.height);
 							const image = context.getImageData(0, 0, canvas.width, canvas.height);
 							const hit = jsQR(image.data, image.width, image.height, {
 								inversionAttempts: 'dontInvert'

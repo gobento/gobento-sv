@@ -26,9 +26,12 @@
 
 	let { data }: { data: PageData } = $props();
 
-	// Keep the lists fresh while the page stays open at the counter.
+	// Keep the lists fresh while the page stays open at the counter - but only
+	// while it is actually visible, not in a background tab.
 	$effect(() => {
-		const timer = setInterval(() => invalidateAll(), 60_000);
+		const timer = setInterval(() => {
+			if (document.visibilityState === 'visible') invalidateAll();
+		}, 60_000);
 		return () => clearInterval(timer);
 	});
 
@@ -118,6 +121,8 @@
 	}
 
 	let processingId = $state<string | null>(null);
+	// Pickup codes tick every second - only render a QR while its details is open.
+	let qrOpen = $state<Record<string, boolean>>({});
 	function busy(id: string) {
 		return () => {
 			processingId = id;
@@ -429,15 +434,17 @@
 									: ''}{pickup.message}
 							</p>
 							{#if pickup.reservationId && pickup.claimToken && pickup.reservationStatus === 'active'}
-								<details class="rounded-xl bg-base-200/60 p-3">
+								<details class="rounded-xl bg-base-200/60 p-3" bind:open={qrOpen[pickup.id]}>
 									<summary class="cursor-pointer text-sm font-semibold">Show pickup code</summary>
-									<div class="mt-3">
-										<PickupQr
-											reservationId={pickup.reservationId}
-											claimToken={pickup.claimToken}
-											serverNow={data.serverNow}
-										/>
-									</div>
+									{#if qrOpen[pickup.id]}
+										<div class="mt-3">
+											<PickupQr
+												reservationId={pickup.reservationId}
+												claimToken={pickup.claimToken}
+												serverNow={data.serverNow}
+											/>
+										</div>
+									{/if}
 								</details>
 							{/if}
 						</div>
