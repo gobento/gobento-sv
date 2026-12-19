@@ -4,6 +4,12 @@ import { getAnalyticsData } from '#lib/server/analytics.js';
 import { parseAnalyticsDays, rangeLabel, type AnalyticsDays } from '#lib/analytics.js';
 import { buildXlsx, type Sheet } from '#lib/server/xlsx.js';
 import { error } from '@sveltejs/kit';
+import {
+	routeLatency,
+	statusDistribution,
+	vitalSummary,
+	windowSummary
+} from '#lib/server/telemetryInsights.js';
 
 function requireBusiness(locals: App.Locals): string {
 	const account = locals.account!;
@@ -16,7 +22,19 @@ function requireBusiness(locals: App.Locals): string {
 export const load: PageServerLoad = async ({ locals, url }) => {
 	const businessAccountId = requireBusiness(locals);
 	const days = parseAnalyticsDays(url.searchParams.get('days'));
-	return getAnalyticsData(businessAccountId, days);
+	const sinceIso = new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();
+
+	// The account's own telemetry, next to the business analytics: same window,
+	// one round trip. Only rows attributed to this account are ever read.
+	const [analytics, summary, routes, vitals, statuses] = await Promise.all([
+		getAnalyticsData(businessAccountId, days),
+		windowSummary(sinceIso, null, businessAccountId),
+		routeLatency(sinceIso, businessAccountId, 8),
+		vitalSummary(sinceIso, businessAccountId),
+		statusDistribution(sinceIso, businessAccountId)
+	]);
+
+	return { ...analytics, performance: { summary, routes, vitals, statuses } };
 };
 
 export const actions: Actions = {

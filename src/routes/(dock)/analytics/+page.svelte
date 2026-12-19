@@ -12,6 +12,7 @@
 	} from '#lib/analytics.js';
 	import type { PageData } from './$types';
 	import { enhance } from '$app/forms';
+	import { displayRoute } from '#lib/telemetry.js';
 	import IconDownload from '~icons/fluent/arrow-download-24-regular';
 	import IconBox from '~icons/fluent/box-24-regular';
 	import IconMoney from '~icons/fluent/money-24-regular';
@@ -61,6 +62,25 @@
 		});
 
 	let exporting = $state(false);
+
+	// --- App performance (the account's own telemetry) ---
+	const perfMs = (value: number | null) =>
+		value === null
+			? '–'
+			: value >= 1000
+				? `${(value / 1000).toFixed(2)} s`
+				: `${Math.round(value)} ms`;
+	const vitalLabels: Record<string, string> = {
+		ttfb: 'First byte',
+		fcp: 'First paint',
+		lcp: 'Load',
+		cls: 'Layout shift',
+		inp: 'Interaction',
+		nav: 'Navigation'
+	};
+	const vitalValue = (name: string, value: number | null) =>
+		value === null ? '–' : name === 'cls' ? value.toFixed(3) : perfMs(value);
+	const seenVitals = $derived(data.performance.vitals.filter((vital) => vital.samples > 0));
 
 	// Trigger a browser download from the base64 workbook returned by the export action.
 	function downloadXlsx(base64: string, filename: string) {
@@ -315,6 +335,94 @@
 			{:else}
 				<p class="px-5 pb-5 text-sm text-base-content/50">Add a location to see its performance.</p>
 			{/if}
+		</Card>
+		<Card class="animate-soft-pop stagger lg:col-span-2" padding="none" style="--i: {5}">
+			<div class="p-5 sm:p-6">
+				<h2 class="mb-1 text-base font-semibold">App performance</h2>
+				<p class="mb-4 text-sm text-base-content/60">
+					How your pages behave in people's browsers over the last {data.days} days.
+				</p>
+				{#if data.performance.summary.requests === 0}
+					<p class="py-8 text-center text-sm text-base-content/50">
+						No performance data for your account yet.
+					</p>
+				{:else}
+					<div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+						<div class="rounded-xl bg-base-200/60 p-3">
+							<p class="text-xs text-base-content/60">Page requests</p>
+							<p class="text-xl font-semibold tabular-nums">
+								{data.performance.summary.requests.toLocaleString('en-US')}
+							</p>
+						</div>
+						<div class="rounded-xl bg-base-200/60 p-3">
+							<p class="text-xs text-base-content/60">Error rate</p>
+							<p class="text-xl font-semibold tabular-nums">
+								{data.performance.summary.errorRate === null
+									? '–'
+									: `${data.performance.summary.errorRate} %`}
+							</p>
+						</div>
+						<div class="rounded-xl bg-base-200/60 p-3">
+							<p class="text-xs text-base-content/60">Response p95</p>
+							<p class="text-xl font-semibold tabular-nums">
+								{perfMs(data.performance.summary.p95)}
+							</p>
+						</div>
+						<div class="rounded-xl bg-base-200/60 p-3">
+							<p class="text-xs text-base-content/60">Browser metrics</p>
+							<p class="text-xl font-semibold tabular-nums">{seenVitals.length}</p>
+						</div>
+					</div>
+
+					{#if seenVitals.length > 0}
+						<div class="mt-4 flex flex-wrap gap-2">
+							{#each seenVitals as vital (vital.name)}
+								<span class="badge badge-lg badge-neutral gap-1">
+									{vitalLabels[vital.name] ?? vital.name}:
+									<strong>{vitalValue(vital.name, vital.p75)}</strong>
+								</span>
+							{/each}
+						</div>
+					{/if}
+
+					{#if data.performance.routes.length > 0}
+						<div class="mt-4 overflow-x-auto">
+							<table class="table table-sm">
+								<thead>
+									<tr class="border-base-300">
+										<th class="text-xs tracking-wide text-base-content/60 uppercase">Page</th>
+										<th class="text-right text-xs tracking-wide text-base-content/60 uppercase">
+											Requests
+										</th>
+										<th class="text-right text-xs tracking-wide text-base-content/60 uppercase">
+											Errors
+										</th>
+										<th class="text-right text-xs tracking-wide text-base-content/60 uppercase">
+											p95
+										</th>
+									</tr>
+								</thead>
+								<tbody>
+									{#each data.performance.routes as route (route.route)}
+										<tr class="border-base-300">
+											<td class="font-mono text-xs">{displayRoute(route.route)}</td>
+											<td class="text-right tabular-nums">{route.requests}</td>
+											<td
+												class="text-right tabular-nums {route.errors
+													? 'font-semibold text-error'
+													: ''}"
+											>
+												{route.errors}
+											</td>
+											<td class="text-right tabular-nums">{perfMs(route.p95)}</td>
+										</tr>
+									{/each}
+								</tbody>
+							</table>
+						</div>
+					{/if}
+				{/if}
+			</div>
 		</Card>
 	</div>
 </BaseLayout>
