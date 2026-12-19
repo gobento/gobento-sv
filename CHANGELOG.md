@@ -17,6 +17,7 @@ All notable changes to GoBento are documented in this file. The format is based 
 
 ### Changed
 
+- Pages load faster: list and dashboard queries run in parallel, filters use database indexes, and the map only sends the fields it shows.
 - Faster, shorter page transitions and staggered lists that no longer wait seconds on long pages.
 - Maps and analytics charts load after the screen, so the page appears first and fills in.
 - One title scale, page width and card style across the app.
