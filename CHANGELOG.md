@@ -7,6 +7,8 @@ All notable changes to GoBento are documented in this file. The format is based 
 
 ### Added
 
+- A performance card on Analytics: businesses see their own page requests, error rate,
+  server response time and the browser metrics collected from their pages.
 - Pay for an order with Telegram Stars, right from the checkout.
 - A GoBento payments bot that confirms Stars charges: `/start`, `/paysupport`, `/terms` and
   `/privacy`, plus `/set_cmd` for the team to brand it.
@@ -17,6 +19,9 @@ All notable changes to GoBento are documented in this file. The format is based 
 
 ### Changed
 
+- The admin telemetry page shows period-over-period changes, a response-status
+  breakdown and the slowest routes.
+- Discover stays smooth with long offer lists: reorder animations only run for short lists.
 - Pages load faster: list and dashboard queries run in parallel, filters use database indexes, and the map only sends the fields it shows.
 - Faster, shorter page transitions and staggered lists that no longer wait seconds on long pages.
 - Maps and analytics charts load after the screen, so the page appears first and fills in.
