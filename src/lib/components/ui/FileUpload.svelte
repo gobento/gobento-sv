@@ -151,7 +151,7 @@
 				clearInterval(cooldownTimer);
 				cooldownTimer = null;
 			}
-		}, 100);
+		}, 500);
 	}
 
 	// A parent clearing `file` (e.g. after a reset) must also empty the input and preview.

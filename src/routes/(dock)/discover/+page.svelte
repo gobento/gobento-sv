@@ -218,6 +218,17 @@
 	const isFavorite = (id: string) => favoriteOverrides[id] ?? data.favoriteLocationIds.includes(id);
 </script>
 
+{#snippet offerTile(offer: (typeof filtered)[number], index: number)}
+	<OfferCard
+		{offer}
+		business={offer.business}
+		country={offer.business.country}
+		{index}
+		{now}
+		class="w-full"
+	/>
+{/snippet}
+
 <svelte:head>
 	<title>Discover · GoBento</title>
 </svelte:head>
@@ -420,18 +431,19 @@
 				</EmptyState>
 			{:else}
 				<div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-					{#each filtered as offer, index (offer.id)}
-						<div class="flex" animate:flip={{ duration: 320 }}>
-							<OfferCard
-								{offer}
-								business={offer.business}
-								country={offer.business.country}
-								{index}
-								{now}
-								class="w-full"
-							/>
-						</div>
-					{/each}
+					{#if filtered.length <= 40}
+						{#each filtered as offer, index (offer.id)}
+							<div class="flex" animate:flip={{ duration: 320 }}>
+								{@render offerTile(offer, index)}
+							</div>
+						{/each}
+					{:else}
+						{#each filtered as offer, index (offer.id)}
+							<div class="flex">
+								{@render offerTile(offer, index)}
+							</div>
+						{/each}
+					{/if}
 				</div>
 			{/if}
 		</section>

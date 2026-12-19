@@ -190,8 +190,9 @@ sw.addEventListener('fetch', (event) => {
 	}
 });
 
-// Check and show due notifications
-async function checkScheduledNotifications(): Promise<void> {
+// Check and show due notifications. Returns how many are still waiting, so the
+// caller can stop the interval once nothing is pending.
+async function checkScheduledNotifications(): Promise<number> {
 	const now = Date.now();
 	const notifications = await getScheduledNotifications();
 
@@ -224,6 +225,8 @@ async function checkScheduledNotifications(): Promise<void> {
 			);
 		}
 	}
+
+	return notifications.filter((notification) => !notification.shown).length;
 }
 
 // Set up periodic check (every minute)
@@ -232,12 +235,18 @@ let checkInterval: ReturnType<typeof setInterval> | undefined;
 function startNotificationChecker(): void {
 	if (checkInterval) clearInterval(checkInterval);
 
-	checkInterval = setInterval(() => {
-		checkScheduledNotifications();
-	}, 60 * 1000); // Check every minute
+	const tick = async () => {
+		const pending = await checkScheduledNotifications();
+		// The browser stops the worker anyway; don't keep it awake for nothing.
+		if (pending === 0 && checkInterval) {
+			clearInterval(checkInterval);
+			checkInterval = undefined;
+		}
+	};
+	checkInterval = setInterval(tick, 60 * 1000); // Check every minute
 
 	// Check immediately
-	checkScheduledNotifications();
+	void tick();
 }
 
 // Listen for messages from clients
@@ -291,6 +300,8 @@ sw.addEventListener('message', (event) => {
 
 		event.waitUntil(
 			saveScheduledNotification(notification).then(() => {
+				// A minute-checker only runs while something is pending.
+				startNotificationChecker();
 				console.log('Notification scheduled for:', new Date(scheduledTime));
 				event.ports[0]?.postMessage({ success: true, id: notification.id });
 			})
@@ -437,5 +448,8 @@ sw.addEventListener('activate', (event) => {
 	);
 });
 
-// Start the checker when service worker starts
-startNotificationChecker();
+// Start the checker only when a notification is actually pending; scheduling
+// (see SCHEDULE_NOTIFICATION below) starts it on demand.
+getScheduledNotifications().then((notifications) => {
+	if (notifications.some((notification) => !notification.shown)) startNotificationChecker();
+});
