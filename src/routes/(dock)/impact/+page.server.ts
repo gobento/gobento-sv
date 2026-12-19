@@ -57,19 +57,36 @@ export const load: PageServerLoad = async ({ locals }) => {
 	// Only query if we have business IDs
 	const businessIds = [...new Set(claimedReservations.map((r) => r.businessAccountId))];
 
-	let businessProfiles: Array<{ accountId: string; businessType: string }> = [];
-
-	// Only query if we have business IDs
-	if (businessIds.length > 0) {
-		businessProfiles = await db
-			.select({
-				accountId: accounts.id,
-				businessType: sql<string>`business_profiles.business_type`
-			})
-			.from(accounts)
-			.innerJoin(sql`business_profiles`, sql`business_profiles.account_id = accounts.id`)
-			.where(inArray(accounts.id, businessIds));
-	}
+	// Business profiles and the user's rank are independent: run both at once.
+	const [businessProfiles, rankRows] = await Promise.all([
+		businessIds.length > 0
+			? db
+					.select({
+						accountId: accounts.id,
+						businessType: sql<string>`business_profiles.business_type`
+					})
+					.from(accounts)
+					.innerJoin(sql`business_profiles`, sql`business_profiles.account_id = accounts.id`)
+					.where(inArray(accounts.id, businessIds))
+			: ([] as Array<{ accountId: string; businessType: string }>),
+		// Rank and total in one query instead of loading every user's stats.
+		db
+			.execute(
+				sql`
+				SELECT
+					COUNT(*) FILTER (WHERE user_count > ${totalReservations})::int AS ahead,
+					COUNT(*)::int AS total
+				FROM (
+					SELECT user_account_id, COUNT(*)::int AS user_count
+					FROM reservations
+					WHERE status = 'claimed'
+					GROUP BY user_account_id
+				) AS user_stats
+			`
+			)
+			.then((rows) => rows as unknown as Array<{ ahead: number; total: number }>)
+	]);
+	const [rank] = rankRows;
 
 	// Count by business type
 	const businessTypeById = new Map(
@@ -87,18 +104,8 @@ export const load: PageServerLoad = async ({ locals }) => {
 	const favoriteCategory =
 		Object.entries(typeCounts).sort(([, a], [, b]) => b - a)[0]?.[0] || 'N/A';
 
-	// Calculate user rank (simplified - in production, optimize this query)
-	const allUserStats = await db
-		.select({
-			userAccountId: reservations.userAccountId,
-			count: sql<number>`count(*)::int`
-		})
-		.from(reservations)
-		.where(eq(reservations.status, 'claimed'))
-		.groupBy(reservations.userAccountId);
-
-	const userRank = allUserStats.filter((stat) => stat.count > totalReservations).length + 1;
-	const totalUsers = allUserStats.length;
+	const userRank = Number(rank?.ahead ?? 0) + 1;
+	const totalUsers = Number(rank?.total ?? 0);
 	const rankPercentile = totalUsers > 0 ? Math.round((userRank / totalUsers) * 100) : 0;
 
 	// Recent activity (last 5 claims)

@@ -71,13 +71,32 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 
 	const charityIds = charityRows.map((row) => row.accountId);
 
-	// Load all food preferences for the returned charities in one query
-	const preferenceRows = charityIds.length
-		? await db
-				.select()
-				.from(charityFoodPreferences)
-				.where(inArray(charityFoodPreferences.charityAccountId, charityIds))
-		: [];
+	// Both lists depend only on the charity ids, so fetch them together:
+	// all food preferences, and the most recent request this business already sent to each charity
+	const [preferenceRows, existingRequests] = await Promise.all([
+		charityIds.length
+			? db
+					.select()
+					.from(charityFoodPreferences)
+					.where(inArray(charityFoodPreferences.charityAccountId, charityIds))
+			: [],
+		charityIds.length
+			? db
+					.select({
+						charityAccountId: pickupRequests.charityAccountId,
+						status: pickupRequests.status,
+						createdAt: pickupRequests.createdAt
+					})
+					.from(pickupRequests)
+					.where(
+						and(
+							eq(pickupRequests.businessAccountId, account.id),
+							inArray(pickupRequests.charityAccountId, charityIds)
+						)
+					)
+					.orderBy(desc(pickupRequests.createdAt))
+			: []
+	]);
 
 	const preferencesByCharity = new Map<string, FoodType[]>();
 	for (const row of preferenceRows) {
@@ -85,24 +104,6 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		list.push(row.foodType as FoodType);
 		preferencesByCharity.set(row.charityAccountId, list);
 	}
-
-	// Find the most recent request this business already sent to each charity
-	const existingRequests = charityIds.length
-		? await db
-				.select({
-					charityAccountId: pickupRequests.charityAccountId,
-					status: pickupRequests.status,
-					createdAt: pickupRequests.createdAt
-				})
-				.from(pickupRequests)
-				.where(
-					and(
-						eq(pickupRequests.businessAccountId, account.id),
-						inArray(pickupRequests.charityAccountId, charityIds)
-					)
-				)
-				.orderBy(desc(pickupRequests.createdAt))
-		: [];
 
 	const latestRequestByCharity = new Map<string, string>();
 	for (const row of existingRequests) {
@@ -140,10 +141,21 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		.where(eq(recurringGifts.businessAccountId, account.id))
 		.orderBy(desc(recurringGifts.createdAt));
 
+	// Sign each distinct logo key once - gifts and charities often share a logo.
+	const signedLogos = new Map<string, Promise<string>>();
+	const signLogo = (key: string) => {
+		let url = signedLogos.get(key);
+		if (!url) {
+			url = getSignedDownloadUrl(key);
+			signedLogos.set(key, url);
+		}
+		return url;
+	};
+
 	const gifts = await Promise.all(
 		giftRows.map(async ({ logoKey, ...gift }) => ({
 			...gift,
-			logoUrl: await getSignedDownloadUrl(logoKey),
+			logoUrl: await signLogo(logoKey),
 			schedule: describeSchedule({
 				frequency: gift.frequency,
 				weekday: gift.weekday,
@@ -173,7 +185,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 			description: row.description,
 			country: row.country,
 			contactEmail: row.contactEmail,
-			logoUrl: await getSignedDownloadUrl(row.logoKey),
+			logoUrl: await signLogo(row.logoKey),
 			foodTypes: preferencesByCharity.get(row.accountId) ?? [],
 			lastRequestStatus: latestRequestByCharity.get(row.accountId) ?? null,
 			giftStatus: openGiftByCharity.get(row.accountId) ?? null
@@ -192,25 +204,28 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	charities.sort((a, b) => a.name.localeCompare(b.name));
 
 	// The business's own locations + active offers, used to attach a pickup request
-	const locations = await db
-		.select({
-			id: businessLocations.id,
-			name: businessLocations.name,
-			city: businessLocations.city
-		})
-		.from(businessLocations)
-		.where(eq(businessLocations.businessAccountId, account.id))
-		.orderBy(businessLocations.name);
-
-	const offers = await db
-		.select({
-			id: businessOffers.id,
-			name: businessOffers.name,
-			locationId: businessOffers.locationId
-		})
-		.from(businessOffers)
-		.where(and(eq(businessOffers.businessAccountId, account.id), eq(businessOffers.isActive, true)))
-		.orderBy(businessOffers.name);
+	const [locations, offers] = await Promise.all([
+		db
+			.select({
+				id: businessLocations.id,
+				name: businessLocations.name,
+				city: businessLocations.city
+			})
+			.from(businessLocations)
+			.where(eq(businessLocations.businessAccountId, account.id))
+			.orderBy(businessLocations.name),
+		db
+			.select({
+				id: businessOffers.id,
+				name: businessOffers.name,
+				locationId: businessOffers.locationId
+			})
+			.from(businessOffers)
+			.where(
+				and(eq(businessOffers.businessAccountId, account.id), eq(businessOffers.isActive, true))
+			)
+			.orderBy(businessOffers.name)
+	]);
 
 	return {
 		charities,

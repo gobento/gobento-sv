@@ -34,13 +34,24 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	const windowStart = new Date(now.getTime() - 14 * HOUR);
 	const windowEnd = new Date(now.getTime() + 62 * HOUR);
 
+	// Due regular gifts are materialized once per load; the pickup lists below
+	// read the requests it creates.
+	const giftScope =
+		staff.employerType === 'charity'
+			? { charityAccountId: staff.employerAccountId }
+			: { businessAccountId: staff.employerAccountId };
+	let dueGifts: Promise<number> | null = null;
+	const materializeGifts = () => (dueGifts ??= materializeDueGifts(giftScope));
+
 	if (staff.employerType === 'charity') {
-		await materializeDueGifts({ charityAccountId: staff.employerAccountId });
-		const [charity] = await db
-			.select({ name: charityProfiles.name })
-			.from(charityProfiles)
-			.where(eq(charityProfiles.accountId, staff.employerAccountId))
-			.limit(1);
+		const [, [charity]] = await Promise.all([
+			materializeGifts(),
+			db
+				.select({ name: charityProfiles.name })
+				.from(charityProfiles)
+				.where(eq(charityProfiles.accountId, staff.employerAccountId))
+				.limit(1)
+		]);
 
 		const pickups = await db
 			.select({
@@ -90,33 +101,35 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		throw error(404, staff.isOwner ? 'Add a location first' : 'Your location no longer exists');
 	}
 
-	const orders = await db
-		.select({
-			id: reservations.id,
-			status: reservations.status,
-			pickupFrom: reservations.pickupFrom,
-			pickupUntil: reservations.pickupUntil,
-			claimedAt: reservations.claimedAt,
-			offerId: businessOffers.id,
-			offerName: businessOffers.name,
-			offerDescription: businessOffers.description,
-			charityName: charityProfiles.name
-		})
-		.from(reservations)
-		.innerJoin(businessOffers, eq(reservations.offerId, businessOffers.id))
-		.leftJoin(charityProfiles, eq(reservations.userAccountId, charityProfiles.accountId))
-		.where(
-			and(
-				eq(businessOffers.locationId, location.id),
-				eq(businessOffers.businessAccountId, staff.employerAccountId),
-				inArray(reservations.status, ['active', 'claimed', 'completed']),
-				gte(reservations.pickupFrom, windowStart),
-				lte(reservations.pickupFrom, windowEnd)
+	const [orders] = await Promise.all([
+		db
+			.select({
+				id: reservations.id,
+				status: reservations.status,
+				pickupFrom: reservations.pickupFrom,
+				pickupUntil: reservations.pickupUntil,
+				claimedAt: reservations.claimedAt,
+				offerId: businessOffers.id,
+				offerName: businessOffers.name,
+				offerDescription: businessOffers.description,
+				charityName: charityProfiles.name
+			})
+			.from(reservations)
+			.innerJoin(businessOffers, eq(reservations.offerId, businessOffers.id))
+			.leftJoin(charityProfiles, eq(reservations.userAccountId, charityProfiles.accountId))
+			.where(
+				and(
+					eq(businessOffers.locationId, location.id),
+					eq(businessOffers.businessAccountId, staff.employerAccountId),
+					inArray(reservations.status, ['active', 'claimed', 'completed']),
+					gte(reservations.pickupFrom, windowStart),
+					lte(reservations.pickupFrom, windowEnd)
+				)
 			)
-		)
-		.orderBy(asc(reservations.pickupFrom));
+			.orderBy(asc(reservations.pickupFrom)),
+		materializeGifts()
+	]);
 
-	await materializeDueGifts({ businessAccountId: staff.employerAccountId });
 	const charityPickups = await db
 		.select({
 			id: pickupRequests.id,

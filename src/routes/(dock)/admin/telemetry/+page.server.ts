@@ -31,100 +31,97 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 
 	await pruneTelemetry().catch((error) => console.error('Telemetry prune failed:', error));
 
-	const [summary] = await rows<Record<string, unknown>>(sql`
-		SELECT
-			COUNT(*)::int AS requests,
-			COUNT(*) FILTER (WHERE status >= 500)::int AS server_errors,
-			COUNT(*) FILTER (WHERE status >= 400 AND status < 500)::int AS client_errors,
-			percentile_cont(0.5) WITHIN GROUP (ORDER BY duration_ms) AS p50,
-			percentile_cont(0.95) WITHIN GROUP (ORDER BY duration_ms) AS p95
-		FROM telemetry_events
-		WHERE kind = 'request' AND created_at >= ${sinceIso}::timestamptz
-	`);
-
-	const [errorCounts] = await rows<Record<string, unknown>>(sql`
-		SELECT
-			COUNT(*) FILTER (WHERE kind = 'server_error' AND status >= 500)::int AS crashes,
-			COUNT(*) FILTER (WHERE kind = 'client_error')::int AS browser_errors
-		FROM telemetry_events
-		WHERE kind IN ('server_error', 'client_error') AND created_at >= ${sinceIso}::timestamptz
-	`);
-
-	const timeline = await rows<Record<string, unknown>>(sql`
-		SELECT
-			date_trunc(${bucket}, created_at) AS bucket,
-			COUNT(*)::int AS requests,
-			COUNT(*) FILTER (WHERE status >= 500)::int AS errors,
-			percentile_cont(0.95) WITHIN GROUP (ORDER BY duration_ms) AS p95
-		FROM telemetry_events
-		WHERE kind = 'request' AND created_at >= ${sinceIso}::timestamptz
-		GROUP BY 1
-		ORDER BY 1
-	`);
-
-	const routes = await rows<Record<string, unknown>>(sql`
-		SELECT
-			route,
-			COUNT(*)::int AS requests,
-			COUNT(*) FILTER (WHERE status >= 500)::int AS errors,
-			percentile_cont(0.5) WITHIN GROUP (ORDER BY duration_ms) AS p50,
-			percentile_cont(0.95) WITHIN GROUP (ORDER BY duration_ms) AS p95
-		FROM telemetry_events
-		WHERE kind = 'request' AND created_at >= ${sinceIso}::timestamptz
-		GROUP BY route
-		ORDER BY requests DESC
-		LIMIT 25
-	`);
-
-	const vitals = await rows<Record<string, unknown>>(sql`
-		SELECT
-			name,
-			COUNT(*)::int AS samples,
-			percentile_cont(0.75) WITHIN GROUP (ORDER BY value) AS p75
-		FROM telemetry_events
-		WHERE kind = 'vital' AND created_at >= ${sinceIso}::timestamptz
-		GROUP BY name
-	`);
-
-	const slowPages = await rows<Record<string, unknown>>(sql`
-		SELECT
-			route,
-			COUNT(*)::int AS samples,
-			percentile_cont(0.75) WITHIN GROUP (ORDER BY value) AS p75
-		FROM telemetry_events
-		WHERE kind = 'vital' AND name = 'lcp' AND created_at >= ${sinceIso}::timestamptz
-		GROUP BY route
-		ORDER BY p75 DESC
-		LIMIT 10
-	`);
-
-	const errorGroups = await rows<Record<string, unknown>>(sql`
-		SELECT
-			kind,
-			message,
-			MIN(route) AS route,
-			MAX(status) AS status,
-			COUNT(*)::int AS occurrences,
-			MAX(created_at) AS last_seen,
-			(ARRAY_AGG(error_id ORDER BY created_at DESC))[1] AS error_id,
-			(ARRAY_AGG(stack ORDER BY created_at DESC))[1] AS stack
-		FROM telemetry_events
-		WHERE created_at >= ${sinceIso}::timestamptz
-			AND (kind = 'client_error' OR (kind = 'server_error' AND status >= 500))
-		GROUP BY kind, message
-		ORDER BY last_seen DESC
-		LIMIT 30
-	`);
-
-	const breakdown = await rows<Record<string, unknown>>(sql`
-		SELECT
-			COALESCE(account_type, 'anonymous') AS account_type,
-			COALESCE(device, 'desktop') AS device,
-			COUNT(*)::int AS requests
-		FROM telemetry_events
-		WHERE kind = 'request' AND created_at >= ${sinceIso}::timestamptz
-		GROUP BY 1, 2
-	`);
+	// Eight independent reads over the same table: run them in parallel.
+	const [[summary], [errorCounts], timeline, routes, vitals, slowPages, errorGroups, breakdown] =
+		await Promise.all([
+			rows<Record<string, unknown>>(sql`
+			SELECT
+				COUNT(*)::int AS requests,
+				COUNT(*) FILTER (WHERE status >= 500)::int AS server_errors,
+				COUNT(*) FILTER (WHERE status >= 400 AND status < 500)::int AS client_errors,
+				percentile_cont(0.5) WITHIN GROUP (ORDER BY duration_ms) AS p50,
+				percentile_cont(0.95) WITHIN GROUP (ORDER BY duration_ms) AS p95
+			FROM telemetry_events
+			WHERE kind = 'request' AND created_at >= ${sinceIso}::timestamptz
+		`),
+			rows<Record<string, unknown>>(sql`
+			SELECT
+				COUNT(*) FILTER (WHERE kind = 'server_error' AND status >= 500)::int AS crashes,
+				COUNT(*) FILTER (WHERE kind = 'client_error')::int AS browser_errors
+			FROM telemetry_events
+			WHERE kind IN ('server_error', 'client_error') AND created_at >= ${sinceIso}::timestamptz
+		`),
+			rows<Record<string, unknown>>(sql`
+			SELECT
+				date_trunc(${bucket}, created_at) AS bucket,
+				COUNT(*)::int AS requests,
+				COUNT(*) FILTER (WHERE status >= 500)::int AS errors,
+				percentile_cont(0.95) WITHIN GROUP (ORDER BY duration_ms) AS p95
+			FROM telemetry_events
+			WHERE kind = 'request' AND created_at >= ${sinceIso}::timestamptz
+			GROUP BY 1
+			ORDER BY 1
+		`),
+			rows<Record<string, unknown>>(sql`
+			SELECT
+				route,
+				COUNT(*)::int AS requests,
+				COUNT(*) FILTER (WHERE status >= 500)::int AS errors,
+				percentile_cont(0.5) WITHIN GROUP (ORDER BY duration_ms) AS p50,
+				percentile_cont(0.95) WITHIN GROUP (ORDER BY duration_ms) AS p95
+			FROM telemetry_events
+			WHERE kind = 'request' AND created_at >= ${sinceIso}::timestamptz
+			GROUP BY route
+			ORDER BY requests DESC
+			LIMIT 25
+		`),
+			rows<Record<string, unknown>>(sql`
+			SELECT
+				name,
+				COUNT(*)::int AS samples,
+				percentile_cont(0.75) WITHIN GROUP (ORDER BY value) AS p75
+			FROM telemetry_events
+			WHERE kind = 'vital' AND created_at >= ${sinceIso}::timestamptz
+			GROUP BY name
+		`),
+			rows<Record<string, unknown>>(sql`
+			SELECT
+				route,
+				COUNT(*)::int AS samples,
+				percentile_cont(0.75) WITHIN GROUP (ORDER BY value) AS p75
+			FROM telemetry_events
+			WHERE kind = 'vital' AND name = 'lcp' AND created_at >= ${sinceIso}::timestamptz
+			GROUP BY route
+			ORDER BY p75 DESC
+			LIMIT 10
+		`),
+			rows<Record<string, unknown>>(sql`
+			SELECT
+				kind,
+				message,
+				MIN(route) AS route,
+				MAX(status) AS status,
+				COUNT(*)::int AS occurrences,
+				MAX(created_at) AS last_seen,
+				(ARRAY_AGG(error_id ORDER BY created_at DESC))[1] AS error_id,
+				(ARRAY_AGG(stack ORDER BY created_at DESC))[1] AS stack
+			FROM telemetry_events
+			WHERE created_at >= ${sinceIso}::timestamptz
+				AND (kind = 'client_error' OR (kind = 'server_error' AND status >= 500))
+			GROUP BY kind, message
+			ORDER BY last_seen DESC
+			LIMIT 30
+		`),
+			rows<Record<string, unknown>>(sql`
+			SELECT
+				COALESCE(account_type, 'anonymous') AS account_type,
+				COALESCE(device, 'desktop') AS device,
+				COUNT(*)::int AS requests
+			FROM telemetry_events
+			WHERE kind = 'request' AND created_at >= ${sinceIso}::timestamptz
+			GROUP BY 1, 2
+		`)
+		]);
 
 	const byAccountType = new Map<string, number>();
 	const byDevice = new Map<string, number>();

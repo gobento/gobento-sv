@@ -38,11 +38,11 @@ export const load: PageServerLoad = async ({ locals }) => {
 		.leftJoin(files, eq(businessProfiles.profilePictureId, files.id))
 		.orderBy(favoriteLocations.createdAt);
 
-	// Fetch location images for all favorites
+	// Fetch location images and offer counts for all favorites in parallel.
 	const locationIds = favorites.map((f) => f.locationId);
-	const locationImages =
+	const [locationImages, offerCountRows] = await Promise.all([
 		locationIds.length > 0
-			? await db
+			? db
 					.select({
 						locationId: businessLocations.id,
 						image: files
@@ -50,26 +50,27 @@ export const load: PageServerLoad = async ({ locals }) => {
 					.from(businessLocations)
 					.innerJoin(files, eq(businessLocations.imageId, files.id))
 					.where(inArray(businessLocations.id, locationIds))
-			: [];
-
-	// Create a map of location images with signed URLs
-	const imageEntries = await Promise.all(
-		locationImages.map(async (img) => {
-			const url = await getSignedDownloadUrl(img.image.key);
-			return [img.locationId, url] as const;
-		})
-	);
-	const imageMap = new Map(imageEntries);
-
-	// Fetch offer counts for all favorite locations in one query
-	const offerCountRows =
+			: [],
 		locationIds.length > 0
-			? await db
+			? db
 					.select({ locationId: businessOffers.locationId, count: count() })
 					.from(businessOffers)
 					.where(inArray(businessOffers.locationId, locationIds))
 					.groupBy(businessOffers.locationId)
-			: [];
+			: []
+	]);
+
+	// Many locations can share the same image file: sign each file once.
+	const signedImages = new Map(
+		await Promise.all(
+			[...new Set(locationImages.map((img) => img.image.key))].map(
+				async (key) => [key, await getSignedDownloadUrl(key)] as const
+			)
+		)
+	);
+	const imageMap = new Map(
+		locationImages.map((img) => [img.locationId, signedImages.get(img.image.key)] as const)
+	);
 
 	const offerCountMap = new Map(offerCountRows.map((row) => [row.locationId, row.count]));
 

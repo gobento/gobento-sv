@@ -27,52 +27,70 @@ export const load: PageServerLoad = async ({ params, locals, url }) => {
 
 	const reservationId = params.id;
 	const locationFiles = alias(files, 'locationFiles');
+	const inviteByToken = inviteToken
+		? db
+				.select()
+				.from(reservationInvites)
+				.where(
+					and(
+						eq(reservationInvites.reservationId, reservationId),
+						eq(reservationInvites.inviteToken, inviteToken)
+					)
+				)
+		: null;
 
-	const [reservation] = await db
-		.select({
-			reservation: {
-				id: reservations.id,
-				userAccountId: reservations.userAccountId,
-				status: reservations.status,
-				pickupFrom: reservations.pickupFrom,
-				pickupUntil: reservations.pickupUntil,
-				reservedAt: reservations.reservedAt,
-				claimedAt: reservations.claimedAt,
-				completedAt: reservations.completedAt,
-				claimedBy: reservations.claimedBy,
-				claimToken: reservations.claimToken,
-				notes: reservations.notes
-			},
-			offer: {
-				id: businessOffers.id,
-				name: businessOffers.name,
-				description: businessOffers.description,
-				price: businessOffers.price,
-				currency: businessOffers.currency
-			},
-			location: {
-				id: businessLocations.id,
-				name: businessLocations.name,
-				address: businessLocations.address,
-				city: businessLocations.city,
-				zipCode: businessLocations.zipCode,
-				latitude: businessLocations.latitude,
-				longitude: businessLocations.longitude
-			},
-			business: {
-				accountId: businessProfiles.accountId,
-				name: businessProfiles.name
-			},
-			businessLogoKey: files.key,
-			locationImageKey: locationFiles.key
-		})
-		.from(reservations)
-		.innerJoin(businessOffers, eq(reservations.offerId, businessOffers.id))
-		.leftJoin(businessLocations, eq(businessOffers.locationId, businessLocations.id))
-		.innerJoin(businessProfiles, eq(businessOffers.businessAccountId, businessProfiles.accountId))
-		.leftJoin(files, eq(businessProfiles.profilePictureId, files.id))
-		.leftJoin(locationFiles, eq(businessLocations.imageId, locationFiles.id))
-		.where(eq(reservations.id, reservationId));
+	// The reservation, its invites and the invite from the URL are independent reads.
+	const [reservationRows, invites, inviteRows] = await Promise.all([
+		db
+			.select({
+				reservation: {
+					id: reservations.id,
+					userAccountId: reservations.userAccountId,
+					status: reservations.status,
+					pickupFrom: reservations.pickupFrom,
+					pickupUntil: reservations.pickupUntil,
+					reservedAt: reservations.reservedAt,
+					claimedAt: reservations.claimedAt,
+					completedAt: reservations.completedAt,
+					claimedBy: reservations.claimedBy,
+					claimToken: reservations.claimToken,
+					notes: reservations.notes
+				},
+				offer: {
+					id: businessOffers.id,
+					name: businessOffers.name,
+					description: businessOffers.description,
+					price: businessOffers.price,
+					currency: businessOffers.currency
+				},
+				location: {
+					id: businessLocations.id,
+					name: businessLocations.name,
+					address: businessLocations.address,
+					city: businessLocations.city,
+					zipCode: businessLocations.zipCode,
+					latitude: businessLocations.latitude,
+					longitude: businessLocations.longitude
+				},
+				business: {
+					accountId: businessProfiles.accountId,
+					name: businessProfiles.name
+				},
+				businessLogoKey: files.key,
+				locationImageKey: locationFiles.key
+			})
+			.from(reservations)
+			.innerJoin(businessOffers, eq(reservations.offerId, businessOffers.id))
+			.leftJoin(businessLocations, eq(businessOffers.locationId, businessLocations.id))
+			.innerJoin(businessProfiles, eq(businessOffers.businessAccountId, businessProfiles.accountId))
+			.leftJoin(files, eq(businessProfiles.profilePictureId, files.id))
+			.leftJoin(locationFiles, eq(businessLocations.imageId, locationFiles.id))
+			.where(eq(reservations.id, reservationId)),
+		db.select().from(reservationInvites).where(eq(reservationInvites.reservationId, reservationId)),
+		inviteByToken ?? []
+	]);
+
+	const [reservation] = reservationRows;
 
 	if (!reservation) {
 		error(404, 'Reservation not found');
@@ -80,12 +98,6 @@ export const load: PageServerLoad = async ({ params, locals, url }) => {
 
 	// Check if user is the owner
 	const isOwner = reservation.reservation.userAccountId === account.id;
-
-	// Fetch all invites
-	const invites = await db
-		.select()
-		.from(reservationInvites)
-		.where(eq(reservationInvites.reservationId, reservationId));
 
 	// Check if user has an accepted invite
 	const userInvite = invites.find(
@@ -97,15 +109,7 @@ export const load: PageServerLoad = async ({ params, locals, url }) => {
 	let pendingInviteForUser = null;
 	let ownLinkOpened: { accepted: boolean } | null = null;
 	if (inviteToken) {
-		const [foundInvite] = await db
-			.select()
-			.from(reservationInvites)
-			.where(
-				and(
-					eq(reservationInvites.reservationId, reservationId),
-					eq(reservationInvites.inviteToken, inviteToken)
-				)
-			);
+		const [foundInvite] = inviteRows;
 
 		if (isOwner) {
 			// The sharer opened their own link, e.g. to take the bag back.
@@ -151,10 +155,18 @@ export const load: PageServerLoad = async ({ params, locals, url }) => {
 		reservation.reservation.status = 'expired';
 	}
 
-	const [logoUrl, imageUrl] = await Promise.all([
-		reservation.businessLogoKey ? getSignedDownloadUrl(reservation.businessLogoKey) : null,
-		reservation.locationImageKey ? getSignedDownloadUrl(reservation.locationImageKey) : null
-	]);
+	// A logo can also be reused as a location image: sign each distinct file once.
+	const imageKeys = new Set<string>();
+	if (reservation.businessLogoKey) imageKeys.add(reservation.businessLogoKey);
+	if (reservation.locationImageKey) imageKeys.add(reservation.locationImageKey);
+	const signed = new Map(
+		await Promise.all(
+			[...imageKeys].map(async (key) => [key, await getSignedDownloadUrl(key)] as const)
+		)
+	);
+	const urlFor = (key: string | null) => (key ? (signed.get(key) ?? null) : null);
+	const logoUrl = urlFor(reservation.businessLogoKey);
+	const imageUrl = urlFor(reservation.locationImageKey);
 
 	const { userAccountId, claimToken, claimedBy, ...details } = reservation.reservation;
 	const canCollect = isOwner || !!userInvite;

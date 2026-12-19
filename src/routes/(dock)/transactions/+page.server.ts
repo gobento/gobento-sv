@@ -17,17 +17,18 @@ export const load: PageServerLoad = async ({ locals }) => {
 		throw error(403, 'Only businesses can access transactions');
 	}
 
-	// Get business wallet configuration
-	const wallet = await db.query.businessWallets.findFirst({
-		where: eq(businessWallets.accountId, account.id)
-	});
-
-	// Get all settlements for this business, ordered by most recent first
-	const settlements = await db
-		.select()
-		.from(monthlySettlements)
-		.where(eq(monthlySettlements.businessAccountId, account.id))
-		.orderBy(desc(monthlySettlements.year), desc(monthlySettlements.month));
+	// Wallet configuration and settlements are independent: fetch both at once.
+	const [wallet, settlements] = await Promise.all([
+		db.query.businessWallets.findFirst({
+			where: eq(businessWallets.accountId, account.id)
+		}),
+		// All settlements for this business, most recent first.
+		db
+			.select()
+			.from(monthlySettlements)
+			.where(eq(monthlySettlements.businessAccountId, account.id))
+			.orderBy(desc(monthlySettlements.year), desc(monthlySettlements.month))
+	]);
 
 	// Get detailed payment information for every settlement in one query
 	const settlementIds = settlements.map((settlement) => settlement.id);

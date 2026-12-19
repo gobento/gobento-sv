@@ -60,92 +60,105 @@ export const load: PageServerLoad = async ({ locals }) => {
 
 	await materializeDueGifts({ charityAccountId: account.id });
 
-	const rows = await db
-		.select({
-			id: pickupRequests.id,
-			status: pickupRequests.status,
-			message: pickupRequests.message,
-			foodType: pickupRequests.foodType,
-			proposedPickupFrom: pickupRequests.proposedPickupFrom,
-			proposedPickupUntil: pickupRequests.proposedPickupUntil,
-			createdAt: pickupRequests.createdAt,
-			respondedAt: pickupRequests.respondedAt,
-			notes: pickupRequests.notes,
-			recurringGiftId: pickupRequests.recurringGiftId,
-			businessName: businessProfiles.name,
-			logoKey: files.key,
-			locationName: businessLocations.name,
-			locationCity: businessLocations.city,
-			locationAddress: businessLocations.address,
-			offerId: businessOffers.id,
-			offerName: businessOffers.name,
-			reservationId: reservations.id,
-			reservationStatus: reservations.status,
-			reservationClaimToken: reservations.claimToken,
-			reservationPickupFrom: reservations.pickupFrom,
-			reservationPickupUntil: reservations.pickupUntil
-		})
-		.from(pickupRequests)
-		.innerJoin(businessProfiles, eq(pickupRequests.businessAccountId, businessProfiles.accountId))
-		.innerJoin(files, eq(businessProfiles.profilePictureId, files.id))
-		.leftJoin(businessLocations, eq(pickupRequests.locationId, businessLocations.id))
-		.leftJoin(businessOffers, eq(pickupRequests.offerId, businessOffers.id))
-		.leftJoin(reservations, eq(pickupRequests.reservationId, reservations.id))
-		.where(eq(pickupRequests.charityAccountId, account.id))
-		.orderBy(desc(pickupRequests.createdAt));
-
-	const requests = await Promise.all(
-		rows.map(async (row) => ({
-			...row,
-			logoUrl: await getSignedDownloadUrl(row.logoKey)
-		}))
-	);
-
-	const giftRows = await db
-		.select({
-			id: recurringGifts.id,
-			status: recurringGifts.status,
-			message: recurringGifts.message,
-			foodType: recurringGifts.foodType,
-			frequency: recurringGifts.frequency,
-			weekday: recurringGifts.weekday,
-			dayOfMonth: recurringGifts.dayOfMonth,
-			pickupTimeFrom: recurringGifts.pickupTimeFrom,
-			pickupTimeUntil: recurringGifts.pickupTimeUntil,
-			startsOn: recurringGifts.startsOn,
-			nextOccurrenceAt: recurringGifts.nextOccurrenceAt,
-			createdAt: recurringGifts.createdAt,
-			businessName: businessProfiles.name,
-			logoKey: files.key,
-			locationName: businessLocations.name,
-			locationCity: businessLocations.city,
-			locationAddress: businessLocations.address
-		})
-		.from(recurringGifts)
-		.innerJoin(businessProfiles, eq(recurringGifts.businessAccountId, businessProfiles.accountId))
-		.innerJoin(files, eq(businessProfiles.profilePictureId, files.id))
-		.leftJoin(businessLocations, eq(recurringGifts.locationId, businessLocations.id))
-		.where(
-			and(
-				eq(recurringGifts.charityAccountId, account.id),
-				inArray(recurringGifts.status, ['proposed', 'active', 'paused'])
-			)
-		)
-		.orderBy(desc(recurringGifts.createdAt));
-
-	const gifts = await Promise.all(
-		giftRows.map(async ({ logoKey, ...gift }) => ({
-			...gift,
-			logoUrl: await getSignedDownloadUrl(logoKey),
-			schedule: describeSchedule({
-				frequency: gift.frequency,
-				weekday: gift.weekday,
-				dayOfMonth: gift.dayOfMonth,
-				timeFrom: gift.pickupTimeFrom,
-				timeUntil: gift.pickupTimeUntil
+	const [rows, giftRows] = await Promise.all([
+		db
+			.select({
+				id: pickupRequests.id,
+				status: pickupRequests.status,
+				message: pickupRequests.message,
+				foodType: pickupRequests.foodType,
+				proposedPickupFrom: pickupRequests.proposedPickupFrom,
+				proposedPickupUntil: pickupRequests.proposedPickupUntil,
+				createdAt: pickupRequests.createdAt,
+				respondedAt: pickupRequests.respondedAt,
+				notes: pickupRequests.notes,
+				recurringGiftId: pickupRequests.recurringGiftId,
+				businessName: businessProfiles.name,
+				logoKey: files.key,
+				locationName: businessLocations.name,
+				locationCity: businessLocations.city,
+				locationAddress: businessLocations.address,
+				offerId: businessOffers.id,
+				offerName: businessOffers.name,
+				reservationId: reservations.id,
+				reservationStatus: reservations.status,
+				reservationClaimToken: reservations.claimToken,
+				reservationPickupFrom: reservations.pickupFrom,
+				reservationPickupUntil: reservations.pickupUntil
 			})
-		}))
-	);
+			.from(pickupRequests)
+			.innerJoin(businessProfiles, eq(pickupRequests.businessAccountId, businessProfiles.accountId))
+			.innerJoin(files, eq(businessProfiles.profilePictureId, files.id))
+			.leftJoin(businessLocations, eq(pickupRequests.locationId, businessLocations.id))
+			.leftJoin(businessOffers, eq(pickupRequests.offerId, businessOffers.id))
+			.leftJoin(reservations, eq(pickupRequests.reservationId, reservations.id))
+			.where(eq(pickupRequests.charityAccountId, account.id))
+			.orderBy(desc(pickupRequests.createdAt)),
+		db
+			.select({
+				id: recurringGifts.id,
+				status: recurringGifts.status,
+				message: recurringGifts.message,
+				foodType: recurringGifts.foodType,
+				frequency: recurringGifts.frequency,
+				weekday: recurringGifts.weekday,
+				dayOfMonth: recurringGifts.dayOfMonth,
+				pickupTimeFrom: recurringGifts.pickupTimeFrom,
+				pickupTimeUntil: recurringGifts.pickupTimeUntil,
+				startsOn: recurringGifts.startsOn,
+				nextOccurrenceAt: recurringGifts.nextOccurrenceAt,
+				createdAt: recurringGifts.createdAt,
+				businessName: businessProfiles.name,
+				logoKey: files.key,
+				locationName: businessLocations.name,
+				locationCity: businessLocations.city,
+				locationAddress: businessLocations.address
+			})
+			.from(recurringGifts)
+			.innerJoin(businessProfiles, eq(recurringGifts.businessAccountId, businessProfiles.accountId))
+			.innerJoin(files, eq(businessProfiles.profilePictureId, files.id))
+			.leftJoin(businessLocations, eq(recurringGifts.locationId, businessLocations.id))
+			.where(
+				and(
+					eq(recurringGifts.charityAccountId, account.id),
+					inArray(recurringGifts.status, ['proposed', 'active', 'paused'])
+				)
+			)
+			.orderBy(desc(recurringGifts.createdAt))
+	]);
+
+	// Sign each distinct logo key once - requests and gifts often share a business logo.
+	const signedLogos = new Map<string, Promise<string>>();
+	const signLogo = (key: string) => {
+		let url = signedLogos.get(key);
+		if (!url) {
+			url = getSignedDownloadUrl(key);
+			signedLogos.set(key, url);
+		}
+		return url;
+	};
+
+	const [requests, gifts] = await Promise.all([
+		Promise.all(
+			rows.map(async (row) => ({
+				...row,
+				logoUrl: await signLogo(row.logoKey)
+			}))
+		),
+		Promise.all(
+			giftRows.map(async ({ logoKey, ...gift }) => ({
+				...gift,
+				logoUrl: await signLogo(logoKey),
+				schedule: describeSchedule({
+					frequency: gift.frequency,
+					weekday: gift.weekday,
+					dayOfMonth: gift.dayOfMonth,
+					timeFrom: gift.pickupTimeFrom,
+					timeUntil: gift.pickupTimeUntil
+				})
+			}))
+		)
+	]);
 
 	const monthAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
 	const stats = {

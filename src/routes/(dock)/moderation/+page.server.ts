@@ -20,67 +20,80 @@ export const load: PageServerLoad = async ({ locals }) => {
 	assertModerator(account.accountType);
 
 	// Pending items sort before reviewed ones ('pending' < 'rejected'/'verified')
-	const businessRows = await db
-		.select({
-			profile: businessProfiles,
-			email: accounts.email,
-			registeredAt: accounts.createdAt,
-			pictureKey: files.key
-		})
-		.from(businessProfiles)
-		.innerJoin(accounts, eq(businessProfiles.accountId, accounts.id))
-		.leftJoin(files, eq(businessProfiles.profilePictureId, files.id))
-		.orderBy(asc(businessProfiles.verificationStatus), desc(accounts.createdAt));
+	const [businessRows, charityRows] = await Promise.all([
+		db
+			.select({
+				profile: businessProfiles,
+				email: accounts.email,
+				registeredAt: accounts.createdAt,
+				pictureKey: files.key
+			})
+			.from(businessProfiles)
+			.innerJoin(accounts, eq(businessProfiles.accountId, accounts.id))
+			.leftJoin(files, eq(businessProfiles.profilePictureId, files.id))
+			.orderBy(asc(businessProfiles.verificationStatus), desc(accounts.createdAt)),
+		db
+			.select({
+				profile: charityProfiles,
+				email: accounts.email,
+				registeredAt: accounts.createdAt,
+				pictureKey: files.key
+			})
+			.from(charityProfiles)
+			.innerJoin(accounts, eq(charityProfiles.accountId, accounts.id))
+			.leftJoin(files, eq(charityProfiles.profilePictureId, files.id))
+			.orderBy(asc(charityProfiles.verificationStatus), desc(accounts.createdAt))
+	]);
 
-	const charityRows = await db
-		.select({
-			profile: charityProfiles,
-			email: accounts.email,
-			registeredAt: accounts.createdAt,
-			pictureKey: files.key
-		})
-		.from(charityProfiles)
-		.innerJoin(accounts, eq(charityProfiles.accountId, accounts.id))
-		.leftJoin(files, eq(charityProfiles.profilePictureId, files.id))
-		.orderBy(asc(charityProfiles.verificationStatus), desc(accounts.createdAt));
+	// Sign each distinct picture key once - many rows share the same file.
+	const signedPictures = new Map<string, Promise<string>>();
+	const signPicture = (key: string) => {
+		let url = signedPictures.get(key);
+		if (!url) {
+			url = getSignedDownloadUrl(key);
+			signedPictures.set(key, url);
+		}
+		return url;
+	};
 
-	const businesses = await Promise.all(
-		businessRows.map(async (row) => ({
-			kind: 'business' as const,
-			accountId: row.profile.accountId,
-			name: row.profile.name,
-			description: row.profile.description,
-			country: row.profile.country,
-			email: row.email,
-			registeredAt: row.registeredAt,
-			status: row.profile.verificationStatus,
-			notes: row.profile.verificationNotes,
-			verifiedAt: row.profile.verifiedAt,
-			businessType: row.profile.businessType,
-			registrationNumber: null as string | null,
-			contactEmail: null as string | null,
-			pictureUrl: row.pictureKey ? await getSignedDownloadUrl(row.pictureKey) : null
-		}))
-	);
-
-	const charities = await Promise.all(
-		charityRows.map(async (row) => ({
-			kind: 'charity' as const,
-			accountId: row.profile.accountId,
-			name: row.profile.name,
-			description: row.profile.description,
-			country: row.profile.country,
-			email: row.email,
-			registeredAt: row.registeredAt,
-			status: row.profile.verificationStatus,
-			notes: row.profile.verificationNotes,
-			verifiedAt: row.profile.verifiedAt,
-			businessType: null as string | null,
-			registrationNumber: row.profile.registrationNumber,
-			contactEmail: row.profile.contactEmail,
-			pictureUrl: row.pictureKey ? await getSignedDownloadUrl(row.pictureKey) : null
-		}))
-	);
+	const [businesses, charities] = await Promise.all([
+		Promise.all(
+			businessRows.map(async (row) => ({
+				kind: 'business' as const,
+				accountId: row.profile.accountId,
+				name: row.profile.name,
+				description: row.profile.description,
+				country: row.profile.country,
+				email: row.email,
+				registeredAt: row.registeredAt,
+				status: row.profile.verificationStatus,
+				notes: row.profile.verificationNotes,
+				verifiedAt: row.profile.verifiedAt,
+				businessType: row.profile.businessType,
+				registrationNumber: null as string | null,
+				contactEmail: null as string | null,
+				pictureUrl: row.pictureKey ? await signPicture(row.pictureKey) : null
+			}))
+		),
+		Promise.all(
+			charityRows.map(async (row) => ({
+				kind: 'charity' as const,
+				accountId: row.profile.accountId,
+				name: row.profile.name,
+				description: row.profile.description,
+				country: row.profile.country,
+				email: row.email,
+				registeredAt: row.registeredAt,
+				status: row.profile.verificationStatus,
+				notes: row.profile.verificationNotes,
+				verifiedAt: row.profile.verifiedAt,
+				businessType: null as string | null,
+				registrationNumber: row.profile.registrationNumber,
+				contactEmail: row.profile.contactEmail,
+				pictureUrl: row.pictureKey ? await signPicture(row.pictureKey) : null
+			}))
+		)
+	]);
 
 	const items = [...businesses, ...charities];
 

@@ -53,16 +53,28 @@ export const load: PageServerLoad = async ({ params, locals, url }) => {
 		.groupBy(businessLocations.id, files.key)
 		.orderBy(businessLocations.city, businessLocations.name);
 
-	const locations = await Promise.all(
-		rows.map(async ({ imageKey, ...location }) => ({
-			...location,
-			imageUrl: imageKey ? await getSignedDownloadUrl(imageKey) : null
-		}))
-	);
-
 	const { logoKey, ...profile } = business;
+
+	// The logo can also be reused as a location image: sign each distinct file once.
+	const imageKeys = new Set<string>();
+	if (logoKey) imageKeys.add(logoKey);
+	for (const row of rows) {
+		if (row.imageKey) imageKeys.add(row.imageKey);
+	}
+	const signed = new Map(
+		await Promise.all(
+			[...imageKeys].map(async (key) => [key, await getSignedDownloadUrl(key)] as const)
+		)
+	);
+	const urlFor = (key: string | null) => (key ? (signed.get(key) ?? null) : null);
+
+	const locations = rows.map(({ imageKey, ...location }) => ({
+		...location,
+		imageUrl: urlFor(imageKey)
+	}));
+
 	return {
-		business: { ...profile, logoUrl: logoKey ? await getSignedDownloadUrl(logoKey) : null },
+		business: { ...profile, logoUrl: urlFor(logoKey) },
 		locations,
 		isOwner,
 		// The location the visitor came from, to mark it in the list.

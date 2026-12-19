@@ -13,36 +13,37 @@ export const load: PageServerLoad = async ({ locals }) => {
 		throw error(403, 'Only business accounts can access locations');
 	}
 
-	// Fetch all locations for this business with their images
-	const locations = await db
-		.select({
-			id: businessLocations.id,
-			name: businessLocations.name,
-			address: businessLocations.address,
-			city: businessLocations.city,
-			province: businessLocations.province,
-			zipCode: businessLocations.zipCode,
-			country: businessLocations.country,
-			latitude: businessLocations.latitude,
-			longitude: businessLocations.longitude,
-			imageId: businessLocations.imageId,
-			createdAt: businessLocations.createdAt,
-			image: files
-		})
-		.from(businessLocations)
-		.leftJoin(files, eq(businessLocations.imageId, files.id))
-		.where(eq(businessLocations.businessAccountId, account.id))
-		.orderBy(businessLocations.createdAt);
-
-	// Fetch offer counts for each location
-	const offerCounts = await db
-		.select({
-			locationId: businessOffers.locationId,
-			count: sql<number>`count(*)::int`
-		})
-		.from(businessOffers)
-		.where(eq(businessOffers.businessAccountId, account.id))
-		.groupBy(businessOffers.locationId);
+	// Fetch all locations for this business with their images, and the offer
+	// counts per location. Both read the same account, so run them together.
+	const [locations, offerCounts] = await Promise.all([
+		db
+			.select({
+				id: businessLocations.id,
+				name: businessLocations.name,
+				address: businessLocations.address,
+				city: businessLocations.city,
+				province: businessLocations.province,
+				zipCode: businessLocations.zipCode,
+				country: businessLocations.country,
+				latitude: businessLocations.latitude,
+				longitude: businessLocations.longitude,
+				imageId: businessLocations.imageId,
+				createdAt: businessLocations.createdAt,
+				image: files
+			})
+			.from(businessLocations)
+			.leftJoin(files, eq(businessLocations.imageId, files.id))
+			.where(eq(businessLocations.businessAccountId, account.id))
+			.orderBy(businessLocations.createdAt),
+		db
+			.select({
+				locationId: businessOffers.locationId,
+				count: sql<number>`count(*)::int`
+			})
+			.from(businessOffers)
+			.where(eq(businessOffers.businessAccountId, account.id))
+			.groupBy(businessOffers.locationId)
+	]);
 
 	// Create a map of location-specific offers
 	const offerCountMap = new Map<string, number>();
@@ -56,28 +57,28 @@ export const load: PageServerLoad = async ({ locals }) => {
 		}
 	}
 
-	// Add offer counts and signed image URLs to locations
-	const locationsWithOffers = await Promise.all(
-		locations.map(async (loc) => {
-			const imageUrl = loc.image ? await getSignedDownloadUrl(loc.image.key) : null;
-
-			return {
-				id: loc.id,
-				name: loc.name,
-				address: loc.address,
-				city: loc.city,
-				province: loc.province,
-				zipCode: loc.zipCode,
-				country: loc.country,
-				latitude: loc.latitude,
-				longitude: loc.longitude,
-				imageId: loc.imageId,
-				createdAt: loc.createdAt,
-				imageUrl,
-				offerCount: (offerCountMap.get(loc.id) || 0) + allLocationsOfferCount
-			};
-		})
+	// Locations can share an image file: sign each distinct key once.
+	const imageKeys = [...new Set(locations.flatMap((loc) => (loc.image ? [loc.image.key] : [])))];
+	const signed = new Map(
+		await Promise.all(imageKeys.map(async (key) => [key, await getSignedDownloadUrl(key)] as const))
 	);
+
+	// Add offer counts and signed image URLs to locations
+	const locationsWithOffers = locations.map((loc) => ({
+		id: loc.id,
+		name: loc.name,
+		address: loc.address,
+		city: loc.city,
+		province: loc.province,
+		zipCode: loc.zipCode,
+		country: loc.country,
+		latitude: loc.latitude,
+		longitude: loc.longitude,
+		imageId: loc.imageId,
+		createdAt: loc.createdAt,
+		imageUrl: loc.image ? (signed.get(loc.image.key) ?? null) : null,
+		offerCount: (offerCountMap.get(loc.id) || 0) + allLocationsOfferCount
+	}));
 
 	return {
 		locations: locationsWithOffers,
