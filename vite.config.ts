@@ -40,6 +40,11 @@ export default defineConfig({
 		// re-optimizing and reloading the page on first navigation.
 		include: ['layerchart', 'd3-scale', 'leaflet', 'uqr']
 	},
+	build: {
+		// Ship the latest ECMAScript: no downleveling for browsers that all
+		// support it (Baseline is well past what this app uses).
+		target: 'esnext'
+	},
 	server: {
 		allowedHosts: true,
 		port: 3021,
