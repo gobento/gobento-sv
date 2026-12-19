@@ -57,7 +57,7 @@
 				<textarea
 					id="req-message"
 					name="message"
-					class="textarea-bordered textarea h-24 w-full resize-none"
+					class="textarea-bordered textarea min-h-24 w-full resize-none field-sizing-content"
 					placeholder="Describe the surplus food available and any details the charity should know..."
 					required
 					disabled={sending}></textarea>

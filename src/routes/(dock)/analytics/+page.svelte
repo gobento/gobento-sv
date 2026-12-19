@@ -254,7 +254,7 @@
 									{i + 1}
 								</span>
 								<span class="min-w-0 flex-1 truncate text-sm font-medium">{offer.name}</span>
-								<span class="shrink-0 text-right text-xs text-base-content/60">
+								<span class="shrink-0 text-end text-xs text-base-content/60">
 									<span class="block font-semibold text-base-content tabular-nums"
 										>€{euro(offer.revenue)}</span
 									>
@@ -391,13 +391,13 @@
 								<thead>
 									<tr class="border-base-300">
 										<th class="text-xs tracking-wide text-base-content/60 uppercase">Page</th>
-										<th class="text-right text-xs tracking-wide text-base-content/60 uppercase">
+										<th class="text-end text-xs tracking-wide text-base-content/60 uppercase">
 											Requests
 										</th>
-										<th class="text-right text-xs tracking-wide text-base-content/60 uppercase">
+										<th class="text-end text-xs tracking-wide text-base-content/60 uppercase">
 											Errors
 										</th>
-										<th class="text-right text-xs tracking-wide text-base-content/60 uppercase">
+										<th class="text-end text-xs tracking-wide text-base-content/60 uppercase">
 											p95
 										</th>
 									</tr>
@@ -406,15 +406,15 @@
 									{#each data.performance.routes as route (route.route)}
 										<tr class="border-base-300">
 											<td class="font-mono text-xs">{displayRoute(route.route)}</td>
-											<td class="text-right tabular-nums">{route.requests}</td>
+											<td class="text-end tabular-nums">{route.requests}</td>
 											<td
-												class="text-right tabular-nums {route.errors
+												class="text-end tabular-nums {route.errors
 													? 'font-semibold text-error'
 													: ''}"
 											>
 												{route.errors}
 											</td>
-											<td class="text-right tabular-nums">{perfMs(route.p95)}</td>
+											<td class="text-end tabular-nums">{perfMs(route.p95)}</td>
 										</tr>
 									{/each}
 								</tbody>

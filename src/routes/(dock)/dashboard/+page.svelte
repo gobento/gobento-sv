@@ -338,7 +338,7 @@
 										{loc.address}, {loc.city}
 									</p>
 								</div>
-								<span class="shrink-0 text-right text-xs text-base-content/60">
+								<span class="shrink-0 text-end text-xs text-base-content/60">
 									<span class="block font-semibold text-base-content tabular-nums"
 										>{loc.totalReservations}</span
 									>

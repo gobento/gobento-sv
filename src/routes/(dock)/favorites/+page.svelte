@@ -79,7 +79,7 @@
 							method="POST"
 							action="?/removeFavorite"
 							use:enhance={handleRemove(favorite.locationId)}
-							class="absolute top-3 right-3 z-10"
+							class="absolute top-3 end-3 z-10"
 						>
 							<input type="hidden" name="locationId" value={favorite.locationId} />
 							<button
@@ -96,7 +96,7 @@
 						</form>
 
 						<!-- Business Logo -->
-						<div class="absolute bottom-0 left-4 translate-y-1/2">
+						<div class="absolute bottom-0 start-4 translate-y-1/2">
 							<OptimizedLogoImage
 								src={favorite.business.logo!.url}
 								alt={favorite.businessName}
@@ -148,7 +148,7 @@
 
 					<!-- Hover Arrow -->
 					<div
-						class="pointer-events-none absolute right-5 bottom-5 opacity-0 transition-opacity duration-200 group-hover:opacity-100"
+						class="pointer-events-none absolute end-5 bottom-5 opacity-0 transition-opacity duration-200 group-hover:opacity-100"
 					>
 						<div
 							class="flex size-10 items-center justify-center rounded-full bg-primary text-primary-content"

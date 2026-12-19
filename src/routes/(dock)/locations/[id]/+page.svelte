@@ -80,7 +80,7 @@
 		<!-- Business Logo Overlay -->
 		<a
 			href={businessHref}
-			class="absolute bottom-0 left-8 translate-y-1/2 rounded-2xl transition-transform hover:scale-105"
+			class="absolute bottom-0 start-8 translate-y-1/2 rounded-2xl transition-transform hover:scale-105"
 			aria-label="All locations of {data.business.name}"
 		>
 			<OptimizedLogoImage
@@ -93,7 +93,7 @@
 		</a>
 
 		<!-- Action Buttons (Top Right) -->
-		<div class="absolute top-4 right-4 flex items-center gap-3">
+		<div class="absolute top-4 end-4 flex items-center gap-3">
 			{#if data.isOwner}
 				<a
 					href={resolve('/(dock)/locations/[id]/edit', { id: data.location.id })}
@@ -273,7 +273,7 @@
 				></div>
 
 				<!-- Status badge -->
-				<div class="absolute top-3 left-3">
+				<div class="absolute top-3 start-3">
 					{#if offer.isActive}
 						<span class="badge gap-1 border-none badge-sm shadow badge-success">
 							<IconCheckmark class="size-3" />
@@ -290,7 +290,7 @@
 
 				<!-- Recurring badge -->
 				{#if offer.isRecurring}
-					<div class="absolute top-3 right-3">
+					<div class="absolute top-3 end-3">
 						<span class="badge gap-1 border-none badge-sm shadow badge-info">
 							<IconRepeat class="size-3" />
 							Recurring

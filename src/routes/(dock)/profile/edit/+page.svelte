@@ -350,7 +350,7 @@
 							name="description"
 							bind:value={editDescription}
 							placeholder={config.descriptionPlaceholder}
-							class="textarea-bordered textarea h-32 w-full resize-none"
+							class="textarea-bordered textarea min-h-32 w-full resize-none field-sizing-content"
 							required
 							disabled={saving}></textarea>
 						<span class="mt-1 text-xs opacity-60">{editDescription.length} characters</span>
@@ -454,7 +454,7 @@
 								<div class="flex items-center justify-between gap-3">
 									<button
 										type="button"
-										class="flex flex-1 items-center gap-2.5 text-left transition-opacity"
+										class="flex flex-1 items-center gap-2.5 text-start transition-opacity"
 										class:opacity-50={!ibanEnabled}
 										onclick={() => {
 											if (ibanEnabled && showPreferredSelection) {
@@ -549,7 +549,7 @@
 								<div class="flex items-center justify-between gap-3">
 									<button
 										type="button"
-										class="flex flex-1 items-center gap-2.5 text-left transition-opacity"
+										class="flex flex-1 items-center gap-2.5 text-start transition-opacity"
 										class:opacity-50={!tetherEnabled}
 										onclick={() => {
 											if (tetherEnabled && showPreferredSelection) {

@@ -244,20 +244,20 @@
 						<thead>
 							<tr>
 								<th>Currency</th>
-								<th class="text-right">Payments</th>
-								<th class="text-right">Gross</th>
-								<th class="text-right">Platform fees</th>
-								<th class="text-right">Paid to business</th>
+								<th class="text-end">Payments</th>
+								<th class="text-end">Gross</th>
+								<th class="text-end">Platform fees</th>
+								<th class="text-end">Paid to business</th>
 							</tr>
 						</thead>
 						<tbody>
 							{#each data.transactions.currencyBreakdown as row (row.currency)}
 								<tr>
 									<td class="font-medium">{row.currency}</td>
-									<td class="text-right">{row.count}</td>
-									<td class="text-right">{formatCurrency(row.gross, row.currency)}</td>
-									<td class="text-right text-success">{formatCurrency(row.fees, row.currency)}</td>
-									<td class="text-right">{formatCurrency(row.business, row.currency)}</td>
+									<td class="text-end">{row.count}</td>
+									<td class="text-end">{formatCurrency(row.gross, row.currency)}</td>
+									<td class="text-end text-success">{formatCurrency(row.fees, row.currency)}</td>
+									<td class="text-end">{formatCurrency(row.business, row.currency)}</td>
 								</tr>
 							{/each}
 						</tbody>

@@ -85,7 +85,7 @@
 	{@const label = delta(value)}
 	{#if label}
 		<span
-			class="badge mr-1 badge-xs {tone === 'warning' && (value ?? 0) > 0
+			class="badge me-1 badge-xs {tone === 'warning' && (value ?? 0) > 0
 				? 'badge-warning'
 				: 'badge-ghost'}">{label}</span
 		>
@@ -274,16 +274,16 @@
 						<thead>
 							<tr>
 								<th>Page</th>
-								<th class="text-right">Samples</th>
-								<th class="text-right">LCP p75</th>
+								<th class="text-end">Samples</th>
+								<th class="text-end">LCP p75</th>
 							</tr>
 						</thead>
 						<tbody>
 							{#each data.slowPages as row (row.route)}
 								<tr>
 									<td class="font-mono text-xs">{displayRoute(row.route)}</td>
-									<td class="text-right">{row.samples}</td>
-									<td class="text-right">{ms(row.p75)}</td>
+									<td class="text-end">{row.samples}</td>
+									<td class="text-end">{ms(row.p75)}</td>
 								</tr>
 							{/each}
 						</tbody>
@@ -302,20 +302,20 @@
 			<thead>
 				<tr>
 					<th>Route</th>
-					<th class="text-right">Requests</th>
-					<th class="text-right">5xx</th>
-					<th class="text-right">Median</th>
-					<th class="text-right">p95</th>
+					<th class="text-end">Requests</th>
+					<th class="text-end">5xx</th>
+					<th class="text-end">Median</th>
+					<th class="text-end">p95</th>
 				</tr>
 			</thead>
 			<tbody>
 				{#each data.routes as row (row.route)}
 					<tr>
 						<td class="font-mono text-xs">{displayRoute(row.route)}</td>
-						<td class="text-right">{row.requests}</td>
-						<td class="text-right {row.errors ? 'font-semibold text-error' : ''}">{row.errors}</td>
-						<td class="text-right">{ms(row.p50)}</td>
-						<td class="text-right">{ms(row.p95)}</td>
+						<td class="text-end">{row.requests}</td>
+						<td class="text-end {row.errors ? 'font-semibold text-error' : ''}">{row.errors}</td>
+						<td class="text-end">{ms(row.p50)}</td>
+						<td class="text-end">{ms(row.p95)}</td>
 					</tr>
 				{:else}
 					<tr><td colspan="5" class="text-base-content/50">No requests recorded yet.</td></tr>
@@ -332,16 +332,16 @@
 			<thead>
 				<tr>
 					<th>Route</th>
-					<th class="text-right">Samples</th>
-					<th class="text-right">p95</th>
+					<th class="text-end">Samples</th>
+					<th class="text-end">p95</th>
 				</tr>
 			</thead>
 			<tbody>
 				{#each data.slowRoutes as row (row.route)}
 					<tr>
 						<td class="font-mono text-xs">{displayRoute(row.route)}</td>
-						<td class="text-right">{row.samples}</td>
-						<td class="text-right">{ms(row.p95)}</td>
+						<td class="text-end">{row.samples}</td>
+						<td class="text-end">{ms(row.p95)}</td>
 					</tr>
 				{:else}
 					<tr><td colspan="3" class="text-base-content/50">Not enough requests yet.</td></tr>
@@ -416,7 +416,7 @@
 							{error.kind === 'server_error' ? `Server ${error.status ?? ''}` : 'Browser'}
 						</span>
 						<span class="font-mono text-xs text-base-content/60">{displayRoute(error.route)}</span>
-						<span class="ml-auto text-xs text-base-content/60">
+						<span class="ms-auto text-xs text-base-content/60">
 							{error.occurrences}× · last {formatDateTime(error.lastSeen)}
 						</span>
 					</div>

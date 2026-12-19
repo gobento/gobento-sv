@@ -202,7 +202,7 @@
 				<!-- Your Impact -->
 				<a
 					href={resolve('/(dock)/impact')}
-					class="group card overflow-hidden bg-linear-to-br from-success to-accent text-white shadow-sm transition hover:shadow-md"
+					class="group card overflow-hidden bg-linear-to-br from-success to-accent text-accent-content shadow-sm transition hover:shadow-md"
 				>
 					<div class="card-body gap-4 p-5">
 						<div class="flex items-center justify-between">
@@ -220,19 +220,19 @@
 											2
 										)}
 									</p>
-									<p class="text-xs text-white/70">Saved</p>
+									<p class="text-xs font-medium text-accent-content/90">Saved</p>
 								</div>
 								<div>
 									<p class="text-xl font-bold sm:text-2xl">{data.userImpact.mealsRescued}</p>
-									<p class="text-xs text-white/70">Meals rescued</p>
+									<p class="text-xs font-medium text-accent-content/90">Meals rescued</p>
 								</div>
 								<div>
 									<p class="text-xl font-bold sm:text-2xl">{data.userImpact.co2Saved} kg</p>
-									<p class="text-xs text-white/70">CO₂ prevented</p>
+									<p class="text-xs font-medium text-accent-content/90">CO₂ prevented</p>
 								</div>
 							</div>
 						{:else}
-							<p class="text-sm text-white/80">
+							<p class="text-sm text-accent-content">
 								Rescue your first meal to start building your impact.
 							</p>
 						{/if}
@@ -367,7 +367,7 @@
 				{#if canEdit}
 					<a
 						href={resolve('/(dock)/profile/edit')}
-						class="absolute top-4 right-4 flex items-center gap-2 rounded-full bg-white/15 px-3.5 py-2 text-sm font-medium text-white backdrop-blur-sm transition hover:bg-white/25"
+						class="absolute top-4 end-4 flex items-center gap-2 rounded-full bg-white/15 px-3.5 py-2 text-sm font-medium text-white backdrop-blur-sm transition hover:bg-white/25"
 						aria-label={hasProfile ? 'Edit profile' : 'Complete profile'}
 					>
 						<IconEdit class="size-4" />

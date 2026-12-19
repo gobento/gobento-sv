@@ -176,7 +176,7 @@
 			params.delete('types');
 		}
 
-		goto(withSearch(resolve('/(dock)/map'), params), { replaceState: true, reset: true });
+		goto(withSearch(resolve('/(dock)/map'), params), { replace: true, reset: true });
 	}
 
 	function handleTypeToggle(type: string) {
@@ -276,7 +276,7 @@
 						}}
 					/>
 					<IconSearch
-						class="pointer-events-none absolute top-1/2 right-3 size-5 -translate-y-1/2 text-base-content/40"
+						class="pointer-events-none absolute top-1/2 end-3 size-5 -translate-y-1/2 text-base-content/40"
 					/>
 
 					{#if showResults && searchResults.length > 0}
@@ -286,7 +286,7 @@
 							{#each searchResults as result (result.place_id)}
 								<button
 									type="button"
-									class="w-full border-b border-base-300 px-4 py-3 text-left transition-colors last:border-b-0 hover:bg-base-200"
+									class="w-full border-b border-base-300 px-4 py-3 text-start transition-colors last:border-b-0 hover:bg-base-200"
 									onclick={() => selectLocation(result)}
 								>
 									<div class="flex items-start gap-2">
@@ -395,7 +395,7 @@
 
 			<!-- Map legend -->
 			<div
-				class="absolute top-4 right-4 left-4 z-1000 flex flex-wrap items-center gap-3 rounded-lg bg-base-100 p-3 shadow-lg md:right-auto"
+				class="absolute top-4 end-4 start-4 z-1000 flex flex-wrap items-center gap-3 rounded-lg bg-base-100 p-3 shadow-lg md:right-auto"
 			>
 				{#if selectedLocation}
 					<div class="flex items-center gap-2">
@@ -422,7 +422,7 @@
 
 			<!-- Bottom Sheet -->
 			<div
-				class="animate-slide-up fixed right-0 bottom-0 left-0 z-2001 max-h-[80vh] overflow-y-auto rounded-t-2xl bg-base-100 shadow-2xl md:bottom-6 md:mx-auto md:max-w-lg md:rounded-2xl"
+				class="animate-slide-up fixed end-0 bottom-0 start-0 z-2001 max-h-[80vh] overflow-y-auto rounded-t-2xl bg-base-100 shadow-2xl md:bottom-6 md:mx-auto md:max-w-lg md:rounded-2xl"
 			>
 				<!-- Drag Handle -->
 				<div class="flex justify-center py-3">
@@ -433,7 +433,7 @@
 					<!-- Close Button -->
 					<button
 						type="button"
-						class="btn absolute top-4 right-4 btn-circle btn-ghost btn-sm"
+						class="btn absolute top-4 end-4 btn-circle btn-ghost btn-sm"
 						onclick={closeBottomSheet}
 					>
 						<IconDismiss class="size-5" />

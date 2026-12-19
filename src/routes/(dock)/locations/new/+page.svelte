@@ -244,7 +244,7 @@
 					{#each searchResults as result (result.place_id)}
 						<button
 							onclick={() => selectLocation(result)}
-							class="w-full rounded-xl border-2 border-base-300 bg-base-100 p-4 text-left transition-all duration-200 hover:border-primary hover:bg-base-200"
+							class="w-full rounded-xl border-2 border-base-300 bg-base-100 p-4 text-start transition-all duration-200 hover:border-primary hover:bg-base-200"
 						>
 							<div class="flex items-start gap-4">
 								<IconMap class="mt-1 h-6 w-6 shrink-0 text-primary" />
@@ -392,7 +392,7 @@
 								type="button"
 								onclick={clearImage}
 								disabled={isSubmitting}
-								class="btn absolute top-3 right-3 btn-circle btn-sm"
+								class="btn absolute top-3 end-3 btn-circle btn-sm"
 								aria-label="Remove image"
 							>
 								✕

@@ -57,7 +57,7 @@
 		/>
 		<div class="absolute inset-0 bg-linear-to-t from-black/60 via-black/10 to-transparent"></div>
 
-		<div class="absolute top-3 left-3">
+		<div class="absolute top-3 start-3">
 			{#if offer.isActive}
 				<span class="badge gap-1 border-none badge-sm shadow badge-success">
 					<IconCheckmark class="size-3" />
@@ -73,7 +73,7 @@
 		</div>
 
 		{#if offer.reservedCount > 0}
-			<div class="absolute top-3 right-3">
+			<div class="absolute top-3 end-3">
 				<span class="badge gap-1 border-none badge-sm shadow badge-warning">
 					<IconPeople class="size-3" />
 					{offer.reservedCount} reserved

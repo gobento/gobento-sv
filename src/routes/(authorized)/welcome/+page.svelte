@@ -423,7 +423,7 @@
 				{#each accountTypes as type (type.id)}
 					<button
 						type="button"
-						class="group flex w-full items-center gap-4 rounded-xl border-2 p-4 text-left transition-all"
+						class="group flex w-full items-center gap-4 rounded-xl border-2 p-4 text-start transition-all"
 						class:border-primary={$form.accountType === type.id}
 						class:bg-primary-5={$form.accountType === type.id}
 						class:border-base-300={$form.accountType !== type.id}
@@ -689,7 +689,7 @@
 											<div class="size-20 shrink-0 overflow-hidden rounded-lg">
 												<img src={previewUrl} alt="Preview" class="h-full w-full object-cover" />
 											</div>
-											<div class="flex min-w-0 flex-1 flex-col justify-center text-left">
+											<div class="flex min-w-0 flex-1 flex-col justify-center text-start">
 												<p class="truncate font-medium" title={selectedFile.name}>
 													{selectedFile.name}
 												</p>

@@ -40,13 +40,13 @@
 		<div class="mb-8 flex flex-col gap-3 sm:flex-row">
 			<!-- Search -->
 			<div class="relative flex-1">
-				<IconSearch class="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-base-content/40" />
+				<IconSearch class="absolute top-1/2 start-3 size-4 -translate-y-1/2 text-base-content/40" />
 				<input
 					type="text"
 					bind:value={searchQuery}
 					placeholder="Search locations..."
 					aria-label="Search locations"
-					class="input-bordered input w-full pl-10"
+					class="input-bordered input w-full ps-10"
 				/>
 			</div>
 

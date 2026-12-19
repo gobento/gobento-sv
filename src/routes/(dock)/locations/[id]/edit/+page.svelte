@@ -312,7 +312,7 @@
 									type="button"
 									onclick={clearImage}
 									disabled={isSaving}
-									class="btn absolute top-3 right-3 btn-circle btn-sm"
+									class="btn absolute top-3 end-3 btn-circle btn-sm"
 									aria-label="Remove image"
 								>
 									✕

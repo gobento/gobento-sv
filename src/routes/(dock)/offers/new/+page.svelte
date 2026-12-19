@@ -236,7 +236,7 @@
 									<p class="text-lg font-semibold text-white">Tap to change</p>
 								</div>
 							</div>
-							<div class="flex items-center gap-2 border-t border-base-300 p-3 text-left">
+							<div class="flex items-center gap-2 border-t border-base-300 p-3 text-start">
 								<div class="badge gap-1 badge-sm badge-success">
 									<IconCheck class="size-3" />
 									Ready
@@ -257,7 +257,7 @@
 							type="button"
 							onclick={clearImage}
 							disabled={isSubmitting}
-							class="btn absolute top-3 right-3 btn-circle btn-sm"
+							class="btn absolute top-3 end-3 btn-circle btn-sm"
 							aria-label="Remove image"
 						>
 							✕
@@ -309,7 +309,7 @@
 						id="description"
 						name="description"
 						bind:value={description}
-						class="textarea-bordered textarea h-28 w-full resize-none"
+						class="textarea-bordered textarea min-h-28 w-full resize-none field-sizing-content"
 						class:textarea-error={errorField === 'description'}
 						placeholder="Describe what customers can expect..."
 						required></textarea>

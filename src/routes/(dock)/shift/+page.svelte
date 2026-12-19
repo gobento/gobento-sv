@@ -154,7 +154,7 @@
 				value={data.location.id}
 				onchange={(e) =>
 					goto(withSearch(resolve('/(dock)/shift'), { location: e.currentTarget.value }), {
-						replaceState: true
+						replace: true
 					})}
 				aria-label="Location"
 			>

@@ -183,7 +183,7 @@
 				<textarea
 					id="gift-message"
 					name="message"
-					class="textarea-bordered textarea h-20 w-full resize-none"
+					class="textarea-bordered textarea min-h-20 w-full resize-none field-sizing-content"
 					placeholder="e.g. Unsold bread and pastries from the day, usually 2–3 crates."
 					required
 					disabled={sending}></textarea>
