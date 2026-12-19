@@ -1,6 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const PORT = 3021;
+// Overridable so a run never reuses an unrelated dev server that happens to
+// hold the default port (several projects share this machine).
+const PORT = Number(process.env.PLAYWRIGHT_PORT ?? 3021);
 
 export default defineConfig({
 	testDir: 'e2e',
@@ -17,7 +19,7 @@ export default defineConfig({
 	projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
 	webServer: {
 		// Offline mock mode: in-process demo database, in-memory storage, demo sign-in.
-		command: 'bun run dev',
+		command: `bun run dev -- --port ${PORT} --strictPort`,
 		url: `http://localhost:${PORT}`,
 		reuseExistingServer: !process.env.CI,
 		timeout: 120_000,
