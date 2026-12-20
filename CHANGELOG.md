@@ -48,6 +48,9 @@ All notable changes to GoBento are documented in this file. The format is based 
 
 ### Fixed
 
+- Pages now declare their real language and text direction (the `<html>` tag shipped literal `%lang%`/`%dir%` placeholders), so screen readers, hyphenation and the right-to-left layout work as intended.
+- Small controls are comfortable to tap: segmented tabs, the favourite hearts on cards, the Discover sort/filter chips, the offer share button and modal close buttons are all at least 40 px.
+- An empty filtered map offers a one-tap way to clear its filters again.
 - Onboarding started every account on the charity form, with the charity steps and fields; it now begins on your own account kind, and long field hints wrap instead of pushing the page sideways on small phones.
 - Lint findings across the auth pages, location page and Telegram login widget.
 - PWA types no longer reference the removed `vite-plugin-pwa` package.

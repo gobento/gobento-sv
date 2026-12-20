@@ -7,6 +7,8 @@ import { isPreviewBot, linkPreviewResponse } from '#lib/server/linkPreview.js';
 import { sequence, type HandleServerError, type Handle } from '@sveltejs/kit/hooks';
 import { log } from '#lib/server/logs.js';
 import { recordRequest, recordServerError } from '#lib/server/telemetry.js';
+import { paraglideMiddleware } from '#paraglide/server';
+import { getTextDirection } from '#paraglide/runtime';
 import '@valibot/i18n/de/schema';
 
 const bucket = new TokenBucket<string>(100, 1);
@@ -53,6 +55,17 @@ const rateLimitHandle: Handle = async ({ event, resolve }) => {
 	}
 	return resolve(event);
 };
+
+// Negotiate the locale once per request and stamp it on <html lang dir>: screen
+// readers, hyphenation and the RTL mirroring all read it. The strategy is
+// localStorage -> preferred language -> base locale, so no URL redirects.
+const localeHandle: Handle = ({ event, resolve }) =>
+	paraglideMiddleware(event.request, ({ locale }) =>
+		resolve(event, {
+			transformPageChunk: ({ html }) =>
+				html.replace('%lang%', locale).replace('%dir%', getTextDirection(locale))
+		})
+	);
 
 const authHandle: Handle = async ({ event, resolve }) => {
 	const sessionToken = event.cookies.get('session');
@@ -151,6 +164,7 @@ const linkPreviewHandle: Handle = async ({ event, resolve }) => {
 
 export const handle = sequence(
 	timerHandle,
+	localeHandle,
 	telemetryHandle,
 	rateLimitHandle,
 	authHandle,
