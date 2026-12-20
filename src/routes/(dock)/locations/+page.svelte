@@ -10,10 +10,37 @@
 	import BaseLayout from '#lib/components/layout/BaseLayout.svelte';
 	import NotFound from '#lib/components/ui/NotFound.svelte';
 	import OptimizedImage from '#lib/components/images/OptimizedImage.svelte';
+	import IconClock from '~icons/fluent/clock-24-regular';
+	import {
+		dayLabel,
+		hoursSummary,
+		isOpenAt,
+		parseOpeningHours,
+		weekdayOf
+	} from '#lib/openingHours.js';
 
 	let { data } = $props();
 
 	let searchQuery = $state('');
+	const now = new Date();
+
+	/** Parsed hours and "open now" per location, computed once per render. */
+	const hoursById = $derived(
+		new Map(
+			data.locations.map((location) => {
+				const hours = parseOpeningHours(location.openingHours);
+				return [
+					location.id,
+					{
+						hours,
+						hasHours: Object.keys(hours).length > 0,
+						openNow: Object.keys(hours).length > 0 ? isOpenAt(hours, now) : null,
+						today: dayLabel(hours[weekdayOf(now)])
+					}
+				] as const;
+			})
+		)
+	);
 
 	const filteredLocations = $derived(
 		data.locations.filter((location) => {
@@ -91,6 +118,18 @@
 								class="absolute inset-0 h-full w-full object-cover"
 							/>
 							<div class="absolute inset-0 bg-linear-to-t from-base-100/60 to-transparent"></div>
+							{#if hoursById.get(location.id)?.hasHours}
+								<span
+									class="absolute bottom-2 start-2 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold shadow-sm {hoursById.get(
+										location.id
+									)?.openNow
+										? 'bg-success text-success-content'
+										: 'bg-base-100/90 text-base-content/70'}"
+								>
+									<span class="size-1.5 rounded-full bg-current"></span>
+									{hoursById.get(location.id)?.openNow ? 'Open now' : 'Closed now'}
+								</span>
+							{/if}
 						</div>
 
 						<!-- Content -->
@@ -125,6 +164,16 @@
 								{formatDate(location.createdAt)}
 							</span>
 						</div>
+
+						{#if hoursById.get(location.id)?.hasHours}
+							<div class="mb-4 flex items-start gap-1.5 text-xs text-base-content/50">
+								<IconClock class="mt-0.5 size-3.5 shrink-0" />
+								<span class="line-clamp-2">
+									Today {hoursById.get(location.id)?.today} ·
+									{hoursSummary(hoursById.get(location.id)?.hours ?? {})}
+								</span>
+							</div>
+						{/if}
 
 						<!-- Action Button -->
 						<a

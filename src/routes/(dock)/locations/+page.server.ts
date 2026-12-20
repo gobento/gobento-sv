@@ -28,6 +28,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 				latitude: businessLocations.latitude,
 				longitude: businessLocations.longitude,
 				imageId: businessLocations.imageId,
+				openingHours: businessLocations.openingHours,
 				createdAt: businessLocations.createdAt,
 				image: files
 			})
@@ -75,6 +76,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 		latitude: loc.latitude,
 		longitude: loc.longitude,
 		imageId: loc.imageId,
+		openingHours: loc.openingHours,
 		createdAt: loc.createdAt,
 		imageUrl: loc.image ? (signed.get(loc.image.key) ?? null) : null,
 		offerCount: (offerCountMap.get(loc.id) || 0) + allLocationsOfferCount
