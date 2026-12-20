@@ -17,6 +17,8 @@
 	import IconInfo from '~icons/fluent/info-24-regular';
 	import IconStar from '~icons/fluent/star-24-filled';
 	import BaseLayout from '#lib/components/layout/BaseLayout.svelte';
+	import Alert from '#lib/components/ui/Alert.svelte';
+	import IconTile from '#lib/components/ui/IconTile.svelte';
 	import { FOOD_TYPES, FOOD_TYPE_LABELS } from '#lib/foodTypes.js';
 	import { untrack } from 'svelte';
 
@@ -234,11 +236,7 @@
 			<div class="surface card">
 				<div class="card-body gap-6">
 					<div class="flex items-start gap-3">
-						<div
-							class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary"
-						>
-							<config.icon class="size-5" />
-						</div>
+						<IconTile icon={config.icon} />
 						<div class="flex-1">
 							<h2 class="text-base font-semibold">Profile Information</h2>
 							<p class="text-sm text-base-content/60">How your profile appears to others</p>
@@ -364,11 +362,7 @@
 			<div class="surface card">
 				<div class="card-body gap-6">
 					<div class="flex items-start gap-3">
-						<div
-							class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary"
-						>
-							<IconHeart class="size-5" />
-						</div>
+						<IconTile icon={IconHeart} />
 						<div class="flex-1">
 							<h2 class="text-base font-semibold">Food you accept</h2>
 							<p class="text-sm text-base-content/60">
@@ -418,11 +412,7 @@
 		<div class="surface card">
 			<div class="card-body gap-6">
 				<div class="flex items-start gap-3">
-					<div
-						class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary"
-					>
-						<IconWallet class="size-5" />
-					</div>
+					<IconTile icon={IconWallet} />
 					<div class="flex-1">
 						<h2 class="text-base font-semibold">Payment Methods</h2>
 						<p class="text-sm text-base-content/60">Configure how you receive payments</p>
@@ -634,10 +624,7 @@
 				{/if}
 
 				{#if enabledPaymentMethodsCount === 0}
-					<div class="alert alert-warning">
-						<IconInfo class="size-5 shrink-0" />
-						<span class="text-sm">Please enable at least one payment method</span>
-					</div>
+					<Alert type="warn">Please enable at least one payment method</Alert>
 				{/if}
 			</div>
 		</div>
@@ -648,10 +635,7 @@
 		<input type="hidden" name="preferredPaymentMethod" value={preferredPaymentMethod} />
 
 		{#if formError}
-			<div class="alert alert-error shadow-sm">
-				<IconInfo class="size-5 shrink-0" />
-				<span class="text-sm">{formError}</span>
-			</div>
+			<Alert type="error" class="shadow-sm">{formError}</Alert>
 		{/if}
 
 		<!-- Sticky Action Bar -->

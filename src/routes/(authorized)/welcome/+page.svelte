@@ -17,6 +17,7 @@
 	import IconImage from '~icons/fluent/image-24-regular';
 	import IconCloudArrowUp from '~icons/fluent/cloud-arrow-up-24-regular';
 	import IconCheckmark from '~icons/fluent/checkmark-24-regular';
+	import IconTile from '#lib/components/ui/IconTile.svelte';
 	import IconErrorCircle from '~icons/fluent/error-circle-24-filled';
 	import IconWarning from '~icons/fluent/warning-24-filled';
 	import FlagGermany from '~icons/circle-flags/de';
@@ -726,11 +727,7 @@
 						<div class="space-y-4" class:hidden={currentStep !== 'verification'}>
 							<!-- Explanation of the manual review by Go Bento staff -->
 							<div class="flex gap-3 rounded-xl border border-primary/20 bg-primary/5 p-4">
-								<div
-									class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary"
-								>
-									<IconShieldTask class="size-5" />
-								</div>
+								<IconTile icon={IconShieldTask} />
 								<div class="space-y-1 text-sm">
 									<p class="font-semibold">Manual verification by Go Bento</p>
 									<p class="text-base-content/70">

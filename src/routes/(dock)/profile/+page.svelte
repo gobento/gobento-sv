@@ -30,6 +30,10 @@
 	import FluentBuildingShop24Regular from '~icons/fluent/building-shop-24-regular';
 	import { formatDate } from '#lib/util.js';
 	import OptimizedLogoImage from '#lib/components/images/OptimizedLogoImage.svelte';
+	import StatusBadge from '#lib/components/ui/StatusBadge.svelte';
+	import Button from '#lib/components/ui/Button.svelte';
+	import { VERIFICATION_STATUS } from '#lib/statuses.js';
+	import IconTile from '#lib/components/ui/IconTile.svelte';
 
 	interface Props {
 		data: PageData;
@@ -316,13 +320,9 @@
 
 {#snippet infoItem(Icon: Component, label: string, value: string, action: Snippet | null)}
 	<div class="flex items-center gap-3 rounded-2xl border border-base-300 bg-base-100 p-4">
-		<div
-			class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary"
-		>
-			<Icon class="size-5" />
-		</div>
+		<IconTile icon={Icon} />
 		<div class="min-w-0 flex-1">
-			<p class="text-[11px] font-semibold tracking-wide text-base-content/50 uppercase">{label}</p>
+			<p class="eyebrow">{label}</p>
 			<p class="truncate font-semibold">{value}</p>
 		</div>
 		{#if action}{@render action()}{/if}
@@ -330,10 +330,9 @@
 {/snippet}
 
 {#snippet paymentEdit()}
-	<a href={resolve('/(dock)/profile/edit')} class="btn gap-1.5 btn-ghost btn-sm">
-		<IconEdit class="size-4" />
+	<Button href={resolve('/(dock)/profile/edit')} variant="ghost" size="sm" icon={IconEdit}>
 		Edit
-	</a>
+	</Button>
 {/snippet}
 
 {#snippet statTile(href: string, value: number | string, label: string)}
@@ -401,21 +400,8 @@
 					<config.icon class="size-3.5" />
 					{config.label}
 				</span>
-				{#if verification?.status === 'pending'}
-					<span class="badge gap-1.5 badge-outline badge-warning">
-						<IconShield class="size-3.5" />
-						Pending verification
-					</span>
-				{:else if verification?.status === 'verified'}
-					<span class="badge gap-1.5 badge-outline badge-success">
-						<IconCheck class="size-3.5" />
-						Verified
-					</span>
-				{:else if verification?.status === 'rejected'}
-					<span class="badge gap-1.5 badge-outline badge-error">
-						<IconShield class="size-3.5" />
-						Verification rejected
-					</span>
+				{#if verification}
+					<StatusBadge map={VERIFICATION_STATUS} status={verification.status} size="md" outline />
 				{/if}
 				{#if data.telegram?.connected}
 					<span class="badge gap-1.5 badge-outline badge-info">
@@ -509,7 +495,7 @@
 
 	<!-- Account facts -->
 	<section class="space-y-2">
-		<h2 class="px-1 text-xs font-semibold tracking-wide text-base-content/50 uppercase">Account</h2>
+		<h2 class="eyebrow px-1">Account</h2>
 
 		{@render infoItem(IconMail, 'Email address', data.account.email, null)}
 		{@render infoItem(
@@ -547,9 +533,7 @@
 	<!-- Shortcuts -->
 	{#if shortcuts.length > 0}
 		<section class="space-y-2">
-			<h2 class="px-1 text-xs font-semibold tracking-wide text-base-content/50 uppercase">
-				Shortcuts
-			</h2>
+			<h2 class="eyebrow px-1">Shortcuts</h2>
 			<ul class="grid gap-2 sm:grid-cols-2">
 				{#each shortcuts as shortcut (shortcut.href)}
 					{@const ShortcutIcon = shortcut.icon}

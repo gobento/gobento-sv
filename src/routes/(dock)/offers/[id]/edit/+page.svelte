@@ -16,6 +16,7 @@
 	import FormField from '#lib/components/ui/FormField.svelte';
 	import DateField from '#lib/components/ui/DateField.svelte';
 	import FileUpload from '#lib/components/ui/FileUpload.svelte';
+	import IconTile from '#lib/components/ui/IconTile.svelte';
 	import { untrack } from 'svelte';
 
 	let { data, form } = $props();
@@ -100,11 +101,7 @@
 		<div class="surface card">
 			<div class="card-body gap-6">
 				<div class="flex items-start gap-3">
-					<div
-						class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary"
-					>
-						<IconTag class="size-5" />
-					</div>
+					<IconTile icon={IconTag} />
 					<div class="flex-1">
 						<h2 class="text-base font-semibold">Basic information</h2>
 						<p class="text-sm text-base-content/60">Name and describe your offer</p>
@@ -150,11 +147,7 @@
 		<div class="surface card">
 			<div class="card-body gap-6">
 				<div class="flex items-start gap-3">
-					<div
-						class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary"
-					>
-						<IconMoney class="size-5" />
-					</div>
+					<IconTile icon={IconMoney} />
 					<div class="flex-1">
 						<h2 class="text-base font-semibold">Pricing</h2>
 						<p class="text-sm text-base-content/60">Set the value and your discounted price</p>
@@ -233,11 +226,7 @@
 		<div class="surface card">
 			<div class="card-body gap-6">
 				<div class="flex items-start gap-3">
-					<div
-						class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary"
-					>
-						<IconBag class="size-5" />
-					</div>
+					<IconTile icon={IconBag} />
 					<div class="flex-1">
 						<h2 class="text-base font-semibold">Availability</h2>
 						<p class="text-sm text-base-content/60">How many and where customers can pick up</p>
@@ -320,11 +309,7 @@
 		<div class="surface card">
 			<div class="card-body gap-6">
 				<div class="flex items-start gap-3">
-					<div
-						class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary"
-					>
-						<IconTimer class="size-5" />
-					</div>
+					<IconTile icon={IconTimer} />
 					<div class="flex-1">
 						<h2 class="text-base font-semibold">Pickup &amp; schedule</h2>
 						<p class="text-sm text-base-content/60">Minimum 30-minute pickup window</p>

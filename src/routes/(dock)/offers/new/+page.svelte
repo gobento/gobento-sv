@@ -14,6 +14,7 @@
 	import { PUBLIC_PAYMENT_FEE } from '$app/env/public';
 	import BaseLayout from '#lib/components/layout/BaseLayout.svelte';
 	import DateField from '#lib/components/ui/DateField.svelte';
+	import IconTile from '#lib/components/ui/IconTile.svelte';
 	import { untrack } from 'svelte';
 
 	let { data, form } = $props();
@@ -153,11 +154,7 @@
 		<div class="surface card">
 			<div class="card-body gap-6">
 				<div class="flex items-start gap-3">
-					<div
-						class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary"
-					>
-						<IconCamera class="size-5" />
-					</div>
+					<IconTile icon={IconCamera} />
 					<div class="flex-1">
 						<div class="flex items-center justify-between gap-3">
 							<h2 class="text-base font-semibold">Offer Photo</h2>
@@ -271,11 +268,7 @@
 		<div class="surface card">
 			<div class="card-body gap-6">
 				<div class="flex items-start gap-3">
-					<div
-						class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary"
-					>
-						<IconTag class="size-5" />
-					</div>
+					<IconTile icon={IconTag} />
 					<div class="flex-1">
 						<h2 class="text-base font-semibold">Basic Information</h2>
 						<p class="text-sm text-base-content/60">Name and describe your offer</p>
@@ -322,11 +315,7 @@
 		<div class="surface card">
 			<div class="card-body gap-6">
 				<div class="flex items-start gap-3">
-					<div
-						class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary"
-					>
-						<IconMoney class="size-5" />
-					</div>
+					<IconTile icon={IconMoney} />
 					<div class="flex-1">
 						<h2 class="text-base font-semibold">Pricing</h2>
 						<p class="text-sm text-base-content/60">Set the value and your discounted price</p>
@@ -418,11 +407,7 @@
 		<div class="surface card">
 			<div class="card-body gap-6">
 				<div class="flex items-start gap-3">
-					<div
-						class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary"
-					>
-						<IconBag class="size-5" />
-					</div>
+					<IconTile icon={IconBag} />
 					<div class="flex-1">
 						<h2 class="text-base font-semibold">Availability</h2>
 						<p class="text-sm text-base-content/60">How many and where customers can pick up</p>
@@ -478,11 +463,7 @@
 		<div class="surface card">
 			<div class="card-body gap-6">
 				<div class="flex items-start gap-3">
-					<div
-						class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary"
-					>
-						<IconTimer class="size-5" />
-					</div>
+					<IconTile icon={IconTimer} />
 					<div class="flex-1">
 						<h2 class="text-base font-semibold">Pickup Times</h2>
 						<p class="text-sm text-base-content/60">Minimum 30-minute pickup window required</p>
@@ -529,11 +510,7 @@
 		<div class="surface card">
 			<div class="card-body gap-6">
 				<div class="flex items-start gap-3">
-					<div
-						class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary"
-					>
-						<IconCalendar class="size-5" />
-					</div>
+					<IconTile icon={IconCalendar} />
 					<div class="flex-1">
 						<h2 class="text-base font-semibold">Schedule</h2>
 						<p class="text-sm text-base-content/60">Set whether this offer repeats</p>
