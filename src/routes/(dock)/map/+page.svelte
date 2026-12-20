@@ -369,7 +369,19 @@
 			icon={IconLocation}
 			title="No matching offers found"
 			description="No offers with location data available. Try adjusting your filters."
-		/>
+		>
+			{#snippet actions()}
+				{#if activeFilterCount > 0}
+					<button
+						type="button"
+						class="btn btn-outline btn-sm"
+						onclick={() => handleTypeToggle('all')}
+					>
+						Clear filters
+					</button>
+				{/if}
+			{/snippet}
+		</EmptyState>
 	{:else}
 		<!-- Map View -->
 		<div class="relative overflow-hidden rounded-xl border border-base-300">
