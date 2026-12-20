@@ -2,11 +2,11 @@
 <script lang="ts">
 	import type { ActionData, PageData } from './$types';
 	import Button from '#lib/components/ui/Button.svelte';
+	import Alert from '#lib/components/ui/Alert.svelte';
 	import IconTile from '#lib/components/ui/IconTile.svelte';
 	import IconBuilding from '~icons/fluent/building-24-regular';
 	import { resolve } from '$app/paths';
 	import IconBack from '~icons/fluent/arrow-left-24-regular';
-	import IconInfo from '~icons/fluent/info-24-regular';
 
 	let { data, form }: { data: PageData; form: ActionData } = $props();
 	let sending = $state(false);
@@ -40,9 +40,7 @@
 				/>
 			</label>
 			{#if error}
-				<div class="alert text-sm alert-error">
-					<IconInfo class="size-5 shrink-0" /><span>{error}</span>
-				</div>
+				<Alert type="error">{error}</Alert>
 			{/if}
 			<Button type="submit" block loading={sending}>Continue</Button>
 		</form>

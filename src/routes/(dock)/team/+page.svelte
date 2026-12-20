@@ -4,14 +4,13 @@
 	import { enhance } from '$app/forms';
 	import { page } from '$app/state';
 	import BaseLayout from '#lib/components/layout/BaseLayout.svelte';
+	import Alert from '#lib/components/ui/Alert.svelte';
 	import SectionCard from '#lib/components/ui/SectionCard.svelte';
 	import Card from '#lib/components/ui/Card.svelte';
 	import EmptyState from '#lib/components/ui/EmptyState.svelte';
 	import IconPeople from '~icons/fluent/people-team-24-regular';
 	import IconPersonAdd from '~icons/fluent/person-add-24-regular';
 	import IconDelete from '~icons/fluent/delete-24-regular';
-	import IconCheck from '~icons/fluent/checkmark-circle-24-regular';
-	import IconInfo from '~icons/fluent/info-24-regular';
 	import IconShield from '~icons/fluent/shield-24-regular';
 	import IconKey from '~icons/fluent/key-24-regular';
 	import CopyField from '#lib/components/account/CopyField.svelte';
@@ -34,9 +33,7 @@
 	<div class="grid grid-cols-1 gap-6 lg:grid-cols-5">
 		<div class="space-y-6 lg:col-span-3">
 			{#if page.form?.team?.error}
-				<div class="alert alert-error">
-					<IconInfo class="size-5 shrink-0" /><span>{page.form.team.error}</span>
-				</div>
+				<Alert type="error">{page.form.team.error}</Alert>
 			{/if}
 
 			{#if data.team.length === 0}
@@ -168,14 +165,11 @@
 							</label>
 						{/if}
 						{#if page.form?.add?.error}
-							<div class="alert text-sm alert-error">
-								<IconInfo class="size-5 shrink-0" /><span>{page.form.add.error}</span>
-							</div>
+							<Alert type="error">{page.form.add.error}</Alert>
 						{:else if page.form?.add?.success}
-							<div class="alert text-sm alert-success">
-								<IconCheck class="size-5 shrink-0" />
-								<span>Added. They can now sign in with Google as {page.form.add.email}.</span>
-							</div>
+							<Alert type="success">
+								Added. They can now sign in with Google as {page.form.add.email}.
+							</Alert>
 						{/if}
 						<button class="btn btn-block gap-2 btn-primary" disabled={adding}>
 							<IconPersonAdd class="size-4" /> Add to team
@@ -279,13 +273,9 @@
 								</span>
 							</label>
 							{#if page.form?.sso?.error}
-								<div class="alert text-sm alert-error">
-									<IconInfo class="size-5 shrink-0" /><span>{page.form.sso.error}</span>
-								</div>
+								<Alert type="error">{page.form.sso.error}</Alert>
 							{:else if page.form?.sso?.success}
-								<div class="alert text-sm alert-success">
-									<IconCheck class="size-5 shrink-0" /><span>Saved.</span>
-								</div>
+								<Alert type="success">Saved.</Alert>
 							{/if}
 							<button class="btn btn-block btn-secondary" disabled={savingSso}>
 								{data.sso ? 'Save changes' : 'Connect provider'}
