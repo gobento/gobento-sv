@@ -7,6 +7,7 @@
 	import IconCalendar from '~icons/fluent/calendar-24-regular';
 	import IconArrowRight from '~icons/fluent/arrow-right-24-filled';
 	import IconDelete from '~icons/fluent/delete-24-regular';
+	import IconEdit from '~icons/fluent/edit-24-regular';
 	import IconInfo from '~icons/fluent/info-24-regular';
 	import IconWarning from '~icons/fluent/warning-24-filled';
 	import IconShoppingBag from '~icons/fluent/shopping-bag-24-filled';
@@ -296,6 +297,13 @@
 				</div>
 			{/if}
 
+			<a
+				href={resolve('/(dock)/offers/[id]/edit', { id: offer.id })}
+				class="mb-2 btn w-full btn-outline btn-primary"
+			>
+				<IconEdit class="size-5" />
+				Edit Offer
+			</a>
 			<button type="button" class="btn w-full transition-all btn-error" onclick={onDelete}>
 				<IconDelete class="size-5" />
 				Delete Offer

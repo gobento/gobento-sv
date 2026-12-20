@@ -4,7 +4,7 @@ Gap analysis against the current codebase (verified 2026-11-14). Grouped by prio
 
 ## P0 — core flow is incomplete without these
 
-- [ ] **Offer management for businesses.** Only create (`offers/new`) and hard delete (`deleteOffer` in `src/routes/(dock)/offers/+page.server.ts`) exist. Add: edit offer, pause/activate (`isActive` toggle), "mark sold out", duplicate offer, per-day quantity editing. (`src/routes/(dock)/offers/`, `businessOffers.isActive`)
+- [ ] **Offer management for businesses.** Create, edit (`offers/[id]/edit`), pause/activate and duplicate exist. Add: "mark sold out", per-day quantity editing. (`src/routes/(dock)/offers/`, `businessOffers.isActive`)
 - [ ] **Cancel reservation + refund flow.** Users cannot cancel; `payments.status` has an unused `'refunded'` value. Add `cancelReservation` action, refund paths per method (IBAN/Tether/ZarinPal), keep fee handling consistent with `src/lib/server/payments/handler.ts`. (`src/routes/(dock)/reservations/[id]/+page.server.ts`)
 - [ ] **Scheduler for expiring things.** Nothing cleans up: offers past `validUntil` stay active, reservations past `pickupUntil` stay `active` (quantity never released), invites past `expiresAt` stay `pending`, `payments.expiresAt` intents never expire. Add cron (Vercel cron or GitHub Actions like `.github/workflows/monthly_payments.yml`) hitting `/api/.../expire` endpoints.
 - [ ] **Business pickup queue.** `claimReservation` lets the _user_ self-claim; businesses have no "today's pickups" list, no code verification, no no-show marking. Add business view + verify flow around `reservations.claimToken` / `reservationClaims`. (`src/routes/(dock)/dashboard/`, new route e.g. `(dock)/pickups`)

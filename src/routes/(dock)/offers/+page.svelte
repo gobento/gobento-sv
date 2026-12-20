@@ -12,6 +12,7 @@
 	import IconPause from '~icons/fluent/pause-24-regular';
 	import IconPlay from '~icons/fluent/play-24-regular';
 	import IconCopy from '~icons/fluent/copy-24-regular';
+	import IconEdit from '~icons/fluent/edit-24-regular';
 	import IconGlobe from '~icons/fluent/globe-24-regular';
 
 	import { enhance } from '$app/forms';
@@ -121,6 +122,13 @@
 						{/if}
 					</button>
 				</form>
+				<a
+					href={resolve('/(dock)/offers/[id]/edit', { id: offer.id })}
+					class="btn btn-square btn-ghost btn-sm"
+					aria-label="Edit {offer.name}"
+				>
+					<IconEdit class="size-4" />
+				</a>
 				<form method="POST" action="?/duplicateOffer" use:enhance={offerBusy(offer.id)}>
 					<input type="hidden" name="offerId" value={offer.id} />
 					<button

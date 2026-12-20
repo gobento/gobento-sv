@@ -7,6 +7,7 @@ All notable changes to GoBento are documented in this file. The format is based 
 
 ### Added
 
+- Businesses can now edit an existing offer - name, description, photo, price, quantity, location, pickup window and whether it is active - from the offers list or the offer page. Lowering the quantity below the bags already reserved is refused.
 - A performance card on Analytics: businesses see their own page requests, error rate,
   server response time and the browser metrics collected from their pages.
 - Pay for an order with Telegram Stars, right from the checkout.
