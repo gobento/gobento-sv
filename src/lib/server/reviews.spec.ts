@@ -74,42 +74,45 @@ describe('reviews', () => {
 			.select({ id: reservations.id })
 			.from(reservations)
 			.where(
-				and(
-					eq(reservations.userAccountId, DEMO_ACCOUNTS.user),
-					eq(reservations.status, 'active')
-				)
+				and(eq(reservations.userAccountId, DEMO_ACCOUNTS.user), eq(reservations.status, 'active'))
 			)
 			.limit(1);
 		expect(active).toBeDefined();
 		expect(
-			(await createOfferReview({ reservationId: active!.id, accountId: DEMO_ACCOUNTS.user, rating: 5 }))
-				.ok
+			(
+				await createOfferReview({
+					reservationId: active!.id,
+					accountId: DEMO_ACCOUNTS.user,
+					rating: 5
+				})
+			).ok
 		).toBe(false);
 
 		const [collected] = await db
 			.select({ id: reservations.id })
 			.from(reservations)
 			.where(
-				and(
-					eq(reservations.userAccountId, DEMO_ACCOUNTS.user),
-					eq(reservations.status, 'claimed')
-				)
+				and(eq(reservations.userAccountId, DEMO_ACCOUNTS.user), eq(reservations.status, 'claimed'))
 			)
 			.limit(1);
 		if (collected) {
 			expect(
-				(await createOfferReview({
-					reservationId: collected.id,
-					accountId: DEMO_ACCOUNTS.charity,
-					rating: 5
-				})).ok
+				(
+					await createOfferReview({
+						reservationId: collected.id,
+						accountId: DEMO_ACCOUNTS.charity,
+						rating: 5
+					})
+				).ok
 			).toBe(false);
 			expect(
-				(await createOfferReview({
-					reservationId: collected.id,
-					accountId: DEMO_ACCOUNTS.user,
-					rating: 9
-				})).ok
+				(
+					await createOfferReview({
+						reservationId: collected.id,
+						accountId: DEMO_ACCOUNTS.user,
+						rating: 9
+					})
+				).ok
 			).toBe(false);
 		}
 	});
