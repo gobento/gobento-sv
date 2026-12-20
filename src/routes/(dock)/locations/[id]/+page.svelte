@@ -20,6 +20,7 @@
 	import OptimizedLocationImage from '#lib/components/images/OptimizedLocationImage.svelte';
 	import ComplaintModal from '#lib/components/complaints/ComplaintModal.svelte';
 	import { formatDate, formatTime, formatPrice } from '#lib/util.js';
+	import StarRating from '#lib/components/offers/StarRating.svelte';
 	import { untrack } from 'svelte';
 
 	let { data, form } = $props();
@@ -158,6 +159,11 @@
 				<h1 class="mb-1 truncate text-2xl font-extrabold tracking-tight">
 					<a href={businessHref} class="link-hover">{data.business.name}</a>
 				</h1>
+				{#if data.rating.count > 0}
+					<div class="mb-2">
+						<StarRating rating={data.rating.average} size="sm" count={data.rating.count} />
+					</div>
+				{/if}
 				<a
 					href={businessHref}
 					class="mb-4 inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline"

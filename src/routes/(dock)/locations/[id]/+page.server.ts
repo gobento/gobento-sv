@@ -18,6 +18,7 @@ import { randomUUID } from 'crypto';
 import * as v from 'valibot';
 import { complaintSchema, COMPLAINT_CATEGORY_LABELS } from '#lib/complaints.js';
 import { notifyComplaint } from '#lib/server/notifications.js';
+import { ratingForBusiness } from '#lib/server/reviews.js';
 
 export const load: PageServerLoad = async ({ params, locals }) => {
 	const account = locals.account!;
@@ -40,7 +41,7 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 	const isOwner = location.businessAccountId === account.id;
 
 	// The rest only depends on `location`: run it all in one round trip.
-	const [businesses, image, offerRows, favorite, [locationCount]] = await Promise.all([
+	const [businesses, image, offerRows, favorite, [locationCount], rating] = await Promise.all([
 		db
 			.select({
 				name: businessProfiles.name,
@@ -87,7 +88,8 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 		db
 			.select({ count: sql<number>`count(*)::int` })
 			.from(businessLocations)
-			.where(eq(businessLocations.businessAccountId, location.businessAccountId))
+			.where(eq(businessLocations.businessAccountId, location.businessAccountId)),
+		ratingForBusiness(location.businessAccountId)
 	]);
 
 	if (businesses.length === 0) {
@@ -115,6 +117,7 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 		offers,
 		business: { ...business, logo: { url: logoUrl } },
 		businessLocationCount,
+		rating,
 		locationImage,
 		isOwner,
 		isUser,

@@ -6,6 +6,7 @@ import { db } from '#lib/server/db.js';
 import { businessLocations, businessOffers, businessProfiles, files } from '#lib/server/schema.js';
 import { and, eq, gt, isNull, or, sql } from 'drizzle-orm';
 import { getSignedDownloadUrl } from '#lib/server/backblaze.js';
+import { ratingForBusiness, recentReviewsForBusiness } from '#lib/server/reviews.js';
 
 export const load: PageServerLoad = async ({ params, locals, url }) => {
 	const account = locals.account!;
@@ -73,9 +74,16 @@ export const load: PageServerLoad = async ({ params, locals, url }) => {
 		imageUrl: urlFor(imageKey)
 	}));
 
+	const [rating, reviews] = await Promise.all([
+		ratingForBusiness(business.accountId),
+		recentReviewsForBusiness(business.accountId)
+	]);
+
 	return {
 		business: { ...profile, logoUrl: urlFor(logoKey) },
 		locations,
+		rating,
+		reviews,
 		isOwner,
 		// The location the visitor came from, to mark it in the list.
 		fromLocationId: url.searchParams.get('from')

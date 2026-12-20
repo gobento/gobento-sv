@@ -72,6 +72,36 @@ export async function recentReviewsForOffer(
 		.limit(limit);
 }
 
+/** Latest reviews across every offer of one business, for its page. */
+export async function recentReviewsForBusiness(
+	businessAccountId: string,
+	limit = 5
+): Promise<
+	{
+		id: string;
+		rating: number;
+		comment: string | null;
+		authorName: string;
+		createdAt: Date;
+		offerName: string;
+	}[]
+> {
+	return db
+		.select({
+			id: offerReviews.id,
+			rating: offerReviews.rating,
+			comment: offerReviews.comment,
+			authorName: offerReviews.authorName,
+			createdAt: offerReviews.createdAt,
+			offerName: businessOffers.name
+		})
+		.from(offerReviews)
+		.innerJoin(businessOffers, eq(offerReviews.offerId, businessOffers.id))
+		.where(eq(offerReviews.businessAccountId, businessAccountId))
+		.orderBy(desc(offerReviews.createdAt))
+		.limit(limit);
+}
+
 export async function reviewForReservation(
 	reservationId: string
 ): Promise<{ id: string; rating: number; comment: string | null; createdAt: Date } | null> {

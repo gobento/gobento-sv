@@ -10,6 +10,7 @@
 	import IconTag from '~icons/fluent/tag-24-regular';
 	import IconChevronRight from '~icons/fluent/chevron-right-24-regular';
 	import IconBack from '~icons/fluent/chevron-left-24-regular';
+	import StarRating from '#lib/components/offers/StarRating.svelte';
 
 	let { data }: { data: PageData } = $props();
 
@@ -52,6 +53,11 @@
 				{businessTypeLabel(data.business.businessType)} · {cities.join(', ') ||
 					data.business.country}
 			</p>
+			{#if data.rating.count > 0}
+				<div class="mt-1.5">
+					<StarRating rating={data.rating.average} size="sm" count={data.rating.count} />
+				</div>
+			{/if}
 			{#if data.business.description}
 				<p class="mt-2 line-clamp-3 text-sm text-base-content/80">{data.business.description}</p>
 			{/if}
@@ -120,5 +126,29 @@
 				</li>
 			{/each}
 		</ul>
+	{/if}
+
+	{#if data.reviews.length > 0}
+		<section class="mt-8" aria-labelledby="business-reviews-title">
+			<h2 id="business-reviews-title" class="mb-3 px-1 text-lg font-bold">Recent reviews</h2>
+			<ul class="space-y-3">
+				{#each data.reviews as review (review.id)}
+					<li class="surface p-4">
+						<div class="flex flex-wrap items-center justify-between gap-2">
+							<span class="flex items-center gap-2">
+								<StarRating rating={review.rating} size="sm" />
+								<span class="text-sm font-bold">{review.authorName}</span>
+							</span>
+							<span class="text-xs text-base-content/50">
+								{review.offerName} · {new Date(review.createdAt).toLocaleDateString()}
+							</span>
+						</div>
+						{#if review.comment}
+							<p class="mt-2 text-sm text-base-content/75">{review.comment}</p>
+						{/if}
+					</li>
+				{/each}
+			</ul>
+		</section>
 	{/if}
 </div>
