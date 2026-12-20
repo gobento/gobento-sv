@@ -219,7 +219,7 @@
 		</h1>
 		<button
 			type="button"
-			class="btn mt-0.5 shrink-0 btn-circle btn-ghost btn-sm"
+			class="btn mt-0.5 min-h-11 min-w-11 shrink-0 btn-circle btn-ghost"
 			aria-label="Share this offer"
 			onclick={shareOffer}
 		>

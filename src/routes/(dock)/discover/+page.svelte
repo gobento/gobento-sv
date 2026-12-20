@@ -391,7 +391,7 @@
 
 		<div class="rail mt-2 items-center gap-2" role="group" aria-label="Sort and refine offers">
 			<label
-				class="flex h-9 items-center gap-1.5 rounded-full border border-base-300/70 bg-base-100 ps-2.5 text-xs font-bold"
+				class="flex h-10 items-center gap-1.5 rounded-full border border-base-300/70 bg-base-100 ps-2.5 text-xs font-bold"
 			>
 				<IconSort class="size-4 shrink-0 text-base-content/50" aria-hidden="true" />
 				<select
@@ -407,7 +407,7 @@
 			</label>
 
 			<label
-				class="flex h-9 items-center gap-1.5 rounded-full border border-base-300/70 bg-base-100 ps-2.5 text-xs font-bold"
+				class="flex h-10 items-center gap-1.5 rounded-full border border-base-300/70 bg-base-100 ps-2.5 text-xs font-bold"
 			>
 				<IconMoney class="size-4 shrink-0 text-base-content/50" aria-hidden="true" />
 				<select
@@ -426,7 +426,7 @@
 			<button
 				type="button"
 				aria-pressed={availableOnly}
-				class="flex h-9 items-center gap-1.5 rounded-full border px-3 text-xs font-bold transition-colors {availableOnly
+				class="flex h-10 items-center gap-1.5 rounded-full border px-3 text-xs font-bold transition-colors {availableOnly
 					? 'border-primary bg-primary text-primary-content'
 					: 'border-base-300/70 bg-base-100 text-base-content/75 hover:border-primary/40'}"
 				onclick={() => {
@@ -441,7 +441,7 @@
 			{#if isFiltering}
 				<button
 					type="button"
-					class="flex h-9 items-center gap-1 rounded-full px-2 text-xs font-bold text-base-content/60 hover:text-primary"
+					class="flex h-10 items-center gap-1 rounded-full px-2 text-xs font-bold text-base-content/60 hover:text-primary"
 					onclick={clearFilters}
 				>
 					<IconDismiss class="size-3.5" aria-hidden="true" />

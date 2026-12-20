@@ -59,7 +59,7 @@
 		aria-label={favorite ? `Remove ${name} from favourites` : `Save ${name} to favourites`}
 		class="flex shrink-0 items-center justify-center rounded-full bg-base-100/92 shadow-soft backdrop-blur transition-transform duration-200 ease-spring hover:scale-110 active:scale-90 {size ===
 		'sm'
-			? 'size-9'
+			? 'size-10'
 			: 'size-11'} {favorite ? 'text-error' : 'text-base-content/70'} {className}"
 	>
 		{#if favorite}

@@ -91,7 +91,11 @@
 		<div class="flex shrink-0 items-center justify-between gap-2 px-5 pt-4 pb-2">
 			<div class="flex min-w-0 items-center gap-2">
 				{#if onBack}
-					<button onclick={onBack} class="btn btn-circle btn-ghost btn-sm" aria-label="Go back">
+					<button
+						onclick={onBack}
+						class="btn min-h-10 min-w-10 btn-circle btn-ghost btn-sm"
+						aria-label="Go back"
+					>
 						<IconArrowLeft class="size-5 rtl:rotate-180" />
 					</button>
 				{/if}
@@ -100,7 +104,11 @@
 				{/if}
 			</div>
 			{#if dismissible}
-				<button onclick={close} class="btn btn-circle btn-ghost btn-sm" aria-label="Close">
+				<button
+					onclick={close}
+					class="btn min-h-10 min-w-10 btn-circle btn-ghost btn-sm"
+					aria-label="Close"
+				>
 					<IconDismiss class="size-5" />
 				</button>
 			{/if}

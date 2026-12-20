@@ -48,7 +48,7 @@
 			type="button"
 			role="tab"
 			aria-selected={option.value === value}
-			class="relative z-10 flex items-center justify-center gap-1.5 rounded-full px-3 py-2 text-sm font-bold transition-colors {option.value ===
+			class="relative z-10 flex min-h-11 items-center justify-center gap-1.5 rounded-full px-3 py-2 text-sm font-bold transition-colors {option.value ===
 			value
 				? 'text-base-content'
 				: 'text-base-content/55'}"
