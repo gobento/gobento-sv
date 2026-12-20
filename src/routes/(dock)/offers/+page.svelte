@@ -28,6 +28,7 @@
 	import ManageOfferCard from '#lib/components/offers/ManageOfferCard.svelte';
 	import Segmented from '#lib/components/ui/Segmented.svelte';
 	import SelectMenu from '#lib/components/ui/SelectMenu.svelte';
+	import Button from '#lib/components/ui/Button.svelte';
 
 	let { data } = $props();
 
@@ -135,46 +136,51 @@
 				>
 					<input type="hidden" name="offerId" value={offer.id} />
 					<input type="hidden" name="active" value={offer.isActive ? 'false' : 'true'} />
-					<button
-						class="btn btn-block gap-1 btn-ghost btn-sm"
+					<Button
+						type="submit"
+						variant="ghost"
+						size="sm"
+						block
+						icon={offer.isActive ? IconPause : IconPlay}
 						disabled={busyOfferId === offer.id}
 						aria-label={offer.isActive ? `Pause ${offer.name}` : `Activate ${offer.name}`}
 					>
-						{#if offer.isActive}
-							<IconPause class="size-4" /> Pause
-						{:else}
-							<IconPlay class="size-4" /> Activate
-						{/if}
-					</button>
+						{offer.isActive ? 'Pause' : 'Activate'}
+					</Button>
 				</form>
-				<a
+				<Button
 					href={resolve('/(dock)/offers/[id]/edit', { id: offer.id })}
-					class="btn btn-square btn-ghost btn-sm"
+					variant="ghost"
+					size="sm"
+					shape="square"
+					icon={IconEdit}
 					aria-label="Edit {offer.name}"
-				>
-					<IconEdit class="size-4" />
-				</a>
+				/>
 				<form
 					method="POST"
 					action="?/duplicateOffer"
 					use:enhance={offerBusy(offer.id, `${offer.name} duplicated`)}
 				>
 					<input type="hidden" name="offerId" value={offer.id} />
-					<button
-						class="btn btn-square btn-ghost btn-sm"
+					<Button
+						type="submit"
+						variant="ghost"
+						size="sm"
+						shape="square"
+						icon={IconCopy}
 						disabled={busyOfferId === offer.id}
 						aria-label="Duplicate {offer.name}"
-					>
-						<IconCopy class="size-4" />
-					</button>
+					/>
 				</form>
-				<button
-					class="btn btn-square btn-ghost text-error btn-sm"
+				<Button
+					variant="ghost"
+					size="sm"
+					shape="square"
+					icon={IconDelete}
+					class="text-error"
 					aria-label="Delete offer"
 					onclick={() => requestDelete(offer)}
-				>
-					<IconDelete class="size-4" />
-				</button>
+				/>
 			</div>
 		{/snippet}
 	</ManageOfferCard>
