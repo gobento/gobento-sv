@@ -8,6 +8,7 @@
 	import IconFluentArrowRight24Filled from '~icons/fluent/arrow-right-24-filled';
 
 	import IconWarning from '~icons/fluent/warning-24-regular';
+	import IconShare from '~icons/fluent/share-24-regular';
 
 	import OfferStatusCard from './OfferStatusCard.svelte';
 	import PriceDisplay from '#lib/components/ui/PriceDisplay.svelte';
@@ -35,6 +36,25 @@
 	let pickupDate = $state(new Date().toISOString().slice(0, 10));
 	let minDate = $state('');
 	let maxDate = $state('');
+
+	/** Native share sheet where there is one, otherwise copy the link. */
+	async function shareOffer() {
+		const url = location.href;
+		if ('share' in navigator) {
+			try {
+				await navigator.share({ title: data.offer.name, text: data.business.name, url });
+				return;
+			} catch {
+				// Dismissed or unsupported: fall through to copying.
+			}
+		}
+		try {
+			await navigator.clipboard.writeText(url);
+			toast.success('Link copied');
+		} catch {
+			toast.error('Could not copy the link');
+		}
+	}
 
 	$effect(() => {
 		const now = new Date();
@@ -193,9 +213,19 @@
 	</a>
 
 	<!-- Offer Name -->
-	<h1 class="page-title px-4 pt-6 sm:px-4 sm:px-6">
-		{data.offer.name}
-	</h1>
+	<div class="flex items-start justify-between gap-3 px-4 pt-6 sm:px-6">
+		<h1 class="page-title min-w-0">
+			{data.offer.name}
+		</h1>
+		<button
+			type="button"
+			class="btn mt-0.5 shrink-0 btn-circle btn-ghost btn-sm"
+			aria-label="Share this offer"
+			onclick={shareOffer}
+		>
+			<IconShare class="size-5" />
+		</button>
+	</div>
 
 	{#if data.rating.count > 0 || data.businessRating.count > 0}
 		<div class="flex flex-wrap items-center gap-x-5 gap-y-1 px-4 pt-2 text-sm sm:px-6">
@@ -295,6 +325,13 @@
 			</ul>
 			<p class="mt-2 text-xs text-base-content/50">
 				Only people who collected a bag here can review it.
+			</p>
+		</section>
+	{:else}
+		<section class="px-4 pt-6 sm:px-6" aria-labelledby="reviews-empty-title">
+			<h2 id="reviews-empty-title" class="text-lg font-extrabold">What people said</h2>
+			<p class="mt-1 text-sm text-base-content/60">
+				No reviews yet. People can rate this bag after they collect one.
 			</p>
 		</section>
 	{/if}

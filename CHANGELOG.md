@@ -18,6 +18,7 @@ All notable changes to GoBento are documented in this file. The format is based 
 - Managing offers is quicker: pause or activate every offer at once (expired ones stay paused), each action confirms with a toast, and a card now says how many bags are really left - or that it is sold out.
 - The Orders list groups past orders by month and marks collected bags you have not rated yet with a Rate badge.
 - The locations list shows each shop's opening hours at a glance, with an open-now badge on the photo.
+- The offer page can be shared (native share sheet, or the link copied) and says plainly when a bag has no reviews yet.
 - A performance card on Analytics: businesses see their own page requests, error rate,
   server response time and the browser metrics collected from their pages.
 - Pay for an order with Telegram Stars, right from the checkout.
