@@ -11,6 +11,7 @@ import { eq, and, asc, desc, gte, lte, inArray, sql, type SQL } from 'drizzle-or
 import { error, fail } from '@sveltejs/kit';
 import { randomUUID } from 'node:crypto';
 import { getSignedDownloadUrl } from '#lib/server/backblaze.js';
+import { notifyWaitlist } from '#lib/server/waitlist.js';
 import type { PageServerLoad, Actions } from './$types';
 
 export const load: PageServerLoad = async ({ locals, url }) => {
@@ -181,6 +182,10 @@ export const actions: Actions = {
 			.update(businessOffers)
 			.set({ isActive: formData.get('active') === 'true' })
 			.where(eq(businessOffers.id, offer.id));
+		if (formData.get('active') === 'true') {
+			// A reactivated offer has bags again: tell whoever is waiting.
+			notifyWaitlist(offer.id).catch((e) => console.error('Failed to notify the waitlist:', e));
+		}
 		return { success: true };
 	},
 

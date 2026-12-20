@@ -20,6 +20,7 @@ import { randomUUID } from 'crypto';
 import * as v from 'valibot';
 import { complaintSchema, COMPLAINT_CATEGORY_LABELS } from '#lib/complaints.js';
 import { notifyComplaint } from '#lib/server/notifications.js';
+import { isOnWaitlist, joinWaitlist, leaveWaitlist, waitlistCount } from '#lib/server/waitlist.js';
 
 export const load: PageServerLoad = async ({ params, locals }) => {
 	const account = locals.account!;
@@ -91,6 +92,10 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 	const isOwner = account.id === offer.businessAccountId;
 	const isUser = account.accountType === 'user';
 	const isCharity = account.accountType === 'charity';
+	// The waiting list only matters to people who could take a bag.
+	const [onWaitlist, waiting] = isOwner
+		? [false, 0]
+		: await Promise.all([isOnWaitlist(offer.id, account.id), waitlistCount(offer.id)]);
 	const [logoUrl, offerImageUrl, locationImageUrl] = await Promise.all([
 		getSignedDownloadUrl(logo.key),
 		offerImage ? getSignedDownloadUrl(offerImage.key) : null,
@@ -130,6 +135,7 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 		isOwner,
 		isUser,
 		isCharity,
+		waitlist: { joined: onWaitlist, count: waiting },
 
 		isReserved: activeReservationCount >= offer.quantity,
 		userReservation: userReservation
@@ -147,6 +153,32 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 };
 
 export const actions: Actions = {
+	/** Join the waiting list of a sold-out offer; idempotent. */
+	joinWaitlist: async ({ params, locals }) => {
+		const account = locals.account!;
+		if (account.accountType !== 'user' && account.accountType !== 'charity') {
+			return fail(403, { waitlist: { error: 'Only customers and charities can wait for a bag' } });
+		}
+		const [offer] = await db
+			.select({ id: businessOffers.id, isActive: businessOffers.isActive })
+			.from(businessOffers)
+			.where(eq(businessOffers.id, params.id))
+			.limit(1);
+		if (!offer || !offer.isActive) return fail(404, { waitlist: { error: 'Offer not found' } });
+		await joinWaitlist(offer.id, account.id);
+		return { waitlist: { success: true, joined: true } };
+	},
+
+	/** Leave it again; the row is only removed for the signed-in account. */
+	leaveWaitlist: async ({ params, locals }) => {
+		const account = locals.account!;
+		if (account.accountType !== 'user' && account.accountType !== 'charity') {
+			return fail(403, { waitlist: { error: 'Only customers and charities can wait for a bag' } });
+		}
+		await leaveWaitlist(params.id, account.id);
+		return { waitlist: { success: true, joined: false } };
+	},
+
 	// Charities collect surplus food for free (it's a donation), so this creates a
 	// reservation directly without going through the payment flow.
 	reservePickup: async ({ params, locals, request }) => {

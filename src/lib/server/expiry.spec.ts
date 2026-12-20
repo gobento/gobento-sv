@@ -95,7 +95,8 @@ describe('expireStaleRecords', () => {
 			offers: 0,
 			reservations: 0,
 			invites: 0,
-			payments: 0
+			payments: 0,
+			freedOffers: []
 		});
 	});
 });

@@ -305,6 +305,14 @@
 						</p>
 					</div>
 				</label>
+
+				{#if data.waitlistCount > 0}
+					<div class="rounded-2xl border border-info/20 bg-info/5 p-3 text-sm">
+						<strong>{data.waitlistCount}</strong>
+						{data.waitlistCount === 1 ? 'person is' : 'people are'} waiting for this offer to free up.
+						Raising the quantity or reactivating it pings them once.
+					</div>
+				{/if}
 			</div>
 		</div>
 

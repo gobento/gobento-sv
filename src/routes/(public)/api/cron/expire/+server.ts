@@ -2,6 +2,7 @@
 import { error, json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { expireStaleRecords } from '#lib/server/expiry.js';
+import { notifyWaitlist } from '#lib/server/waitlist.js';
 
 // Dynamic: the (public) group prerenders by default.
 export const prerender = false;
@@ -19,5 +20,7 @@ export const GET: RequestHandler = async ({ request }) => {
 	}
 
 	const summary = await expireStaleRecords();
-	return json(summary);
+	// A bag that came back is worth a ping: tell the waiting lists.
+	const notified = await Promise.all(summary.freedOffers.map((offerId) => notifyWaitlist(offerId)));
+	return json({ ...summary, notified: notified.reduce((sum, count) => sum + count, 0) });
 };

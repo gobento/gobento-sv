@@ -11,6 +11,7 @@ All notable changes to GoBento are documented in this file. The format is based 
 - Discover can sort offers (price, biggest discount, closest), cap the price and hide everything sold out or past its pickup window. The choice lives in the URL, so a filtered view can be shared and reloaded.
 - Stale things now close themselves every day: offers past their last day are paused, unclaimed reservations whose pickup window ended are released (which frees their bags for others), pending friend invites expire and abandoned payment intents are marked failed.
 - Orders and pickups got a next-pickup spotlight with a countdown, a search box and status chips for past orders (completed, claimed, expired), each with its count.
+- Sold-out offers can now grow a waiting list: customers and charities ask to be pinged, and a freed bag notifies everyone once - whether it came back from a closed pickup window, a raised quantity or a reactivated offer.
 - A performance card on Analytics: businesses see their own page requests, error rate,
   server response time and the browser metrics collected from their pages.
 - Pay for an order with Telegram Stars, right from the checkout.

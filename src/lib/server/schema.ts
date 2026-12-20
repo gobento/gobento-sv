@@ -247,6 +247,30 @@ export const reservationClaims = pgTable('reservation_claims', {
 	notes: text('notes')
 });
 
+// Bags people are waiting for: one row per offer and account. When a bag
+// frees up the row is notified and removed (see server/waitlist.ts).
+export const offerWaitlist = pgTable(
+	'offer_waitlist',
+	{
+		id: text('id').primaryKey(),
+		offerId: text('offer_id')
+			.notNull()
+			.references(() => businessOffers.id, { onDelete: 'cascade' }),
+		accountId: text('account_id')
+			.notNull()
+			.references(() => accounts.id, { onDelete: 'cascade' }),
+		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+		notifiedAt: timestamp('notified_at', { withTimezone: true })
+	},
+	(table) => ({
+		offerAccount: uniqueIndex('offer_waitlist_offer_account_idx').on(
+			table.offerId,
+			table.accountId
+		),
+		account: index('offer_waitlist_account_idx').on(table.accountId)
+	})
+);
+
 // Charity-specific data
 export const charityProfiles = pgTable(
 	'charity_profiles',

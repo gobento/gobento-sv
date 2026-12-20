@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import { enhance } from '$app/forms';
 	import { formatDate } from '#lib/util.js';
+	import IconBell from '~icons/fluent/alert-24-regular';
 	import IconCheckmark from '~icons/fluent/checkmark-circle-24-filled';
 	import IconLock from '~icons/fluent/lock-closed-24-filled';
 	import IconClock from '~icons/fluent/clock-24-regular';
@@ -42,6 +44,9 @@
 			available: number;
 		};
 
+		// Waiting list for a sold-out offer: whether this account is on it.
+		waitlist?: { joined: boolean; count: number };
+
 		// Date selection for recurring offers
 		isRecurring: boolean;
 		pickupDate: string;
@@ -62,6 +67,7 @@
 		userReservation = null,
 		isReserved,
 		availability,
+		waitlist = { joined: false, count: 0 },
 		isRecurring,
 		pickupDate,
 		minDate,
@@ -80,6 +86,24 @@
 		return `Only ${available} left!`;
 	};
 </script>
+
+{#snippet waitlistForm()}
+	<form
+		method="POST"
+		action={waitlist.joined ? '?/leaveWaitlist' : '?/joinWaitlist'}
+		use:enhance
+		class="mt-3"
+	>
+		<button class="btn w-full gap-2 {waitlist.joined ? 'btn-outline' : 'btn-primary'} btn-sm">
+			<IconBell class="size-4" />
+			{waitlist.joined ? 'On the waiting list - leave it' : 'Notify me when a bag frees up'}
+		</button>
+		<p class="mt-1 text-center text-xs text-base-content/60">
+			{waitlist.count > 0 ? `${waitlist.count} waiting` : 'Be the first to hear'} · one ping when a bag
+			returns
+		</p>
+	</form>
+{/snippet}
 
 {#if userReservation}
 	<!-- User's Own Reservation - Success Green -->
@@ -117,6 +141,7 @@
 					<p class="mt-2 text-sm font-medium text-base-content/70">
 						All surprise bags are reserved. Check back later!
 					</p>
+					{@render waitlistForm()}
 				</div>
 			</div>
 		</div>
@@ -203,6 +228,7 @@
 					<p class="mt-2 text-sm font-medium text-base-content/70">
 						All bags are reserved. Check back later!
 					</p>
+					{@render waitlistForm()}
 				</div>
 			</div>
 		</div>

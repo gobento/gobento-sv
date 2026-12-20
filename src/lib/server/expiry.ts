@@ -22,6 +22,8 @@ export interface ExpirySummary {
 	invites: number;
 	/** Payment intents nobody completed in time. */
 	payments: number;
+	/** Offers that got a bag back, whose waiting lists should hear about it. */
+	freedOffers: string[];
 }
 
 export async function expireStaleRecords(now = new Date()): Promise<ExpirySummary> {
@@ -41,7 +43,7 @@ export async function expireStaleRecords(now = new Date()): Promise<ExpirySummar
 		.update(reservations)
 		.set({ status: 'expired' })
 		.where(and(eq(reservations.status, 'active'), lt(reservations.pickupUntil, now)))
-		.returning({ id: reservations.id });
+		.returning({ id: reservations.id, offerId: reservations.offerId });
 
 	const expiredInvites = await db
 		.update(reservationInvites)
@@ -67,6 +69,8 @@ export async function expireStaleRecords(now = new Date()): Promise<ExpirySummar
 		offers: expiredOffers.length,
 		reservations: expiredReservations.length,
 		invites: expiredInvites.length,
-		payments: expiredPayments.length
+		payments: expiredPayments.length,
+		// Every expired bag is free again: unique offer ids, in first-seen order.
+		freedOffers: [...new Set(expiredReservations.map((row) => row.offerId))]
 	};
 }

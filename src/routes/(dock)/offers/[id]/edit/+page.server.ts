@@ -11,6 +11,7 @@ import type { Actions, PageServerLoad } from './$types';
 import { db } from '#lib/server/db.js';
 import { businessLocations, businessOffers, files, reservations } from '#lib/server/schema.js';
 import { getSignedDownloadUrl, uploadImageWithPreset } from '#lib/server/backblaze.js';
+import { notifyWaitlist, waitlistCount } from '#lib/server/waitlist.js';
 
 async function ownOffer(id: string, accountId: string) {
 	const [offer] = await db
@@ -29,7 +30,7 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 	const offer = await ownOffer(params.id, account.id);
 	if (!offer) throw error(404, 'Offer not found');
 
-	const [locations, image, [reserved]] = await Promise.all([
+	const [locations, image, [reserved], waiting] = await Promise.all([
 		db
 			.select({
 				id: businessLocations.id,
@@ -46,7 +47,8 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 		db
 			.select({ count: sql<number>`cast(count(*) as integer)` })
 			.from(reservations)
-			.where(and(eq(reservations.offerId, offer.id), eq(reservations.status, 'active')))
+			.where(and(eq(reservations.offerId, offer.id), eq(reservations.status, 'active'))),
+		waitlistCount(offer.id)
 	]);
 
 	return {
@@ -58,6 +60,7 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 		},
 		locations,
 		reservedCount: reserved?.count ?? 0,
+		waitlistCount: waiting,
 		imageUrl: image[0] ? await getSignedDownloadUrl(image[0].key) : null
 	};
 };
@@ -222,6 +225,11 @@ export const actions: Actions = {
 		} catch (e) {
 			console.error('Failed to update offer:', e);
 			return fail(500, { message: 'Failed to update offer' });
+		}
+
+		if (quantity > offer.quantity || (!offer.isActive && isActive)) {
+			// More bags (or a reopened offer) means the waiting list should hear.
+			notifyWaitlist(offer.id).catch((e) => console.error('Failed to notify the waitlist:', e));
 		}
 
 		throw redirect(303, '/offers');

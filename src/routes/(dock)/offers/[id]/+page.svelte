@@ -245,6 +245,7 @@
 			{minDate}
 			{maxDate}
 			availability={data.availability}
+			waitlist={data.waitlist}
 			onPickupDateChange={(date) => (pickupDate = date)}
 			onDelete={handleDelete}
 		/>
