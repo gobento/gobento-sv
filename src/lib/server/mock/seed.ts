@@ -229,7 +229,8 @@ export async function seedMockDatabase(db: Database, now = new Date()): Promise<
 		zipCode: string,
 		latitude: number,
 		longitude: number,
-		imageId: string
+		imageId: string,
+		openingHours: string | null = null
 	) => ({
 		id,
 		businessAccountId,
@@ -241,83 +242,94 @@ export async function seedMockDatabase(db: Database, now = new Date()): Promise<
 		country: 'Germany',
 		latitude,
 		longitude,
-		imageId
+		imageId,
+		openingHours
 	});
 
-	await db
-		.insert(t.businessLocations)
-		.values([
-			location(
-				'loc-kiez-kreuzberg',
-				B,
-				'Kiez Bäckerei Kreuzberg',
-				'Oranienstraße 24',
-				'10999',
-				52.4995,
-				13.4183,
-				img.kiezKreuzberg
-			),
-			location(
-				'loc-kiez-prenzlauer',
-				B,
-				'Kiez Bäckerei Prenzlauer Berg',
-				'Kastanienallee 71',
-				'10435',
-				52.5381,
-				13.4094,
-				img.kiezPrenzl
-			),
-			location(
-				'loc-sakura',
-				'biz-sakura',
-				'Sakura Bento Mitte',
-				'Rosenthaler Straße 40',
-				'10178',
-				52.5254,
-				13.4025,
-				img.sakuraMitte
-			),
-			location(
-				'loc-morgenrot',
-				'biz-morgenrot',
-				'Café Morgenrot',
-				'Weserstraße 58',
-				'12045',
-				52.4862,
-				13.4352,
-				img.morgenrotLoc
-			),
-			location(
-				'loc-korb',
-				'biz-korb',
-				'Grüner Korb Friedrichshain',
-				'Boxhagener Straße 96',
-				'10245',
-				52.5108,
-				13.4611,
-				img.korbLoc
-			),
-			location(
-				'loc-forno',
-				'biz-forno',
-				'Forno Rosso',
-				'Akazienstraße 12',
-				'10823',
-				52.4889,
-				13.3541,
-				img.fornoLoc
-			),
-			location(
-				'loc-lindenhof',
-				'biz-lindenhof',
-				'Hotel Lindenhof',
-				'Kantstraße 105',
-				'10627',
-				52.5063,
-				13.3049,
-				img.lindenhofLoc
-			)
-		]);
+	const week = (open: string, close: string, days = ['mon', 'tue', 'wed', 'thu', 'fri']) =>
+		JSON.stringify(Object.fromEntries(days.map((day) => [day, { open, close }])));
+
+	await db.insert(t.businessLocations).values([
+		location(
+			'loc-kiez-kreuzberg',
+			B,
+			'Kiez Bäckerei Kreuzberg',
+			'Oranienstraße 24',
+			'10999',
+			52.4995,
+			13.4183,
+			img.kiezKreuzberg,
+			JSON.stringify({
+				mon: { open: '08:00', close: '19:00' },
+				tue: { open: '08:00', close: '19:00' },
+				wed: { open: '08:00', close: '19:00' },
+				thu: { open: '08:00', close: '19:00' },
+				fri: { open: '08:00', close: '19:00' },
+				sat: { open: '08:00', close: '14:00' }
+			})
+		),
+		location(
+			'loc-kiez-prenzlauer',
+			B,
+			'Kiez Bäckerei Prenzlauer Berg',
+			'Kastanienallee 71',
+			'10435',
+			52.5381,
+			13.4094,
+			img.kiezPrenzl,
+			week('07:30', '18:30', ['mon', 'tue', 'wed', 'thu', 'fri', 'sat'])
+		),
+		location(
+			'loc-sakura',
+			'biz-sakura',
+			'Sakura Bento Mitte',
+			'Rosenthaler Straße 40',
+			'10178',
+			52.5254,
+			13.4025,
+			img.sakuraMitte
+		),
+		location(
+			'loc-morgenrot',
+			'biz-morgenrot',
+			'Café Morgenrot',
+			'Weserstraße 58',
+			'12045',
+			52.4862,
+			13.4352,
+			img.morgenrotLoc
+		),
+		location(
+			'loc-korb',
+			'biz-korb',
+			'Grüner Korb Friedrichshain',
+			'Boxhagener Straße 96',
+			'10245',
+			52.5108,
+			13.4611,
+			img.korbLoc
+		),
+		location(
+			'loc-forno',
+			'biz-forno',
+			'Forno Rosso',
+			'Akazienstraße 12',
+			'10823',
+			52.4889,
+			13.3541,
+			img.fornoLoc
+		),
+		location(
+			'loc-lindenhof',
+			'biz-lindenhof',
+			'Hotel Lindenhof',
+			'Kantstraße 105',
+			'10627',
+			52.5063,
+			13.3049,
+			img.lindenhofLoc
+		)
+	]);
 
 	// --- Offers -------------------------------------------------------------
 	const offer = (

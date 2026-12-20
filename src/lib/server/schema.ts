@@ -113,6 +113,8 @@ export const businessLocations = pgTable(
 		imageId: text('image_id')
 			.notNull()
 			.references(() => files.id, { onDelete: 'set null' }),
+		// Weekly opening hours as JSON (see src/lib/openingHours.ts); null = not set.
+		openingHours: text('opening_hours'),
 		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
 	},
 	(table) => ({

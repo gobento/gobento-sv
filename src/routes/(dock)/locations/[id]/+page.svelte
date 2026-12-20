@@ -22,8 +22,23 @@
 	import { formatDate, formatTime, formatPrice } from '#lib/util.js';
 	import StarRating from '#lib/components/offers/StarRating.svelte';
 	import { untrack } from 'svelte';
+	import {
+		WEEKDAY_KEYS,
+		WEEKDAY_LABELS,
+		dayLabel,
+		hoursSummary,
+		isOpenAt,
+		parseOpeningHours,
+		weekdayOf
+	} from '#lib/openingHours.js';
 
 	let { data, form } = $props();
+
+	// The hours are stored as JSON; parse once for the badge and the week table.
+	const openingHours = $derived(parseOpeningHours(data.location.openingHours));
+	const hasHours = $derived(Object.keys(openingHours).length > 0);
+	const openNow = $derived(hasHours ? isOpenAt(openingHours, new Date()) : null);
+	const todayKey = $derived(weekdayOf(new Date()));
 
 	// State for favorite - initialize from server data
 	let isFavorite = $state(untrack(() => data.isFavorite ?? false));
@@ -175,14 +190,59 @@
 				</a>
 
 				<!-- Stats -->
-				<div class="flex flex-wrap items-center gap-6">
+				<div class="flex flex-wrap items-center gap-x-6 gap-y-2">
 					<div class="flex items-center gap-2 text-base-content/60">
 						<IconCalendar class="size-5" />
 						<span class="text-sm font-medium">
 							Saving food since {formatDate(data.location.createdAt)}
 						</span>
 					</div>
+					{#if hasHours}
+						<span
+							class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold {openNow
+								? 'bg-success/15 text-success'
+								: 'bg-base-content/10 text-base-content/60'}"
+						>
+							<span class="size-1.5 rounded-full {openNow ? 'bg-success' : 'bg-base-content/40'}"
+							></span>
+							{openNow ? 'Open now' : 'Closed now'}
+						</span>
+						<span class="text-sm font-medium text-base-content/60">
+							Today {dayLabel(openingHours[todayKey])}
+						</span>
+					{/if}
 				</div>
+
+				{#if hasHours}
+					<details
+						class="group mt-3 max-w-md rounded-xl border border-base-300 bg-base-100/60 px-3 py-2"
+					>
+						<summary
+							class="flex min-h-9 cursor-pointer list-none items-center gap-2 text-sm font-bold text-base-content/75"
+						>
+							<IconClock class="size-4" />
+							Opening hours
+							<span class="ms-auto text-xs font-medium text-base-content/50"
+								>{hoursSummary(openingHours)}</span
+							>
+						</summary>
+						<ul class="mt-2 divide-y divide-base-300/60 text-sm">
+							{#each WEEKDAY_KEYS as key (key)}
+								<li
+									class="flex items-baseline justify-between gap-3 py-1 {key === todayKey
+										? 'font-bold'
+										: 'text-base-content/70'}"
+								>
+									<span>
+										{WEEKDAY_LABELS[key]}
+										{#if key === todayKey}<span class="text-xs text-primary">today</span>{/if}
+									</span>
+									<span class="tabular">{dayLabel(openingHours[key])}</span>
+								</li>
+							{/each}
+						</ul>
+					</details>
+				{/if}
 			</div>
 
 			<!-- Action Buttons -->

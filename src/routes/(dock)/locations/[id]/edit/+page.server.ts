@@ -5,6 +5,7 @@ import { eq } from 'drizzle-orm';
 import { error, fail } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 import { getSignedDownloadUrl, uploadFileFromForm } from '#lib/server/backblaze.js';
+import { parseOpeningHours, serializeOpeningHours } from '#lib/openingHours.js';
 
 export const load: PageServerLoad = async ({ params, locals }) => {
 	const session = locals.session!;
@@ -66,7 +67,8 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 			country: locationData.country,
 			latitude: locationData.latitude,
 			longitude: locationData.longitude,
-			imageId: locationData.imageId
+			imageId: locationData.imageId,
+			openingHours: locationData.openingHours
 		},
 		business: {
 			name: business.name,
@@ -101,6 +103,10 @@ export const actions: Actions = {
 		const name = String(formData.get('name') ?? '').trim();
 		const imageFile = formData.get('image') as File | null;
 		const removeImage = formData.get('removeImage') === 'true';
+		// Only well-formed windows are stored; an empty editor clears the column.
+		const openingHours = serializeOpeningHours(
+			parseOpeningHours(String(formData.get('openingHours') ?? ''))
+		);
 
 		if (!name) {
 			return fail(400, { error: 'Enter a name for the location' });
@@ -154,7 +160,7 @@ export const actions: Actions = {
 			// Update location
 			await db
 				.update(businessLocations)
-				.set({ name, imageId: newImageId })
+				.set({ name, imageId: newImageId, openingHours })
 				.where(eq(businessLocations.id, params.id));
 
 			return { success: true };

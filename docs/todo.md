@@ -20,7 +20,7 @@ Gap analysis against the current codebase (verified 2026-11-14). Grouped by prio
 - [ ] **Business alerts.** Notify business on new reservation, cancellation, complaint, payout sent, offer about to sell out.
 - [ ] **In-app messaging user ↔ business.** At minimum "I'm running late" / "bag not as described" threads tied to a reservation. New `messages` table + UI in reservation detail.
 - [ ] **Multi-bag checkout.** TGT lets you combine bags from several businesses in one order. Currently 1 reservation = 1 payment. Add cart + grouped payment, or at least document the 1:1 limitation.
-- [ ] **Location opening hours.** `businessLocations` has no hours; offer pickup windows aren't validated against real opening times. Add hours schema + validation.
+- [ ] **Location opening hours.** Hours are stored (`businessLocations.openingHours`), edited on the location create/edit forms and shown with an "open now" badge. Still missing: validating offer pickup windows against them.
 - [ ] **Waitlist / "notify me"** for sold-out offers, and auto-reopen when quantity is released. The waiting list itself exists (`offer_waitlist`, `src/lib/server/waitlist.ts`, notified on freed bags); still missing: auto-reopening a paused offer when bags come back.
 - [ ] **Card payment option.** TGT pays in-app by card; today only IBAN/Tether/ZarinPal (`src/lib/server/payments/`). Add a card provider + refund API.
 

@@ -11,6 +11,7 @@
 	import IconDelete from '~icons/fluent/delete-24-regular';
 	import IconError from '~icons/fluent/error-circle-24-regular';
 	import { untrack } from 'svelte';
+	import OpeningHoursField from '#lib/components/locations/OpeningHoursField.svelte';
 
 	let { data, form } = $props();
 
@@ -177,6 +178,8 @@
 					>
 				</p>
 			</div>
+
+			<OpeningHoursField value={data.location.openingHours} />
 
 			<div class="space-y-6">
 				<!-- Location Image Upload -->

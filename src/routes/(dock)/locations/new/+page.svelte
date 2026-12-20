@@ -9,6 +9,7 @@
 	import IconSearch from '~icons/fluent/search-24-regular';
 	import IconCamera from '~icons/fluent/camera-24-regular';
 	import BaseLayout from '#lib/components/layout/BaseLayout.svelte';
+	import OpeningHoursField from '#lib/components/locations/OpeningHoursField.svelte';
 	import { page } from '$app/state';
 
 	let { data } = $props();
@@ -502,6 +503,8 @@
 						/>
 					</div>
 				</div>
+
+				<OpeningHoursField error={form?.field === 'openingHours' ? form?.message : null} />
 
 				<!-- Hidden fields for coordinates and country -->
 				<input type="hidden" name="latitude" required />

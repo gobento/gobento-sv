@@ -24,6 +24,7 @@ CREATE TABLE "business_locations" (
 	"latitude" double precision NOT NULL,
 	"longitude" double precision NOT NULL,
 	"image_id" text NOT NULL,
+	"opening_hours" text,
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL
 );
 

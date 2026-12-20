@@ -13,6 +13,7 @@ All notable changes to GoBento are documented in this file. The format is based 
 - Orders and pickups got a next-pickup spotlight with a countdown, a search box and status chips for past orders (completed, claimed, expired), each with its count.
 - Sold-out offers can now grow a waiting list: customers and charities ask to be pinged, and a freed bag notifies everyone once - whether it came back from a closed pickup window, a raised quantity or a reactivated offer.
 - Collected bags can be rated: one review per order, with stars and an optional comment. Offer, business and location pages show the averages, and offer and business pages the latest comments.
+- Locations can now keep opening hours: a day-by-day editor in the create and edit forms, an "open now" badge and the full week on the location page.
 - A performance card on Analytics: businesses see their own page requests, error rate,
   server response time and the browser metrics collected from their pages.
 - Pay for an order with Telegram Stars, right from the checkout.

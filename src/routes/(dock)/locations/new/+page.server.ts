@@ -6,6 +6,7 @@ import { eq } from 'drizzle-orm';
 import { randomUUID } from 'crypto';
 import type { Actions, PageServerLoad } from './$types';
 import { uploadImageWithPreset } from '#lib/server/backblaze.js';
+import { parseOpeningHours, serializeOpeningHours } from '#lib/openingHours.js';
 
 export const load: PageServerLoad = async ({ locals }) => {
 	const account = locals.account!;
@@ -48,6 +49,10 @@ export const actions = {
 		const latitude = parseFloat(formData.get('latitude') as string);
 		const longitude = parseFloat(formData.get('longitude') as string);
 		const locationImageFile = formData.get('locationImage') as File;
+		// The editor submits JSON; re-parse it so only well-formed windows are stored.
+		const openingHours = serializeOpeningHours(
+			parseOpeningHours(String(formData.get('openingHours') ?? ''))
+		);
 
 		// Validation
 		if (!name || name.trim().length === 0) {
@@ -148,7 +153,8 @@ export const actions = {
 				country: country.trim(),
 				latitude,
 				longitude,
-				imageId: fileId
+				imageId: fileId,
+				openingHours
 			});
 		} catch (e) {
 			console.error('Failed to create location:', e);
