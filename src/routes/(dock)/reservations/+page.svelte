@@ -26,6 +26,8 @@
 	let view = $state<View>('upcoming');
 	let receiptPendingId = $state<string | null>(null);
 	let now = $state(Date.now());
+	let search = $state('');
+	let pastStatus = $state<'all' | 'completed' | 'claimed' | 'expired'>('all');
 
 	// Keeps "Today"/"Ready now" honest while the page stays open.
 	$effect(() => {
@@ -33,13 +35,62 @@
 		return () => clearInterval(timer);
 	});
 
+	const matchesSearch = (reservation: (typeof data.reservations)[number]) => {
+		const term = search.trim().toLowerCase();
+		if (!term) return true;
+		return `${reservation.offerName} ${reservation.businessName} ${reservation.city ?? ''}`
+			.toLowerCase()
+			.includes(term);
+	};
+
 	const upcoming = $derived(
 		data.reservations
-			.filter((reservation) => reservation.status === 'active')
+			.filter((reservation) => reservation.status === 'active' && matchesSearch(reservation))
 			.toSorted((a, b) => a.pickupFrom.getTime() - b.pickupFrom.getTime())
 	);
-	const past = $derived(data.reservations.filter((reservation) => reservation.status !== 'active'));
+	const past = $derived(
+		data.reservations
+			.filter((reservation) => reservation.status !== 'active' && matchesSearch(reservation))
+			.filter((reservation) => pastStatus === 'all' || reservation.status === pastStatus)
+	);
 	const shown = $derived(view === 'upcoming' ? upcoming : past);
+	/** The soonest pickup still worth walking to, for the spotlight. */
+	const nextUpcoming = $derived(
+		upcoming.find((reservation) => reservation.pickupUntil.getTime() > now) ?? null
+	);
+
+	const pastStatusOptions = $derived([
+		{
+			value: 'all' as const,
+			label: 'All',
+			count: data.reservations.filter((r) => r.status !== 'active').length
+		},
+		{
+			value: 'completed' as const,
+			label: 'Completed',
+			count: data.reservations.filter((r) => r.status === 'completed').length
+		},
+		{
+			value: 'claimed' as const,
+			label: 'Claimed',
+			count: data.reservations.filter((r) => r.status === 'claimed').length
+		},
+		{
+			value: 'expired' as const,
+			label: 'Expired',
+			count: data.reservations.filter((r) => r.status === 'expired').length
+		}
+	]);
+
+	/** "Open now", "in 2 h 10 min" or "in 3 days" for the spotlight badge. */
+	function countdown(from: Date, until: Date): string {
+		if (now >= from.getTime() && now <= until.getTime()) return 'Open now';
+		const minutes = Math.max(0, Math.round((from.getTime() - now) / 60_000));
+		if (minutes < 60) return `in ${minutes} min`;
+		const hours = Math.floor(minutes / 60);
+		if (hours < 24) return `in ${hours} h ${minutes % 60 ? `${minutes % 60} min` : ''}`.trim();
+		return `in ${Math.round(hours / 24)} days`;
+	}
 
 	const options = $derived([
 		{
@@ -66,13 +117,88 @@
 		{options}
 		bind:value={view}
 		label={data.isCharity ? 'Filter pickups' : 'Filter orders'}
-		class="mb-5 sm:max-w-sm"
+		class="sm:max-w-sm"
 	/>
 
-	{#key view}
+	<label class="input mt-4 w-full rounded-full border-base-300/70 shadow-soft sm:max-w-sm">
+		<IconSearch class="size-5 text-base-content/50" />
+		<input
+			type="search"
+			placeholder={data.isCharity ? 'Search pickups or shops' : 'Search orders or shops'}
+			aria-label={data.isCharity ? 'Search pickups' : 'Search orders'}
+			autocomplete="off"
+			enterkeyhint="search"
+			bind:value={search}
+		/>
+	</label>
+
+	{#if view === 'past'}
+		<div class="rail mt-4 gap-2" role="group" aria-label="Filter past orders by status">
+			{#each pastStatusOptions as option (option.value)}
+				<button
+					type="button"
+					aria-pressed={pastStatus === option.value}
+					class="flex h-9 items-center gap-1.5 rounded-full border px-3 text-sm font-bold transition-colors {pastStatus ===
+					option.value
+						? 'border-primary bg-primary text-primary-content'
+						: 'border-base-300/70 bg-base-100 text-base-content/75 hover:border-primary/40'}"
+					onclick={() => (pastStatus = option.value)}
+				>
+					{option.label}
+					<span class="tabular text-xs opacity-70">{option.count}</span>
+				</button>
+			{/each}
+		</div>
+	{/if}
+
+	{#if view === 'upcoming' && nextUpcoming}
+		<a
+			href={resolve('/(dock)/reservations/[id]', { id: nextUpcoming.id })}
+			class="surface pressable mt-4 flex items-center gap-3 border-primary/30 p-4"
+		>
+			<span class="rounded-xl bg-primary/10 p-2.5 text-primary">
+				<IconClock class="size-6" />
+			</span>
+			<span class="min-w-0 flex-1">
+				<span class="text-[11px] font-extrabold tracking-wider text-primary uppercase">
+					Next pickup
+				</span>
+				<span class="block truncate font-extrabold">{nextUpcoming.offerName}</span>
+				<span class="block truncate text-sm text-base-content/60">
+					{nextUpcoming.businessName} · {formatPickupWindow(
+						nextUpcoming.pickupFrom,
+						nextUpcoming.pickupUntil,
+						now
+					)}
+				</span>
+			</span>
+			<span class="badge shrink-0 badge-primary">
+				{countdown(nextUpcoming.pickupFrom, nextUpcoming.pickupUntil)}
+			</span>
+		</a>
+	{/if}
+
+	{#key `${view}-${pastStatus}`}
 		<div in:fly={{ y: 10, duration: 220 }}>
 			{#if shown.length === 0}
-				{#if view === 'upcoming'}
+				{#if search.trim() || (view === 'past' && pastStatus !== 'all')}
+					<div class="surface p-8 text-center">
+						<p class="font-extrabold">Nothing matches</p>
+						<p class="mt-1 text-sm text-base-content/60">
+							Try another name, or clear the filters to see everything again.
+						</p>
+						<button
+							type="button"
+							class="btn mt-4 btn-outline btn-sm"
+							onclick={() => {
+								search = '';
+								pastStatus = 'all';
+							}}
+						>
+							Clear filters
+						</button>
+					</div>
+				{:else if view === 'upcoming'}
 					<EmptyState
 						icon={IconBag}
 						title={data.isCharity ? 'Nothing to collect yet' : 'Nothing to pick up yet'}
