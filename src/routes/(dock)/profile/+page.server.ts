@@ -11,6 +11,12 @@ import {
 	userProfiles,
 	files,
 	businessWallets,
+	businessLocations,
+	employees,
+	favoriteLocations,
+	offerReviews,
+	recurringGifts,
+	pickupRequests,
 	reservations,
 	businessOffers
 } from '#lib/server/schema.js';
@@ -41,14 +47,41 @@ export const load: PageServerLoad = async ({ locals, cookies }) => {
 	let profilePictureUrl = null;
 	let wallet = null;
 	let userImpact = null;
+	// Small counters that make the profile an overview instead of a dead end.
+	let orgStats: { activeOffers: number; locations: number; team: number } | null = null;
+	let charityStats: { collected: number; activeGifts: number } | null = null;
 
 	// Load profile data based on account type
 	if (accountType === 'business') {
-		const [businessResult, walletResult] = await Promise.all([
-			db.select().from(businessProfiles).where(eq(businessProfiles.accountId, accountId)).limit(1),
-			// Load wallet configuration for business accounts
-			db.select().from(businessWallets).where(eq(businessWallets.accountId, accountId)).limit(1)
-		]);
+		const [businessResult, walletResult, [activeOfferCount], [locationCount], [teamCount]] =
+			await Promise.all([
+				db
+					.select()
+					.from(businessProfiles)
+					.where(eq(businessProfiles.accountId, accountId))
+					.limit(1),
+				// Load wallet configuration for business accounts
+				db.select().from(businessWallets).where(eq(businessWallets.accountId, accountId)).limit(1),
+				db
+					.select({ count: sql<number>`count(*)::int` })
+					.from(businessOffers)
+					.where(
+						and(eq(businessOffers.businessAccountId, accountId), eq(businessOffers.isActive, true))
+					),
+				db
+					.select({ count: sql<number>`count(*)::int` })
+					.from(businessLocations)
+					.where(eq(businessLocations.businessAccountId, accountId)),
+				db
+					.select({ count: sql<number>`count(*)::int` })
+					.from(employees)
+					.where(eq(employees.employerAccountId, accountId))
+			]);
+		orgStats = {
+			activeOffers: activeOfferCount?.count ?? 0,
+			locations: locationCount?.count ?? 0,
+			team: teamCount?.count ?? 0
+		};
 
 		if (businessResult[0]) {
 			profile = businessResult[0];
@@ -69,11 +102,28 @@ export const load: PageServerLoad = async ({ locals, cookies }) => {
 			wallet = walletResult[0];
 		}
 	} else if (accountType === 'charity') {
-		const charityResult = await db
-			.select()
-			.from(charityProfiles)
-			.where(eq(charityProfiles.accountId, accountId))
-			.limit(1);
+		const [charityResult, [collectedCount], [giftCount]] = await Promise.all([
+			db.select().from(charityProfiles).where(eq(charityProfiles.accountId, accountId)).limit(1),
+			db
+				.select({ count: sql<number>`count(*)::int` })
+				.from(pickupRequests)
+				.where(
+					and(
+						eq(pickupRequests.charityAccountId, accountId),
+						eq(pickupRequests.status, 'completed')
+					)
+				),
+			db
+				.select({ count: sql<number>`count(*)::int` })
+				.from(recurringGifts)
+				.where(
+					and(eq(recurringGifts.charityAccountId, accountId), eq(recurringGifts.status, 'active'))
+				)
+		]);
+		charityStats = {
+			collected: collectedCount?.count ?? 0,
+			activeGifts: giftCount?.count ?? 0
+		};
 
 		if (charityResult[0]) {
 			profile = charityResult[0];
@@ -91,7 +141,14 @@ export const load: PageServerLoad = async ({ locals, cookies }) => {
 		}
 	} else if (accountType === 'user') {
 		// Load user profile with payment preferences, plus the impact summary
-		const [userResult, claimed, receiptCountResult, activeCountResult] = await Promise.all([
+		const [
+			userResult,
+			claimed,
+			receiptCountResult,
+			activeCountResult,
+			[favoriteCount],
+			[reviewCount]
+		] = await Promise.all([
 			db.select().from(userProfiles).where(eq(userProfiles.accountId, accountId)).limit(1),
 			// Compact impact summary from claimed reservations
 			db
@@ -116,7 +173,15 @@ export const load: PageServerLoad = async ({ locals, cookies }) => {
 			db
 				.select({ count: sql<number>`count(*)::int` })
 				.from(reservations)
-				.where(and(eq(reservations.userAccountId, accountId), eq(reservations.status, 'active')))
+				.where(and(eq(reservations.userAccountId, accountId), eq(reservations.status, 'active'))),
+			db
+				.select({ count: sql<number>`count(*)::int` })
+				.from(favoriteLocations)
+				.where(eq(favoriteLocations.accountId, accountId)),
+			db
+				.select({ count: sql<number>`count(*)::int` })
+				.from(offerReviews)
+				.where(eq(offerReviews.userAccountId, accountId))
 		]);
 
 		if (userResult[0]) {
@@ -132,7 +197,9 @@ export const load: PageServerLoad = async ({ locals, cookies }) => {
 			co2Saved: Math.round(mealsRescued * CO2_PER_MEAL * 10) / 10,
 			currency: claimed[0]?.currency || 'EUR',
 			receiptCount: receiptCountResult[0]?.count ?? 0,
-			activeReservations: activeCountResult[0]?.count ?? 0
+			activeReservations: activeCountResult[0]?.count ?? 0,
+			favorites: favoriteCount?.count ?? 0,
+			reviewsWritten: reviewCount?.count ?? 0
 		};
 	}
 	// Admin accounts don't have additional profile data
@@ -165,7 +232,9 @@ export const load: PageServerLoad = async ({ locals, cookies }) => {
 		profile,
 		profilePictureUrl,
 		wallet,
-		userImpact
+		userImpact,
+		orgStats,
+		charityStats
 	};
 };
 

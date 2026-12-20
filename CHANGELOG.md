@@ -19,6 +19,7 @@ All notable changes to GoBento are documented in this file. The format is based 
 - The Orders list groups past orders by month and marks collected bags you have not rated yet with a Rate badge.
 - The locations list shows each shop's opening hours at a glance, with an open-now badge on the photo.
 - The offer page can be shared (native share sheet, or the link copied) and says plainly when a bag has no reviews yet.
+- The profile page is one overview for every account type now: an identity header with verification and Telegram badges, your impact or live business tallies (active offers, locations, team; gifts and pickups for charities), shortcuts to the pages you actually use, and your payment details in one place.
 - A performance card on Analytics: businesses see their own page requests, error rate,
   server response time and the browser metrics collected from their pages.
 - Pay for an order with Telegram Stars, right from the checkout.
