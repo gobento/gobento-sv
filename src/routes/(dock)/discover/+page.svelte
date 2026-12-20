@@ -15,6 +15,9 @@
 	import IconMap from '~icons/fluent/map-24-regular';
 	import IconSparkle from '~icons/fluent/sparkle-24-filled';
 	import IconBag from '~icons/fluent/shopping-bag-24-regular';
+	import IconSort from '~icons/fluent/arrow-sort-24-regular';
+	import IconMoney from '~icons/fluent/money-24-regular';
+	import IconCheckmark from '~icons/fluent/checkmark-24-regular';
 
 	import OfferCard from '#lib/components/offers/OfferCard.svelte';
 	import FavoriteButton from '#lib/components/offers/FavoriteButton.svelte';
@@ -35,6 +38,7 @@
 	import EmptyState from '#lib/components/ui/EmptyState.svelte';
 	import Button from '#lib/components/ui/Button.svelte';
 	import { formatDistance } from '#lib/util.js';
+	import { untrack } from 'svelte';
 
 	let { data }: { data: PageData } = $props();
 
@@ -48,12 +52,40 @@
 		return fromUrl ? fromUrl.split(',').filter((type) => knownTypes.has(type)) : [];
 	}
 
+	const SORT_OPTIONS = [
+		{ value: 'recommended', label: 'Recommended' },
+		{ value: 'price_asc', label: 'Price: low to high' },
+		{ value: 'price_desc', label: 'Price: high to low' },
+		{ value: 'discount', label: 'Biggest discount' },
+		{ value: 'distance', label: 'Closest first' }
+	] as const;
+	type SortKey = (typeof SORT_OPTIONS)[number]['value'];
+	const PRICE_CAPS = [3, 5, 8, 12] as const;
+
+	// Filters live in the URL so a filtered view can be shared and reloaded,
+	// exactly like the location ranking.
+	const initial = untrack(() => page.url.searchParams);
+	const initialSort = initial.get('sort');
+	const initialCap = Number(initial.get('maxPrice'));
+
 	let now = $state(new Date());
 	let userLocation = $state<UserLocation | null>(null);
 	let pickerOpen = $state(false);
 	let query = $state('');
 	let selectedTypes = $state<string[]>(typesFromUrl());
 	let favoriteOverrides = $state<Record<string, boolean>>({});
+	let sort = $state<SortKey>(
+		SORT_OPTIONS.some((option) => option.value === initialSort)
+			? (initialSort as SortKey)
+			: 'recommended'
+	);
+	let maxPrice = $state<number | null>(
+		(PRICE_CAPS as readonly number[]).includes(initialCap) ? initialCap : null
+	);
+	let maxPriceSelect = $state(
+		(PRICE_CAPS as readonly number[]).includes(initialCap) ? String(initialCap) : ''
+	);
+	let availableOnly = $state(initial.get('available') === '1');
 
 	onMount(() => {
 		now = new Date();
@@ -98,10 +130,23 @@
 		userLocation = location;
 		saveLocation(location);
 		// Only the distance ranking needs the server; the page stays put meanwhile.
-		goto(withSearch(resolve('/(dock)/discover'), locationParams(location)), {
-			replace: true,
-			reset: false
-		});
+		syncFilters();
+	}
+
+	function setPriceCap(event: Event) {
+		const value = (event.currentTarget as HTMLSelectElement).value;
+		maxPriceSelect = value;
+		maxPrice = value ? Number(value) : null;
+		syncFilters();
+	}
+
+	/** Mirror the location and every active filter into the URL. */
+	function syncFilters() {
+		const params: Record<string, string> = locationParams(userLocation);
+		if (sort !== 'recommended') params.sort = sort;
+		if (maxPrice !== null) params.maxPrice = String(maxPrice);
+		if (availableOnly) params.available = '1';
+		goto(withSearch(resolve('/(dock)/discover'), params), { replace: true, reset: false });
 	}
 
 	function toggleType(type: string) {
@@ -119,6 +164,11 @@
 	function clearFilters() {
 		query = '';
 		if (selectedTypes.length > 0) toggleType(ALL_TYPES);
+		sort = 'recommended';
+		maxPrice = null;
+		maxPriceSelect = '';
+		availableOnly = false;
+		syncFilters();
 	}
 
 	const greeting = $derived.by(() => {
@@ -140,8 +190,10 @@
 
 	const filtered = $derived.by(() => {
 		const term = query.trim().toLowerCase();
-		return data.offers.filter((offer) => {
+		const list = data.offers.filter((offer) => {
 			if (selectedTypes.length > 0 && !selectedTypes.includes(offer.business.type)) return false;
+			if (maxPrice !== null && offer.price > maxPrice) return false;
+			if (availableOnly && (offer.available <= 0 || pickupWindow(offer, now).ended)) return false;
 			if (!term) return true;
 			return (
 				offer.name.toLowerCase().includes(term) ||
@@ -150,9 +202,30 @@
 				businessTypeLabel(offer.business.type).toLowerCase().includes(term)
 			);
 		});
+		switch (sort) {
+			case 'price_asc':
+				return list.toSorted((a, b) => a.price - b.price);
+			case 'price_desc':
+				return list.toSorted((a, b) => b.price - a.price);
+			case 'discount':
+				return list.toSorted(
+					(a, b) =>
+						discountPercent(b.originalValue, b.price) - discountPercent(a.originalValue, a.price)
+				);
+			case 'distance':
+				return list.toSorted((a, b) => (a.distance ?? Infinity) - (b.distance ?? Infinity));
+			default:
+				return list;
+		}
 	});
 
-	const isFiltering = $derived(query.trim().length > 0 || selectedTypes.length > 0);
+	const isFiltering = $derived(
+		query.trim().length > 0 ||
+			selectedTypes.length > 0 ||
+			maxPrice !== null ||
+			availableOnly ||
+			sort !== 'recommended'
+	);
 
 	// Highlights come from the whole catalogue (nearest first when a place is
 	// set), so a category filter never hides the best deals.
@@ -314,6 +387,67 @@
 					{type.label}
 				</button>
 			{/each}
+		</div>
+
+		<div class="rail mt-2 items-center gap-2" role="group" aria-label="Sort and refine offers">
+			<label
+				class="flex h-9 items-center gap-1.5 rounded-full border border-base-300/70 bg-base-100 ps-2.5 text-xs font-bold"
+			>
+				<IconSort class="size-4 shrink-0 text-base-content/50" aria-hidden="true" />
+				<select
+					class="h-full rounded-full bg-transparent pe-2 text-xs font-bold outline-none"
+					bind:value={sort}
+					onchange={syncFilters}
+					aria-label="Sort offers"
+				>
+					{#each SORT_OPTIONS as option (option.value)}
+						<option value={option.value}>{option.label}</option>
+					{/each}
+				</select>
+			</label>
+
+			<label
+				class="flex h-9 items-center gap-1.5 rounded-full border border-base-300/70 bg-base-100 ps-2.5 text-xs font-bold"
+			>
+				<IconMoney class="size-4 shrink-0 text-base-content/50" aria-hidden="true" />
+				<select
+					class="h-full rounded-full bg-transparent pe-2 text-xs font-bold outline-none"
+					value={maxPriceSelect}
+					onchange={setPriceCap}
+					aria-label="Maximum price"
+				>
+					<option value="">Any price</option>
+					{#each PRICE_CAPS as cap (cap)}
+						<option value={String(cap)}>Up to {cap} €</option>
+					{/each}
+				</select>
+			</label>
+
+			<button
+				type="button"
+				aria-pressed={availableOnly}
+				class="flex h-9 items-center gap-1.5 rounded-full border px-3 text-xs font-bold transition-colors {availableOnly
+					? 'border-primary bg-primary text-primary-content'
+					: 'border-base-300/70 bg-base-100 text-base-content/75 hover:border-primary/40'}"
+				onclick={() => {
+					availableOnly = !availableOnly;
+					syncFilters();
+				}}
+			>
+				<IconCheckmark class="size-4" aria-hidden="true" />
+				Available now
+			</button>
+
+			{#if isFiltering}
+				<button
+					type="button"
+					class="flex h-9 items-center gap-1 rounded-full px-2 text-xs font-bold text-base-content/60 hover:text-primary"
+					onclick={clearFilters}
+				>
+					<IconDismiss class="size-3.5" aria-hidden="true" />
+					Clear
+				</button>
+			{/if}
 		</div>
 	</div>
 
