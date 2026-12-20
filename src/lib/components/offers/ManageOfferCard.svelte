@@ -10,6 +10,7 @@
 	import IconBox from '~icons/fluent/box-24-regular';
 	import IconRepeat from '~icons/fluent/arrow-repeat-all-24-regular';
 	import IconPeople from '~icons/fluent/people-24-regular';
+	import IconLock from '~icons/fluent/lock-closed-24-regular';
 	import IconArrowRight from '~icons/fluent/arrow-right-24-regular';
 
 	export interface ManagedOffer {
@@ -41,6 +42,14 @@
 	}
 
 	let { offer, actions, index }: Props = $props();
+
+	const soldOut = $derived(
+		offer.quantity !== null && offer.quantity !== undefined && offer.reservedCount >= offer.quantity
+	);
+	const expired = $derived(!!offer.validUntil && new Date(offer.validUntil).getTime() < Date.now());
+	const bagsLeft = $derived(
+		offer.quantity === null ? null : Math.max(0, offer.quantity - offer.reservedCount)
+	);
 </script>
 
 <div
@@ -58,7 +67,12 @@
 		<div class="absolute inset-0 bg-linear-to-t from-black/60 via-black/10 to-transparent"></div>
 
 		<div class="absolute top-3 start-3">
-			{#if offer.isActive}
+			{#if offer.isActive && expired}
+				<span class="badge gap-1 border-none badge-sm shadow badge-error">
+					<IconClock class="size-3" />
+					Expired {formatDate(offer.validUntil)}
+				</span>
+			{:else if offer.isActive}
 				<span class="badge gap-1 border-none badge-sm shadow badge-success">
 					<IconCheckmark class="size-3" />
 					{#if offer.validUntil}
@@ -72,7 +86,14 @@
 			{/if}
 		</div>
 
-		{#if offer.reservedCount > 0}
+		{#if soldOut}
+			<div class="absolute top-3 end-3">
+				<span class="badge gap-1 border-none badge-sm shadow badge-error">
+					<IconLock class="size-3" />
+					Sold out
+				</span>
+			</div>
+		{:else if offer.reservedCount > 0}
 			<div class="absolute top-3 end-3">
 				<span class="badge gap-1 border-none badge-sm shadow badge-warning">
 					<IconPeople class="size-3" />
@@ -126,7 +147,13 @@
 			{#if offer.quantity}
 				<div class="flex items-center gap-2">
 					<IconBox class="size-4 shrink-0 text-base-content/40" />
-					<span>{offer.quantity} available</span>
+					<span>
+						{#if bagsLeft === 0}
+							All {offer.quantity} bags reserved
+						{:else}
+							{bagsLeft} of {offer.quantity} left
+						{/if}
+					</span>
 				</div>
 			{/if}
 			{#if offer.isRecurring}

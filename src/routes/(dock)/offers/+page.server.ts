@@ -7,7 +7,7 @@ import {
 	files,
 	reservations
 } from '#lib/server/schema.js';
-import { eq, and, asc, desc, gte, lte, inArray, sql, type SQL } from 'drizzle-orm';
+import { eq, and, asc, desc, gt, gte, lte, inArray, isNull, or, sql, type SQL } from 'drizzle-orm';
 import { error, fail } from '@sveltejs/kit';
 import { randomUUID } from 'node:crypto';
 import { getSignedDownloadUrl } from '#lib/server/backblaze.js';
@@ -187,6 +187,31 @@ export const actions: Actions = {
 			notifyWaitlist(offer.id).catch((e) => console.error('Failed to notify the waitlist:', e));
 		}
 		return { success: true };
+	},
+
+	/** Pause or activate every offer of this business in one go. */
+	setAllActive: async ({ request, locals }) => {
+		const account = requireBusiness(locals);
+		const active = (await request.formData()).get('active') === 'true';
+		const updated = await db
+			.update(businessOffers)
+			.set({ isActive: active })
+			.where(
+				active
+					? and(
+							eq(businessOffers.businessAccountId, account.id),
+							or(isNull(businessOffers.validUntil), gt(businessOffers.validUntil, new Date()))
+						)
+					: eq(businessOffers.businessAccountId, account.id)
+			)
+			.returning({ id: businessOffers.id });
+		if (active) {
+			// A reopened offer has bags again: tell whoever is waiting.
+			for (const row of updated) {
+				notifyWaitlist(row.id).catch((e) => console.error('Failed to notify the waitlist:', e));
+			}
+		}
+		return { success: true, count: updated.length };
 	},
 
 	duplicateOffer: async ({ request, locals }) => {

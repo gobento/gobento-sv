@@ -15,9 +15,10 @@
 	import IconEdit from '~icons/fluent/edit-24-regular';
 	import IconGlobe from '~icons/fluent/globe-24-regular';
 
-	import { enhance } from '$app/forms';
+	import { enhance, type SubmitFunction } from '$app/forms';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
+	import { toast } from '#lib/components/ui/toast.svelte.js';
 
 	import BaseLayout from '#lib/components/layout/BaseLayout.svelte';
 	import Alert from '#lib/components/ui/Alert.svelte';
@@ -41,16 +42,32 @@
 		{ value: 'inactive' as const, label: 'Paused', count: data.stats.total - data.stats.active }
 	]);
 	let busyOfferId = $state<string | null>(null);
+	let bulkBusy = $state(false);
 
-	function offerBusy(id: string) {
-		return () => {
+	/** Disables one card's buttons while its action runs, then reports it. */
+	const offerBusy =
+		(id: string, message: string): SubmitFunction =>
+		() => {
 			busyOfferId = id;
-			return async ({ update }: { update: () => Promise<void> }) => {
+			return async ({ update, result }) => {
 				await update();
 				busyOfferId = null;
+				if (result.type === 'success') toast.success(message);
+				else toast.error('That action did not go through.');
 			};
 		};
-	}
+
+	const bulkAction =
+		(message: string): SubmitFunction =>
+		() => {
+			bulkBusy = true;
+			return async ({ update, result }) => {
+				await update();
+				bulkBusy = false;
+				if (result.type === 'success') toast.success(message);
+				else toast.error('That action did not go through.');
+			};
+		};
 
 	// Businesses can only post offers once a moderator has approved them
 	const isVerified = $derived(data.verificationStatus === 'verified');
@@ -107,7 +124,15 @@
 	<ManageOfferCard {offer} {index}>
 		{#snippet actions()}
 			<div class="flex gap-2">
-				<form method="POST" action="?/setActive" class="flex-1" use:enhance={offerBusy(offer.id)}>
+				<form
+					method="POST"
+					action="?/setActive"
+					class="flex-1"
+					use:enhance={offerBusy(
+						offer.id,
+						offer.isActive ? `${offer.name} paused` : `${offer.name} is live again`
+					)}
+				>
 					<input type="hidden" name="offerId" value={offer.id} />
 					<input type="hidden" name="active" value={offer.isActive ? 'false' : 'true'} />
 					<button
@@ -129,7 +154,11 @@
 				>
 					<IconEdit class="size-4" />
 				</a>
-				<form method="POST" action="?/duplicateOffer" use:enhance={offerBusy(offer.id)}>
+				<form
+					method="POST"
+					action="?/duplicateOffer"
+					use:enhance={offerBusy(offer.id, `${offer.name} duplicated`)}
+				>
 					<input type="hidden" name="offerId" value={offer.id} />
 					<button
 						class="btn btn-square btn-ghost btn-sm"
@@ -196,12 +225,40 @@
 					<div class="text-xl font-bold text-secondary">{data.stats.allLocations}</div>
 				</div>
 			</div>
-			{#if isVerified}
-				<a href={resolve('/(dock)/offers/new')} class="btn gap-2 btn-primary">
-					<IconAdd class="size-5" />
-					Create Offer
-				</a>
-			{/if}
+			<div class="flex flex-wrap items-center gap-2">
+				{#if isVerified && data.stats.active < data.stats.total}
+					<form
+						method="POST"
+						action="?/setAllActive"
+						use:enhance={bulkAction('Every offer is live')}
+					>
+						<input type="hidden" name="active" value="true" />
+						<button class="btn gap-1 btn-outline btn-sm" disabled={bulkBusy}>
+							<IconPlay class="size-4" />
+							Activate all
+						</button>
+					</form>
+				{/if}
+				{#if isVerified && data.stats.active > 0}
+					<form
+						method="POST"
+						action="?/setAllActive"
+						use:enhance={bulkAction('Every offer paused')}
+					>
+						<input type="hidden" name="active" value="false" />
+						<button class="btn gap-1 btn-outline btn-sm" disabled={bulkBusy}>
+							<IconPause class="size-4" />
+							Pause all
+						</button>
+					</form>
+				{/if}
+				{#if isVerified}
+					<a href={resolve('/(dock)/offers/new')} class="btn gap-2 btn-primary">
+						<IconAdd class="size-5" />
+						Create Offer
+					</a>
+				{/if}
+			</div>
 		</div>
 
 		<!-- Filter bar -->
@@ -349,10 +406,12 @@
 				action="?/deleteOffer"
 				use:enhance={() => {
 					deleting = true;
-					return async ({ update }) => {
+					return async ({ update, result }) => {
 						await update();
 						deleting = false;
 						showDeleteModal = false;
+						if (result.type === 'success') toast.success('Offer deleted');
+						else toast.error('The offer could not be deleted.');
 					};
 				}}
 				class="flex justify-end gap-2 pt-2"
