@@ -6,7 +6,7 @@
 	import { formatDate } from '#lib/dates.js';
 	import { enhance } from '$app/forms';
 	import BaseLayout from '#lib/components/layout/BaseLayout.svelte';
-	import NotFound from '#lib/components/ui/NotFound.svelte';
+	import EmptyState from '#lib/components/ui/EmptyState.svelte';
 	import IconHeart from '~icons/fluent/heart-24-filled';
 	import IconHeartBroken from '~icons/fluent/heart-broken-24-regular';
 	import IconLocation from '~icons/fluent/location-24-regular';
@@ -42,12 +42,12 @@
 
 <BaseLayout title="My Favorite Locations" {description} icon={IconHeart}>
 	{#if data.favorites.length === 0}
-		<NotFound
+		<EmptyState
 			icon={IconHeartBroken}
 			title="No favorites yet"
 			description="Start exploring locations and tap the heart icon to save your favorites here"
 			actionLabel="Browse Locations"
-			actionHref="/locations"
+			actionHref={resolve('/(dock)/locations')}
 			actionIcon={IconLocation}
 		/>
 	{:else}

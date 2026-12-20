@@ -21,7 +21,7 @@
 	import PriceDisplay from '#lib/components/ui/PriceDisplay.svelte';
 	import OptimizedLogoImage from '#lib/components/images/OptimizedLogoImage.svelte';
 	import { formatDistance } from '#lib/util.js';
-	import NotFound from '#lib/components/ui/NotFound.svelte';
+	import EmptyState from '#lib/components/ui/EmptyState.svelte';
 	import { page } from '$app/state';
 
 	let { data }: { data: PageData } = $props();
@@ -365,7 +365,7 @@
 	</div>
 
 	{#if mapOffers.length === 0}
-		<NotFound
+		<EmptyState
 			icon={IconLocation}
 			title="No matching offers found"
 			description="No offers with location data available. Try adjusting your filters."

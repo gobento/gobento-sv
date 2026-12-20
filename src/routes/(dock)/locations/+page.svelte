@@ -8,7 +8,7 @@
 	import IconSearch from '~icons/fluent/search-24-regular';
 	import IconBuilding from '~icons/fluent/building-24-regular';
 	import BaseLayout from '#lib/components/layout/BaseLayout.svelte';
-	import NotFound from '#lib/components/ui/NotFound.svelte';
+	import EmptyState from '#lib/components/ui/EmptyState.svelte';
 	import OptimizedImage from '#lib/components/images/OptimizedImage.svelte';
 	import IconClock from '~icons/fluent/clock-24-regular';
 	import {
@@ -87,17 +87,17 @@
 
 	{#if data.locations.length === 0}
 		<!-- Empty State -->
-		<NotFound
+		<EmptyState
 			icon={IconLocation}
 			title="No locations yet"
 			description="Start by adding your first business location to begin creating and managing offers"
 			actionLabel="Add Your First Location"
-			actionHref="/locations/new"
+			actionHref={resolve('/(dock)/locations/new')}
 			actionIcon={IconAdd}
 		/>
 	{:else if filteredLocations.length === 0}
 		<!-- No Results -->
-		<NotFound
+		<EmptyState
 			icon={IconSearch}
 			title="No locations found"
 			description="Try adjusting your search"
