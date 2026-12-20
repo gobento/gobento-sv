@@ -18,11 +18,15 @@
 	import IconCloudArrowUp from '~icons/fluent/cloud-arrow-up-24-regular';
 	import IconCheckmark from '~icons/fluent/checkmark-24-regular';
 	import IconTile from '#lib/components/ui/IconTile.svelte';
-	import IconErrorCircle from '~icons/fluent/error-circle-24-filled';
 	import IconWarning from '~icons/fluent/warning-24-filled';
 	import FlagGermany from '~icons/circle-flags/de';
 	import FlagIran from '~icons/circle-flags/ir';
 	import IconShieldTask from '~icons/fluent/shield-task-24-regular';
+	import IconLeaf from '~icons/fluent/leaf-24-regular';
+	import IconMoney from '~icons/fluent/money-24-regular';
+	import IconClock from '~icons/fluent/clock-24-regular';
+	import Button from '#lib/components/ui/Button.svelte';
+	import Alert from '#lib/components/ui/Alert.svelte';
 	import IconMail from '~icons/fluent/mail-24-regular';
 	import IconDocument from '~icons/fluent/document-24-regular';
 	import { fly } from 'svelte/transition';
@@ -68,17 +72,20 @@
 
 	const highlights = [
 		{
-			emoji: '🌍',
+			icon: IconLeaf,
+			tone: 'success' as const,
 			title: 'Reduce food waste',
 			description: 'Rescue surplus food before it ends up in the bin'
 		},
 		{
-			emoji: '💰',
+			icon: IconMoney,
+			tone: 'primary' as const,
 			title: 'Save money',
 			description: 'Enjoy great food at a fraction of the price'
 		},
 		{
-			emoji: '🤝',
+			icon: IconHeart,
+			tone: 'secondary' as const,
 			title: 'Help your community',
 			description: 'Support local businesses and people in need'
 		}
@@ -196,6 +203,14 @@
 		} else if (currentStep === 'verification') {
 			currentStep = 'payment';
 		}
+	}
+
+	/** A finished step in the stepper leads back to it; future steps stay locked. */
+	function goToStep(id: StepId) {
+		const index = flowSteps.findIndex((step) => step.id === id);
+		if (index === -1 || index > currentFlowIndex) return;
+		fileError = null;
+		currentStep = id;
 	}
 
 	function goBack() {
@@ -338,76 +353,97 @@
 <div class="space-y-6">
 	<!-- Progress stepper -->
 	{#if currentStep !== 'intro'}
-		<div class="flex flex-col items-center gap-2">
-			<div class="flex items-center justify-center">
-				{#each flowSteps as s, i (s.id)}
-					<div class="flex items-center">
-						<div
-							class={`flex size-8 items-center justify-center rounded-full border-2 text-sm font-semibold transition-all ${
-								i < currentFlowIndex
-									? 'border-primary bg-primary text-primary-content'
+		<nav class="flex flex-col items-center gap-3" aria-label="Onboarding progress">
+			<ol class="flex w-full max-w-md items-start">
+				{#each flowSteps as step, i (step.id)}
+					<li class="flex flex-1 items-start last:flex-none">
+						<div class="flex flex-col items-center gap-1.5">
+							<button
+								type="button"
+								class="flex size-9 items-center justify-center rounded-full border-2 text-sm font-bold transition-all duration-300 {i <
+								currentFlowIndex
+									? 'border-primary bg-primary text-primary-content hover:scale-105'
 									: i === currentFlowIndex
-										? 'border-primary text-primary'
-										: 'border-base-300 text-base-content/40'
-							}`}
-						>
-							{#if i < currentFlowIndex}
-								<IconCheckmark class="size-4" />
-							{:else}
-								{i + 1}
-							{/if}
+										? 'border-primary text-primary ring-4 ring-primary/15'
+										: 'border-base-300 text-base-content/40'}"
+								disabled={i >= currentFlowIndex}
+								onclick={() => goToStep(step.id)}
+								aria-current={i === currentFlowIndex ? 'step' : undefined}
+								aria-label="{step.label}{i < currentFlowIndex
+									? ' (done - go back)'
+									: i === currentFlowIndex
+										? ' (current step)'
+										: ' (locked)'}"
+							>
+								{#if i < currentFlowIndex}
+									<IconCheckmark class="size-4" />
+								{:else}
+									{i + 1}
+								{/if}
+							</button>
+							<span
+								class="hidden text-[11px] font-semibold transition-colors sm:block {i ===
+								currentFlowIndex
+									? 'text-primary'
+									: 'text-base-content/45'}">{step.label}</span
+							>
 						</div>
-					</div>
-					{#if i < flowSteps.length - 1}
-						<div
-							class={`mx-1 h-0.5 w-6 rounded-full transition-all sm:mx-2 sm:w-10 ${
-								i < currentFlowIndex ? 'bg-primary' : 'bg-base-300'
-							}`}
-						></div>
-					{/if}
+						{#if i < flowSteps.length - 1}
+							<div
+								class="mx-2 mt-[17px] h-0.5 flex-1 overflow-hidden rounded-full bg-base-300 sm:mx-3"
+							>
+								<div
+									class="h-full rounded-full bg-primary transition-all duration-500"
+									style="width: {i < currentFlowIndex ? '100%' : '0%'}"
+								></div>
+							</div>
+						{/if}
+					</li>
 				{/each}
-			</div>
+			</ol>
 			<p class="text-sm font-medium text-base-content/60">
 				Step {currentFlowIndex + 1} of {flowSteps.length}: {flowSteps[currentFlowIndex]?.label}
 			</p>
-		</div>
+		</nav>
 	{/if}
 
 	<!-- Onboarding intro -->
 	{#if currentStep === 'intro'}
-		<div class="space-y-6" in:fly={{ y: 12, duration: 250 }}>
-			<div class="flex flex-col items-center text-center">
-				<div class="mb-4 flex size-20 items-center justify-center rounded-3xl bg-primary/10">
-					<FluentEmojiFlatBentoBox class="size-12" />
+		<div class="space-y-8 py-2 text-center" in:fly={{ y: 12, duration: 250 }}>
+			<div class="flex flex-col items-center">
+				<div
+					class="flex size-24 animate-float items-center justify-center rounded-[2rem] bg-primary/10 shadow-soft"
+				>
+					<FluentEmojiFlatBentoBox class="size-14" />
 				</div>
-				<h1 class="text-2xl font-bold">Welcome to Go Bento!</h1>
-				<p class="mt-2 text-base-content/70">
-					Join the fight against food waste and help save our planet — one bento at a time.
+				<h1 class="mt-5 text-3xl font-extrabold tracking-tight sm:text-4xl">Welcome to GoBento</h1>
+				<p class="mx-auto mt-3 max-w-md text-base-content/70">
+					Rescue delicious surplus food near you, save money and keep it out of the bin - one bento
+					at a time.
 				</p>
+				<span
+					class="mt-4 inline-flex items-center gap-1.5 rounded-full bg-base-200 px-3 py-1 text-xs font-bold text-base-content/60"
+				>
+					<IconClock class="size-3.5" />
+					About 2 minutes · {flowSteps.length} quick steps
+				</span>
 			</div>
 
-			<div class="space-y-3">
+			<ul class="space-y-3 text-start">
 				{#each highlights as h (h.title)}
-					<div class="card bg-base-200">
-						<div class="card-body flex-row items-center gap-4 p-4">
-							<div
-								class="flex size-12 shrink-0 items-center justify-center rounded-xl bg-base-100 text-2xl"
-							>
-								{h.emoji}
-							</div>
-							<div>
-								<h3 class="font-semibold">{h.title}</h3>
-								<p class="text-sm text-base-content/60">{h.description}</p>
-							</div>
+					<li class="surface flex items-center gap-4 p-4">
+						<IconTile icon={h.icon} tone={h.tone} />
+						<div class="min-w-0">
+							<h2 class="font-bold">{h.title}</h2>
+							<p class="text-sm text-base-content/60">{h.description}</p>
 						</div>
-					</div>
+					</li>
 				{/each}
-			</div>
+			</ul>
 
-			<button type="button" class="btn btn-block gap-2 btn-primary" onclick={handleGetStarted}>
-				Get Started
-				<IconArrowRight class="size-5" />
-			</button>
+			<Button block size="lg" iconRight={IconArrowRight} onclick={handleGetStarted}>
+				Get started
+			</Button>
 		</div>
 
 		<!-- Step 1: Account type -->
@@ -424,7 +460,8 @@
 				{#each accountTypes as type (type.id)}
 					<button
 						type="button"
-						class="group flex w-full items-center gap-4 rounded-xl border-2 p-4 text-start transition-all"
+						class="group flex w-full items-center gap-4 rounded-2xl border-2 p-4 text-start transition-all active:scale-[0.99]"
+						aria-pressed={$form.accountType === type.id}
 						class:border-primary={$form.accountType === type.id}
 						class:bg-primary-5={$form.accountType === type.id}
 						class:border-base-300={$form.accountType !== type.id}
@@ -494,10 +531,7 @@
 					<input type="hidden" name="accountType" value={$form.accountType} />
 
 					{#if $message}
-						<div class="alert alert-error">
-							<IconErrorCircle class="size-5" />
-							<span>{$message}</span>
-						</div>
+						<Alert type="error">{$message}</Alert>
 					{/if}
 
 					<!-- Profile section (business/charity only) -->
@@ -509,7 +543,7 @@
 									<span class="label-text font-medium">
 										{$form.accountType === 'business' ? 'Business Name' : 'Organization Name'}
 									</span>
-									<span class="label-text-alt text-error">Required</span>
+									<span class="label-text-alt whitespace-normal text-error">Required</span>
 								</label>
 								<input
 									id="name"
@@ -530,7 +564,9 @@
 								/>
 								{#if getFormError('name')}
 									<p class="label">
-										<span class="label-text-alt flex items-center gap-1 text-error">
+										<span
+											class="label-text-alt whitespace-normal flex items-center gap-1 text-error"
+										>
 											<IconWarning class="size-3" />
 											{getFormError('name')}
 										</span>
@@ -542,7 +578,7 @@
 								<div class="form-control">
 									<label class="label" for="businessType">
 										<span class="label-text font-medium">Business Type</span>
-										<span class="label-text-alt text-error">Required</span>
+										<span class="label-text-alt whitespace-normal text-error">Required</span>
 									</label>
 									<select
 										id="businessType"
@@ -564,7 +600,9 @@
 									</select>
 									{#if getFormError('businessType')}
 										<p class="label">
-											<span class="label-text-alt flex items-center gap-1 text-error">
+											<span
+												class="label-text-alt whitespace-normal flex items-center gap-1 text-error"
+											>
 												<IconWarning class="size-3" />
 												{getFormError('businessType')}
 											</span>
@@ -577,7 +615,7 @@
 							<div class="form-control">
 								<label class="label" for="description">
 									<span class="label-text font-medium">Description</span>
-									<span class="label-text-alt text-error">Required</span>
+									<span class="label-text-alt whitespace-normal text-error">Required</span>
 								</label>
 								<textarea
 									id="description"
@@ -597,14 +635,16 @@
 									disabled={$submitting}></textarea>
 								{#if getFormError('description')}
 									<p class="label">
-										<span class="label-text-alt flex items-center gap-1 text-error">
+										<span
+											class="label-text-alt whitespace-normal flex items-center gap-1 text-error"
+										>
 											<IconWarning class="size-3" />
 											{getFormError('description')}
 										</span>
 									</p>
 								{:else}
 									<p class="label">
-										<span class="label-text-alt text-base-content/50">
+										<span class="label-text-alt whitespace-normal text-base-content/50">
 											{getFormValue('description').length}/500 characters
 										</span>
 									</p>
@@ -615,7 +655,7 @@
 							<div class="form-control">
 								<label class="label" for="country">
 									<span class="label-text font-medium">Country</span>
-									<span class="label-text-alt text-error">Required</span>
+									<span class="label-text-alt whitespace-normal text-error">Required</span>
 								</label>
 								<select
 									id="country"
@@ -637,7 +677,9 @@
 								</select>
 								{#if getFormError('country')}
 									<p class="label">
-										<span class="label-text-alt flex items-center gap-1 text-error">
+										<span
+											class="label-text-alt whitespace-normal flex items-center gap-1 text-error"
+										>
 											<IconWarning class="size-3" />
 											{getFormError('country')}
 										</span>
@@ -649,7 +691,7 @@
 							<div class="form-control">
 								<label class="label" for="picture">
 									<span class="label-text font-medium">Profile Picture</span>
-									<span class="label-text-alt text-error">Required</span>
+									<span class="label-text-alt whitespace-normal text-error">Required</span>
 								</label>
 								<input
 									bind:this={fileInput}
@@ -712,7 +754,9 @@
 								{/if}
 								{#if fileError}
 									<p class="label">
-										<span class="label-text-alt flex items-center gap-1 text-error">
+										<span
+											class="label-text-alt whitespace-normal flex items-center gap-1 text-error"
+										>
 											<IconWarning class="size-3" />
 											{fileError}
 										</span>
@@ -742,7 +786,7 @@
 							<div class="form-control">
 								<label class="label" for="registrationNumber">
 									<span class="label-text font-medium">Charity Registration Number</span>
-									<span class="label-text-alt text-error">Required</span>
+									<span class="label-text-alt whitespace-normal text-error">Required</span>
 								</label>
 								<label
 									class="input-bordered input flex w-full items-center gap-2"
@@ -766,14 +810,16 @@
 								</label>
 								{#if getFormError('registrationNumber')}
 									<p class="label">
-										<span class="label-text-alt flex items-center gap-1 text-error">
+										<span
+											class="label-text-alt whitespace-normal flex items-center gap-1 text-error"
+										>
 											<IconWarning class="size-3" />
 											{getFormError('registrationNumber')}
 										</span>
 									</p>
 								{:else}
 									<p class="label">
-										<span class="label-text-alt text-base-content/50">
+										<span class="label-text-alt whitespace-normal text-base-content/50">
 											The official number from your charity registry
 										</span>
 									</p>
@@ -784,7 +830,7 @@
 							<div class="form-control">
 								<label class="label" for="contactEmail">
 									<span class="label-text font-medium">Verification Contact Email</span>
-									<span class="label-text-alt text-error">Required</span>
+									<span class="label-text-alt whitespace-normal text-error">Required</span>
 								</label>
 								<label
 									class="input-bordered input flex w-full items-center gap-2"
@@ -808,14 +854,16 @@
 								</label>
 								{#if getFormError('contactEmail')}
 									<p class="label">
-										<span class="label-text-alt flex items-center gap-1 text-error">
+										<span
+											class="label-text-alt whitespace-normal flex items-center gap-1 text-error"
+										>
 											<IconWarning class="size-3" />
 											{getFormError('contactEmail')}
 										</span>
 									</p>
 								{:else}
 									<p class="label">
-										<span class="label-text-alt text-base-content/50">
+										<span class="label-text-alt whitespace-normal text-base-content/50">
 											Where our team can reach you about your verification
 										</span>
 									</p>
@@ -830,7 +878,7 @@
 						<div class="form-control">
 							<label class="label" for="paymentMethod">
 								<span class="label-text font-medium">Payment Method</span>
-								<span class="label-text-alt text-error">Required</span>
+								<span class="label-text-alt whitespace-normal text-error">Required</span>
 							</label>
 							<select
 								id="paymentMethod"
@@ -857,7 +905,7 @@
 							</select>
 							{#if getFormError('paymentMethod')}
 								<p class="label">
-									<span class="label-text-alt flex items-center gap-1 text-error">
+									<span class="label-text-alt whitespace-normal flex items-center gap-1 text-error">
 										<IconWarning class="size-3" />
 										{getFormError('paymentMethod')}
 									</span>
@@ -870,7 +918,7 @@
 							<div class="form-control">
 								<label class="label" for="ibanNumber">
 									<span class="label-text font-medium">IBAN Number</span>
-									<span class="label-text-alt text-error">Required</span>
+									<span class="label-text-alt whitespace-normal text-error">Required</span>
 								</label>
 								<input
 									id="ibanNumber"
@@ -889,14 +937,16 @@
 								/>
 								{#if getFormError('ibanNumber')}
 									<p class="label">
-										<span class="label-text-alt flex items-center gap-1 text-error">
+										<span
+											class="label-text-alt whitespace-normal flex items-center gap-1 text-error"
+										>
 											<IconWarning class="size-3" />
 											{getFormError('ibanNumber')}
 										</span>
 									</p>
 								{:else}
 									<p class="label">
-										<span class="label-text-alt text-base-content/50">
+										<span class="label-text-alt whitespace-normal text-base-content/50">
 											International Bank Account Number for {needsProfile ? 'receiving' : 'making'} payments
 										</span>
 									</p>
@@ -909,7 +959,7 @@
 							<div class="form-control">
 								<label class="label" for="tetherAddress">
 									<span class="label-text font-medium">Tether (USDT) Wallet Address</span>
-									<span class="label-text-alt text-error">Required</span>
+									<span class="label-text-alt whitespace-normal text-error">Required</span>
 								</label>
 								<input
 									id="tetherAddress"
@@ -928,14 +978,16 @@
 								/>
 								{#if getFormError('tetherAddress')}
 									<p class="label">
-										<span class="label-text-alt flex items-center gap-1 text-error">
+										<span
+											class="label-text-alt whitespace-normal flex items-center gap-1 text-error"
+										>
 											<IconWarning class="size-3" />
 											{getFormError('tetherAddress')}
 										</span>
 									</p>
 								{:else}
 									<p class="label">
-										<span class="label-text-alt text-base-content/50">
+										<span class="label-text-alt whitespace-normal text-base-content/50">
 											ERC-20 USDT address on Ethereum network
 										</span>
 									</p>
@@ -945,46 +997,41 @@
 					</div>
 				</div>
 
-				<!-- Navigation -->
-				<div class="card-body border-t border-base-300 bg-base-200/50 pt-4">
-					<div class="flex items-center justify-between gap-4">
-						<button
-							type="button"
-							class="btn gap-2 btn-ghost"
-							onclick={goBack}
-							disabled={$submitting}
+				<!-- Navigation: stays within reach while a long step scrolls -->
+				<div
+					class="sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-3 border-t border-base-300 bg-base-100/95 px-4 py-3 backdrop-blur sm:px-6"
+				>
+					<Button
+						type="button"
+						variant="ghost"
+						icon={IconArrowLeft}
+						onclick={goBack}
+						disabled={$submitting}
+					>
+						Back
+					</Button>
+					{#if currentStep === 'payment'}
+						<Button
+							type="submit"
+							icon={IconCloudArrowUp}
+							loading={$submitting}
+							loadingLabel="Setting up..."
+							disabled={!canSubmit()}
 						>
-							<IconArrowLeft class="size-5" />
-							Back
-						</button>
-						{#if currentStep === 'payment'}
-							<button
-								type="submit"
-								class="btn gap-2 btn-primary"
-								disabled={!canSubmit() || $submitting}
-							>
-								{#if $submitting}
-									<span class="loading loading-sm loading-spinner"></span>
-									Setting up...
-								{:else}
-									<IconCloudArrowUp class="size-5" />
-									Complete Setup
-								{/if}
-							</button>
-						{:else}
-							<button
-								type="button"
-								class="btn gap-2 btn-primary"
-								disabled={currentStep === 'verification'
-									? !canProceedVerification()
-									: !canProceedProfile()}
-								onclick={goNext}
-							>
-								Continue
-								<IconArrowRight class="size-5" />
-							</button>
-						{/if}
-					</div>
+							Complete setup
+						</Button>
+					{:else}
+						<Button
+							type="button"
+							iconRight={IconArrowRight}
+							disabled={currentStep === 'verification'
+								? !canProceedVerification()
+								: !canProceedProfile()}
+							onclick={goNext}
+						>
+							Continue
+						</Button>
+					{/if}
 				</div>
 			</form>
 		</div>

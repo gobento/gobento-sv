@@ -7,6 +7,7 @@ All notable changes to GoBento are documented in this file. The format is based 
 
 ### Added
 
+- Onboarding feels friendlier: a welcome hero with the bento mark, a "two minutes" promise and the three reasons to join; a progress stepper with step names that you can step back through; and a sticky footer that keeps Back and Continue within reach while a long step scrolls.
 - Businesses can now edit an existing offer - name, description, photo, price, quantity, location, pickup window and whether it is active - from the offers list or the offer page. Lowering the quantity below the bags already reserved is refused.
 - Discover can sort offers (price, biggest discount, closest), cap the price and hide everything sold out or past its pickup window. The choice lives in the URL, so a filtered view can be shared and reloaded.
 - Stale things now close themselves every day: offers past their last day are paused, unclaimed reservations whose pickup window ended are released (which frees their bags for others), pending friend invites expire and abandoned payment intents are marked failed.
@@ -47,6 +48,7 @@ All notable changes to GoBento are documented in this file. The format is based 
 
 ### Fixed
 
+- Onboarding started every account on the charity form, with the charity steps and fields; it now begins on your own account kind, and long field hints wrap instead of pushing the page sideways on small phones.
 - Lint findings across the auth pages, location page and Telegram login widget.
 - PWA types no longer reference the removed `vite-plugin-pwa` package.
 

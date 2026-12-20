@@ -17,8 +17,12 @@ import { randomUUID } from 'crypto';
 import { welcomeSchema } from './schema';
 import { uploadImageWithPreset } from '#lib/server/backblaze.js';
 
-export const load: PageServerLoad = async () => {
-	const form = await superValidate(valibot(welcomeSchema));
+export const load: PageServerLoad = async ({ locals }) => {
+	// Start from the account's own kind: an empty union would settle on the
+	// last variant (charity), preselecting the wrong flow and the wrong steps.
+	const current = locals.account?.accountType;
+	const accountType = current === 'business' || current === 'charity' ? current : 'user';
+	const form = await superValidate({ accountType }, valibot(welcomeSchema));
 	return {
 		form
 	};
