@@ -271,6 +271,38 @@ export const offerWaitlist = pgTable(
 	})
 );
 
+// Reviews of a collected bag: one per reservation, written by its collector.
+// The author's display name is snapshotted so public pages never show emails.
+export const offerReviews = pgTable(
+	'offer_reviews',
+	{
+		id: text('id').primaryKey(),
+		reservationId: text('reservation_id')
+			.notNull()
+			.references(() => reservations.id, { onDelete: 'cascade' })
+			.unique(),
+		offerId: text('offer_id')
+			.notNull()
+			.references(() => businessOffers.id, { onDelete: 'cascade' }),
+		businessAccountId: text('business_account_id')
+			.notNull()
+			.references(() => accounts.id, { onDelete: 'cascade' }),
+		userAccountId: text('user_account_id')
+			.notNull()
+			.references(() => accounts.id, { onDelete: 'cascade' }),
+		authorName: text('author_name').notNull(),
+		/** 1..5 stars. */
+		rating: integer('rating').notNull(),
+		comment: text('comment'),
+		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
+	},
+	(table) => ({
+		offer: index('offer_reviews_offer_idx').on(table.offerId),
+		business: index('offer_reviews_business_idx').on(table.businessAccountId),
+		userAccount: index('offer_reviews_user_idx').on(table.userAccountId)
+	})
+);
+
 // Charity-specific data
 export const charityProfiles = pgTable(
 	'charity_profiles',

@@ -21,6 +21,8 @@
 	import IconTimerOff from '~icons/fluent/timer-off-24-regular';
 	import IconSearch from '~icons/fluent/search-24-regular';
 	import IconNote from '~icons/fluent/note-24-regular';
+	import IconStar from '~icons/fluent/star-24-filled';
+	import IconStarEmpty from '~icons/fluent/star-24-regular';
 
 	import Button from '#lib/components/ui/Button.svelte';
 	import IconTile from '#lib/components/ui/IconTile.svelte';
@@ -46,11 +48,12 @@
 	} from '#lib/client/schedulePickupNotifications.js';
 	import { RESERVATION_STATUS } from '#lib/statuses.js';
 	import { formatPrice } from '#lib/util.js';
+	import StarRating from '#lib/components/offers/StarRating.svelte';
 
 	import CollectFoodModal from './CollectFoodModal.svelte';
 	import CreateInviteModal from './CreateInviteModal.svelte';
 
-	let { data } = $props();
+	let { data, form } = $props();
 
 	let showInviteModal = $state(false);
 	let showCollectModal = $state(false);
@@ -61,6 +64,9 @@
 	let confetti = $state(false);
 	let canAskForReminder = $state(false);
 	let now = $state(Date.now());
+	let reviewStars = $state(0);
+	const reviewResult = $derived(form && 'review' in form ? form.review : null);
+	const reviewError = $derived(reviewResult && 'error' in reviewResult ? reviewResult.error : null);
 
 	const reservation = $derived(data.reservation);
 	const isActive = $derived(reservation.status === 'active');
@@ -658,6 +664,73 @@
 				>
 					Download PDF
 				</Button>
+			</form>
+		</section>
+	{/if}
+
+	{#if data.review}
+		<section class="surface p-4 ps-5" aria-labelledby="your-review-title">
+			<div class="flex items-center gap-3">
+				<IconTile icon={IconStar} tone="warning" />
+				<div>
+					<h2 id="your-review-title" class="font-extrabold">Your review</h2>
+					<p class="text-sm text-base-content/60">Thanks for helping the next customer.</p>
+				</div>
+			</div>
+			<div class="mt-3"><StarRating rating={data.review.rating} showValue /></div>
+			{#if data.review.comment}
+				<p class="mt-1 text-sm text-base-content/75">{data.review.comment}</p>
+			{/if}
+		</section>
+	{:else if data.canReview}
+		<section class="surface p-4 ps-5" aria-labelledby="review-title">
+			<h2 id="review-title" class="font-extrabold">How was your bag?</h2>
+			<p class="text-sm text-base-content/60">
+				Your rating helps other people decide and the shop improve.
+			</p>
+			<form
+				method="POST"
+				action="?/submitReview"
+				use:enhance={() => {
+					return async ({ result, update }) => {
+						if (result.type === 'success') toast.success('Thanks for the review!');
+						await update();
+					};
+				}}
+				class="mt-3 space-y-3"
+			>
+				<div class="flex items-center gap-1" role="radiogroup" aria-label="Rating">
+					{#each [1, 2, 3, 4, 5] as star (star)}
+						<button
+							type="button"
+							role="radio"
+							aria-checked={reviewStars === star}
+							aria-label="{star} star{star === 1 ? '' : 's'}"
+							class="rounded-full p-1 transition-transform hover:scale-110 active:scale-95"
+							onclick={() => (reviewStars = star)}
+						>
+							{#if star <= reviewStars}
+								<IconStar class="size-8 text-warning" />
+							{:else}
+								<IconStarEmpty class="size-8 text-base-content/30" />
+							{/if}
+						</button>
+					{/each}
+					<span class="ms-2 text-sm font-bold text-base-content/60">
+						{reviewStars > 0 ? `${reviewStars} / 5` : 'Tap to rate'}
+					</span>
+				</div>
+				<input type="hidden" name="rating" value={reviewStars} />
+				<textarea
+					name="comment"
+					class="textarea w-full"
+					maxlength="500"
+					rows="3"
+					placeholder="What did you get, and how was the pickup? (optional)"></textarea>
+				{#if reviewError}
+					<p class="text-sm font-semibold text-error" role="alert">{reviewError}</p>
+				{/if}
+				<Button type="submit" variant="primary" disabled={reviewStars === 0}>Post review</Button>
 			</form>
 		</section>
 	{/if}

@@ -16,6 +16,7 @@
 	import OptimizedLogoImage from '#lib/components/images/OptimizedLogoImage.svelte';
 	import LocationCard from '#lib/components/maps/LocationCard.svelte';
 	import ComplaintModal from '#lib/components/complaints/ComplaintModal.svelte';
+	import StarRating from '#lib/components/offers/StarRating.svelte';
 	import { formatPrice } from '#lib/util.js';
 	import { SvelteDate } from 'svelte/reactivity';
 
@@ -196,6 +197,26 @@
 		{data.offer.name}
 	</h1>
 
+	{#if data.rating.count > 0 || data.businessRating.count > 0}
+		<div class="flex flex-wrap items-center gap-x-5 gap-y-1 px-4 pt-2 text-sm sm:px-6">
+			{#if data.rating.count > 0}
+				<span class="flex items-center gap-2">
+					<StarRating rating={data.rating.average} showValue count={data.rating.count} />
+					<span class="text-base-content/60">this bag</span>
+				</span>
+			{/if}
+			{#if data.businessRating.count > 0}
+				<span class="flex items-center gap-2">
+					<StarRating rating={data.businessRating.average} size="sm" />
+					<span class="text-base-content/60">
+						{data.businessRating.average.toFixed(1)} from {data.businessRating.count}
+						{data.businessRating.count === 1 ? 'bag' : 'bags'} at {data.business.name}
+					</span>
+				</span>
+			{/if}
+		</div>
+	{/if}
+
 	<div class="px-4 sm:px-6">
 		<PriceDisplay
 			originalValue={data.offer.displayOriginalValue}
@@ -250,6 +271,33 @@
 			onDelete={handleDelete}
 		/>
 	</div>
+
+	{#if data.reviews.length > 0}
+		<section class="px-4 pt-6 sm:px-6" aria-labelledby="reviews-title">
+			<h2 id="reviews-title" class="text-lg font-extrabold">What people said</h2>
+			<ul class="mt-3 space-y-3">
+				{#each data.reviews as review (review.id)}
+					<li class="surface p-4">
+						<div class="flex flex-wrap items-center justify-between gap-2">
+							<span class="flex items-center gap-2">
+								<StarRating rating={review.rating} size="sm" />
+								<span class="text-sm font-bold">{review.authorName}</span>
+							</span>
+							<span class="text-xs text-base-content/50">
+								{new Date(review.createdAt).toLocaleDateString()}
+							</span>
+						</div>
+						{#if review.comment}
+							<p class="mt-2 text-sm text-base-content/75">{review.comment}</p>
+						{/if}
+					</li>
+				{/each}
+			</ul>
+			<p class="mt-2 text-xs text-base-content/50">
+				Only people who collected a bag here can review it.
+			</p>
+		</section>
+	{/if}
 
 	{#if data.isUser}
 		<div class="px-4 pt-6 pb-2 sm:px-6">

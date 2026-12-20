@@ -14,7 +14,7 @@ Gap analysis against the current codebase (verified 2026-11-14). Grouped by prio
 
 - [ ] **Text search + richer filters on discover.** Search box only geocodes addresses (Nominatim). Add name/description search, price range, distance radius, dietary/allergen filters, pagination/infinite scroll (currently loads every active offer). (`src/routes/(dock)/discover/+page.server.ts`)
 - [ ] **Allergens & dietary tags.** No data model at all. Add `offer_allergens` / `offer_dietary_tags` (vegan, vegetarian, gluten-free, nuts…) + user dietary preferences in `userProfiles` used for filtering. Migration + `offers/new` form.
-- [ ] **Ratings & reviews.** Nothing exists. Add `business_reviews` (rating + text, only users with a completed reservation can review), show avg on offer/location pages, moderation queue.
+- [ ] **Ratings & reviews.** Offer reviews exist (`offer_reviews`, `src/lib/server/reviews.ts`): one per collected reservation, with stars and a comment, shown on the offer page. Still missing: reviews on business/location pages, business replies and a moderation queue for abusive comments.
 - [ ] **Pickup reminders & lifecycle notifications.** Reservation confirmed, pickup reminder, "offer about to expire", sold out, refund issued — none exist. Extend `src/lib/server/notifications.ts` + client scheduler (`src/lib/client/notificationScheduler.ts`).
 - [ ] **Transactional emails.** `src/lib/server/mail/sendMailWithAttachments.ts` is unused. Send booking confirmation, pickup reminder, refund, verification result (approve/reject), payout summary.
 - [ ] **Business alerts.** Notify business on new reservation, cancellation, complaint, payout sent, offer about to sell out.

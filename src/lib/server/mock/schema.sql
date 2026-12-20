@@ -170,6 +170,19 @@ CREATE TABLE "notification_log" (
 	"status" text NOT NULL
 );
 
+CREATE TABLE "offer_reviews" (
+	"id" text PRIMARY KEY NOT NULL,
+	"reservation_id" text NOT NULL,
+	"offer_id" text NOT NULL,
+	"business_account_id" text NOT NULL,
+	"user_account_id" text NOT NULL,
+	"author_name" text NOT NULL,
+	"rating" integer NOT NULL,
+	"comment" text,
+	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
+	CONSTRAINT "offer_reviews_reservation_id_unique" UNIQUE("reservation_id")
+);
+
 CREATE TABLE "offer_waitlist" (
 	"id" text PRIMARY KEY NOT NULL,
 	"offer_id" text NOT NULL,
@@ -397,6 +410,10 @@ ALTER TABLE "files" ADD CONSTRAINT "files_uploaded_by_accounts_id_fk" FOREIGN KE
 ALTER TABLE "monthly_settlements" ADD CONSTRAINT "monthly_settlements_business_account_id_accounts_id_fk" FOREIGN KEY ("business_account_id") REFERENCES "public"."accounts"("id") ON DELETE cascade ON UPDATE no action;
 ALTER TABLE "notification_log" ADD CONSTRAINT "notification_log_account_id_accounts_id_fk" FOREIGN KEY ("account_id") REFERENCES "public"."accounts"("id") ON DELETE cascade ON UPDATE no action;
 ALTER TABLE "notification_log" ADD CONSTRAINT "notification_log_offer_id_business_offers_id_fk" FOREIGN KEY ("offer_id") REFERENCES "public"."business_offers"("id") ON DELETE cascade ON UPDATE no action;
+ALTER TABLE "offer_reviews" ADD CONSTRAINT "offer_reviews_reservation_id_reservations_id_fk" FOREIGN KEY ("reservation_id") REFERENCES "public"."reservations"("id") ON DELETE cascade ON UPDATE no action;
+ALTER TABLE "offer_reviews" ADD CONSTRAINT "offer_reviews_offer_id_business_offers_id_fk" FOREIGN KEY ("offer_id") REFERENCES "public"."business_offers"("id") ON DELETE cascade ON UPDATE no action;
+ALTER TABLE "offer_reviews" ADD CONSTRAINT "offer_reviews_business_account_id_accounts_id_fk" FOREIGN KEY ("business_account_id") REFERENCES "public"."accounts"("id") ON DELETE cascade ON UPDATE no action;
+ALTER TABLE "offer_reviews" ADD CONSTRAINT "offer_reviews_user_account_id_accounts_id_fk" FOREIGN KEY ("user_account_id") REFERENCES "public"."accounts"("id") ON DELETE cascade ON UPDATE no action;
 ALTER TABLE "offer_waitlist" ADD CONSTRAINT "offer_waitlist_offer_id_business_offers_id_fk" FOREIGN KEY ("offer_id") REFERENCES "public"."business_offers"("id") ON DELETE cascade ON UPDATE no action;
 ALTER TABLE "offer_waitlist" ADD CONSTRAINT "offer_waitlist_account_id_accounts_id_fk" FOREIGN KEY ("account_id") REFERENCES "public"."accounts"("id") ON DELETE cascade ON UPDATE no action;
 ALTER TABLE "payment_attempts" ADD CONSTRAINT "payment_attempts_payment_id_payments_id_fk" FOREIGN KEY ("payment_id") REFERENCES "public"."payments"("id") ON DELETE set null ON UPDATE no action;
@@ -442,6 +459,9 @@ CREATE INDEX "complaints_business_idx" ON "complaints" USING btree ("business_ac
 CREATE INDEX "employees_employer_idx" ON "employees" USING btree ("employer_account_id");
 CREATE INDEX "favorite_locations_location_idx" ON "favorite_locations" USING btree ("location_id");
 CREATE INDEX "monthly_settlements_business_idx" ON "monthly_settlements" USING btree ("business_account_id");
+CREATE INDEX "offer_reviews_offer_idx" ON "offer_reviews" USING btree ("offer_id");
+CREATE INDEX "offer_reviews_business_idx" ON "offer_reviews" USING btree ("business_account_id");
+CREATE INDEX "offer_reviews_user_idx" ON "offer_reviews" USING btree ("user_account_id");
 CREATE UNIQUE INDEX "offer_waitlist_offer_account_idx" ON "offer_waitlist" USING btree ("offer_id","account_id");
 CREATE INDEX "offer_waitlist_account_idx" ON "offer_waitlist" USING btree ("account_id");
 CREATE INDEX "payments_reservation_idx" ON "payments" USING btree ("reservation_id");

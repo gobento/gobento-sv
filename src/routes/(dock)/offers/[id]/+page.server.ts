@@ -21,6 +21,7 @@ import * as v from 'valibot';
 import { complaintSchema, COMPLAINT_CATEGORY_LABELS } from '#lib/complaints.js';
 import { notifyComplaint } from '#lib/server/notifications.js';
 import { isOnWaitlist, joinWaitlist, leaveWaitlist, waitlistCount } from '#lib/server/waitlist.js';
+import { ratingForBusiness, ratingForOffer, recentReviewsForOffer } from '#lib/server/reviews.js';
 
 export const load: PageServerLoad = async ({ params, locals }) => {
 	const account = locals.account!;
@@ -102,6 +103,13 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 		locationImage ? getSignedDownloadUrl(locationImage.key) : null
 	]);
 
+	// What customers said about this bag (and this shop) after collecting one.
+	const [rating, businessRating, reviews] = await Promise.all([
+		ratingForOffer(offer.id),
+		ratingForBusiness(offer.businessAccountId),
+		recentReviewsForOffer(offer.id)
+	]);
+
 	const result = {
 		offer: {
 			...offer,
@@ -136,6 +144,9 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 		isUser,
 		isCharity,
 		waitlist: { joined: onWaitlist, count: waiting },
+		rating,
+		businessRating,
+		reviews,
 
 		isReserved: activeReservationCount >= offer.quantity,
 		userReservation: userReservation

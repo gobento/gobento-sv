@@ -699,6 +699,89 @@ export async function seedMockDatabase(db: Database, now = new Date()): Promise<
 		}
 	]);
 
+	// --- Reviews ------------------------------------------------------------
+	// A few collected bags have been rated, so offer pages show stars and
+	// comments from the first visit to the demo.
+	await db.insert(t.offerReviews).values([
+		{
+			id: 'review-bento',
+			reservationId: 'res-user-0',
+			offerId: 'offer-bento',
+			businessAccountId: 'biz-sakura',
+			userAccountId: DEMO_ACCOUNTS.user,
+			authorName: 'Demo User',
+			rating: 5,
+			comment: 'Generous box, still warm, and the pickled ginger was a lovely surprise.',
+			createdAt: at(-9 * DAY)
+		},
+		{
+			id: 'review-veggie',
+			reservationId: 'res-user-1',
+			offerId: 'offer-veggie',
+			businessAccountId: 'biz-korb',
+			userAccountId: DEMO_ACCOUNTS.user,
+			authorName: 'Demo User',
+			rating: 4,
+			comment: 'Great produce, though one bag was mostly root vegetables. Friendly pickup.',
+			createdAt: at(-7 * DAY)
+		},
+		{
+			id: 'review-pizza',
+			reservationId: 'res-user-2',
+			offerId: 'offer-pizza',
+			businessAccountId: 'biz-forno',
+			userAccountId: DEMO_ACCOUNTS.user,
+			authorName: 'Demo User',
+			rating: 5,
+			comment: 'Two whole slices and a garlic bread. Best value in the neighbourhood.',
+			createdAt: at(-5 * DAY)
+		},
+		{
+			id: 'review-breakfast',
+			reservationId: 'res-user-3',
+			offerId: 'offer-breakfast',
+			businessAccountId: 'biz-lindenhof',
+			userAccountId: DEMO_ACCOUNTS.user,
+			authorName: 'Demo User',
+			rating: 3,
+			comment: 'Fine pastries, but the window was crowded and the bag felt small for the price.',
+			createdAt: at(-4 * DAY)
+		},
+		{
+			id: 'review-fruit',
+			reservationId: 'res-user-4',
+			offerId: 'offer-fruit',
+			businessAccountId: 'biz-korb',
+			userAccountId: DEMO_ACCOUNTS.user,
+			authorName: 'Demo User',
+			rating: 4,
+			comment: 'A full crate of ripe fruit. Eat it fast, it is properly ripe.',
+			createdAt: at(-3 * DAY)
+		},
+		{
+			id: 'review-pastry-lena',
+			reservationId: 'res-hist-1-0',
+			offerId: 'offer-pastry-bag',
+			businessAccountId: B,
+			userAccountId: 'user-lena',
+			authorName: 'Lena Hoffmann',
+			rating: 5,
+			comment: 'The croissants were still crisp. I will be back for the next batch.',
+			createdAt: at(-2 * DAY)
+		},
+		{
+			id: 'review-pastry-omid',
+			reservationId: 'res-hist-2-1',
+			offerId: 'offer-pastry-bag',
+			businessAccountId: B,
+			userAccountId: 'user-omid',
+			authorName: 'Omid Rahimi',
+			rating: 4,
+			comment: 'Good bag, plenty of bread. Pickup was quick and the staff were kind.',
+			createdAt: at(-1 * DAY)
+		}
+	]);
+
 	// --- Settlements --------------------------------------------------------
 	const lastMonth = new Date(now.getFullYear(), now.getMonth() - 1, 1);
 	const monthKey = (date: Date) =>

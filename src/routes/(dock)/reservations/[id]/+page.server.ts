@@ -16,6 +16,11 @@ import { randomBytes } from 'crypto';
 import { getSignedDownloadUrl } from '#lib/server/backblaze.js';
 import { priceWithMargin } from '#lib/server/payments/currency.js';
 import { getReservationReceipt } from '#lib/server/pdf/getReservationReceipt.js';
+import {
+	canReviewReservation,
+	createOfferReview,
+	reviewForReservation
+} from '#lib/server/reviews.js';
 
 export const load: PageServerLoad = async ({ params, locals, url }) => {
 	const account = locals.account!;
@@ -175,6 +180,14 @@ export const load: PageServerLoad = async ({ params, locals, url }) => {
 	// Only the owner manages the invite; everyone else just learns whether one is out.
 	const activeInvite = invites.find((inv) => inv.status === 'accepted' || inv.status === 'pending');
 
+	// The collector can rate the bag once it is collected - and only once.
+	const [canReview, existingReview] = isOwner
+		? await Promise.all([
+				canReviewReservation(reservationId, account.id),
+				reviewForReservation(reservationId)
+			])
+		: [false, null];
+
 	return {
 		serverNow: Date.now(),
 		reservation: {
@@ -200,11 +213,27 @@ export const load: PageServerLoad = async ({ params, locals, url }) => {
 		canCollect,
 		canDownloadReceipt: isOwner && !isCharity,
 		hasPendingInvite: !!pendingInviteForUser,
-		ownLinkOpened
+		ownLinkOpened,
+		canReview,
+		review: existingReview
 	};
 };
 
 export const actions: Actions = {
+	/** Rate a collected bag; the service re-checks ownership and pickup state. */
+	submitReview: async ({ params, locals, request }) => {
+		const account = locals.account!;
+		const form = await request.formData();
+		const result = await createOfferReview({
+			reservationId: params.id,
+			accountId: account.id,
+			rating: Number(form.get('rating')),
+			comment: String(form.get('comment') ?? '')
+		});
+		if (!result.ok) return fail(400, { review: { error: result.error } });
+		return { review: { success: true } };
+	},
+
 	downloadReceipt: async ({ params, locals }) => {
 		const session = locals.session;
 		if (!session) {
