@@ -4,7 +4,8 @@ import {
 	businessOffers,
 	businessLocations,
 	businessProfiles,
-	files
+	files,
+	offerReviews
 } from '#lib/server/schema.js';
 import { eq, and, desc, inArray } from 'drizzle-orm';
 import { priceWithMargin } from '#lib/server/payments/currency.js';
@@ -33,13 +34,16 @@ export const load: PageServerLoad = async ({ locals }) => {
 			locationName: businessLocations.name,
 			city: businessLocations.city,
 			businessName: businessProfiles.name,
-			logoKey: files.key
+			logoKey: files.key,
+			// One review per reservation at most; its id marks the order reviewed.
+			reviewId: offerReviews.id
 		})
 		.from(reservations)
 		.innerJoin(businessOffers, eq(reservations.offerId, businessOffers.id))
 		.leftJoin(businessLocations, eq(businessOffers.locationId, businessLocations.id))
 		.innerJoin(businessProfiles, eq(businessOffers.businessAccountId, businessProfiles.accountId))
 		.leftJoin(files, eq(businessProfiles.profilePictureId, files.id))
+		.leftJoin(offerReviews, eq(offerReviews.reservationId, reservations.id))
 		.where(eq(reservations.userAccountId, account.id))
 		.orderBy(desc(reservations.pickupFrom));
 
@@ -67,13 +71,14 @@ export const load: PageServerLoad = async ({ locals }) => {
 	return {
 		isCharity,
 		reservations: rows.map((row) => {
-			const { logoKey, price, ...rest } = row;
+			const { logoKey, price, reviewId, ...rest } = row;
 			return {
 				...rest,
 				status: isExpired(row) ? 'expired' : row.status,
 				// Charities reserve donated bags; only customers pay.
 				price: isCharity ? null : priceWithMargin(price),
-				logoUrl: logoKey ? (logoUrls.get(logoKey) ?? null) : null
+				logoUrl: logoKey ? (logoUrls.get(logoKey) ?? null) : null,
+				reviewed: reviewId !== null
 			};
 		})
 	};

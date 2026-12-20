@@ -18,6 +18,8 @@
 	import { receiptSubmit } from '#lib/components/reservations/receipt.js';
 	import { RESERVATION_STATUS } from '#lib/statuses.js';
 	import { formatPrice } from '#lib/util.js';
+	import { formatMonthYear } from '#lib/dates.js';
+	import IconStar from '~icons/fluent/star-24-filled';
 
 	let { data } = $props();
 
@@ -81,6 +83,11 @@
 			count: data.reservations.filter((r) => r.status === 'expired').length
 		}
 	]);
+
+	/** Same month bucket, for the separators in the past list. */
+	function monthKey(reservation: (typeof data.reservations)[number]): string {
+		return `${reservation.pickupFrom.getFullYear()}-${reservation.pickupFrom.getMonth()}`;
+	}
 
 	/** "Open now", "in 2 h 10 min" or "in 3 days" for the spotlight badge. */
 	function countdown(from: Date, until: Date): string {
@@ -225,6 +232,15 @@
 			{:else}
 				<ul class="grid grid-cols-1 gap-3 lg:grid-cols-2">
 					{#each shown as reservation, i (reservation.id)}
+						{#if view === 'past' && (i === 0 || monthKey(shown[i - 1]) !== monthKey(reservation))}
+							<li class="col-span-full mt-4 first:mt-0">
+								<h2
+									class="px-1 text-xs font-extrabold tracking-wider text-base-content/50 uppercase"
+								>
+									{formatMonthYear(reservation.pickupFrom)}
+								</h2>
+							</li>
+						{/if}
 						{@const ready =
 							reservation.status === 'active' &&
 							pickupPhase(reservation.pickupFrom, reservation.pickupUntil, now) === 'open'}
@@ -269,10 +285,18 @@
 							<div
 								class="flex min-h-12 items-center justify-between gap-2 border-t border-base-300/70 py-1 ps-4 pe-2"
 							>
-								<span class="tabular font-extrabold">
-									{reservation.price === null
-										? 'Donation'
-										: formatPrice(reservation.price, reservation.currency)}
+								<span class="flex items-center gap-2">
+									<span class="tabular font-extrabold">
+										{reservation.price === null
+											? 'Donation'
+											: formatPrice(reservation.price, reservation.currency)}
+									</span>
+									{#if (reservation.status === 'completed' || reservation.status === 'claimed') && !reservation.reviewed}
+										<span class="badge gap-1 badge-sm badge-primary">
+											<IconStar class="size-3" />
+											Rate
+										</span>
+									{/if}
 								</span>
 								<div class="flex items-center">
 									{#if !data.isCharity}

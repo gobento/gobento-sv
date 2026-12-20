@@ -16,6 +16,7 @@ All notable changes to GoBento are documented in this file. The format is based 
 - Locations can now keep opening hours: a day-by-day editor in the create and edit forms, an "open now" badge and the full week on the location page.
 - Payments can be exported as CSV: every settlement with what was owed and paid, or the individual payments of one month, ready for a tax advisor.
 - Managing offers is quicker: pause or activate every offer at once (expired ones stay paused), each action confirms with a toast, and a card now says how many bags are really left - or that it is sold out.
+- The Orders list groups past orders by month and marks collected bags you have not rated yet with a Rate badge.
 - A performance card on Analytics: businesses see their own page requests, error rate,
   server response time and the browser metrics collected from their pages.
 - Pay for an order with Telegram Stars, right from the checkout.
