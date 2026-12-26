@@ -13,7 +13,7 @@
 		"build": "bun --smol x vite build",
 		"preview": "bun --smol x vite preview",
 		"prepare": "bun --smol x svelte-kit sync || echo ''",
-		"check": "bun --smol x svelte-kit sync && bun --smol x svelte-check --tsconfig ./tsconfig.json && tsc -p tsconfig.service-worker.json",
+		"check": "bun --smol x svelte-kit sync && bun --smol x svelte-check --incremental --tsconfig ./tsconfig.json && tsc -p tsconfig.service-worker.json",
 		"check:watch": "bun --smol x svelte-kit sync && bun --smol x svelte-check --tsconfig ./tsconfig.json --watch",
 		"test": "bun --smol x vitest run",
 		"test:e2e": "bun --smol x playwright test",
