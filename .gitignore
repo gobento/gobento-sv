@@ -33,3 +33,6 @@ vite.config.ts.timestamp-*
 .theia
 
 /ntfy/cache
+
+# Test coverage
+/coverage
