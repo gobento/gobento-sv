@@ -17,7 +17,7 @@ export default defineConfig({
 				// for a list. If your environment is not supported or you settled on a
 				// specific environment, switch out the adapter.
 				adapter: process.env.VERCEL
-					? adapterVercel({ runtime: 'bun1.x' })
+					? adapterVercel()
 					: adapterBun({ buildOptions: { compile: { aot: true } } }),
 				// Look for a new deploy every 5 minutes (plus on focus and on responses).
 				version: { pollInterval: 5 * 60 * 1000 }
