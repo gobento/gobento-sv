@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { motionDuration } from '#lib/motion';
 	import { withSearch } from '#lib/paths.js';
 	import { resolve } from '$app/paths';
 	import { enhance } from '$app/forms';
@@ -205,7 +206,7 @@
 			{#if i > 0}
 				<span class="pt-2.5 text-2xl font-extrabold opacity-30" aria-hidden="true">:</span>
 			{/if}
-			<div class="w-16">
+			<div class="w-14 sm:w-16">
 				<div
 					class="rounded-2xl bg-base-100 py-2.5 text-3xl leading-none font-extrabold shadow-soft"
 				>
@@ -245,7 +246,7 @@
 	{#if data.ownLinkOpened}
 		<section class="surface animate-rise-in p-5 text-center">
 			<IconTile icon={IconPeople} tone="secondary" size="xl" class="mx-auto" />
-			<h1 class="mt-4 text-2xl font-extrabold tracking-tight">This is your own invite link</h1>
+			<h2 class="mt-4 text-2xl font-extrabold tracking-tight">This is your own invite link</h2>
 			<p class="mt-1 text-base-content/70">
 				{#if data.ownLinkOpened.accepted}
 					A friend accepted it, so they hold the pickup code right now. Take the bag back to collect
@@ -283,7 +284,7 @@
 	{#if data.hasPendingInvite}
 		<section class="surface animate-rise-in p-5 text-center">
 			<IconTile icon={IconPersonAdd} size="xl" class="mx-auto animate-float" />
-			<h1 class="mt-4 text-2xl font-extrabold tracking-tight">You have been invited</h1>
+			<h2 class="mt-4 text-2xl font-extrabold tracking-tight">You have been invited</h2>
 			<p class="mt-1 text-base-content/70">
 				A friend would like you to collect this bag for them. It is already paid for.
 			</p>
@@ -524,7 +525,7 @@
 						outline
 						icon={IconDirections}
 					>
-						Directions
+						Directions<span class="sr-only"> (opens in a new tab)</span>
 					</Button>
 					<Button
 						variant="ghost"
@@ -538,7 +539,7 @@
 				{#if showMap}
 					<div
 						class="h-64 overflow-hidden rounded-2xl bg-base-200"
-						transition:slide={{ duration: 250 }}
+						transition:slide={{ duration: motionDuration(250) }}
 					>
 						{#await import('#lib/components/maps/MarkedMap.svelte')}
 							<div class="skeleton-shimmer size-full"></div>

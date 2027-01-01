@@ -31,9 +31,12 @@ export function isOfflineMode(): boolean {
  * third-party REST APIs. When mocking is enabled the request is served by the
  * rest-mock backend; otherwise it is forwarded to the real `fetch`.
  */
-export const mockableFetch: typeof fetch = async (input, init) => {
+export const mockableFetch = (async (
+	input: Parameters<typeof fetch>[0],
+	init: Parameters<typeof fetch>[1]
+) => {
 	if (isMockEnabled()) {
 		return handleMockRequest(new Request(input, init));
 	}
 	return fetch(input, init);
-};
+}) as typeof fetch;

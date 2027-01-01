@@ -122,11 +122,12 @@ export function startTelemetry(route: () => string | null): void {
 	setInterval(flush, FLUSH_INTERVAL_MS);
 
 	addEventListener('error', (event) => {
-		const error = event.error as Error | undefined;
-		reportError(error?.message || event.message || 'Unknown error', error?.stack ?? null);
+		const errorEvent = event as ErrorEvent;
+		const error = errorEvent.error as Error | undefined;
+		reportError(error?.message || errorEvent.message || 'Unknown error', error?.stack ?? null);
 	});
 	addEventListener('unhandledrejection', (event) => {
-		const reason = event.reason as unknown;
+		const reason = (event as PromiseRejectionEvent).reason as unknown;
 		if (reason instanceof Error) reportError(reason.message, reason.stack ?? null);
 		else reportError(`Unhandled rejection: ${String(reason).slice(0, 200)}`, null);
 	});

@@ -153,6 +153,7 @@
 					variant="ghost"
 					size="sm"
 					shape="square"
+					class="min-h-11 min-w-11"
 					icon={IconEdit}
 					aria-label="Edit {offer.name}"
 				/>
@@ -167,6 +168,7 @@
 						variant="ghost"
 						size="sm"
 						shape="square"
+						class="min-h-11 min-w-11"
 						icon={IconCopy}
 						disabled={busyOfferId === offer.id}
 						aria-label="Duplicate {offer.name}"
@@ -176,8 +178,8 @@
 					variant="ghost"
 					size="sm"
 					shape="square"
+					class="min-h-11 min-w-11 text-error"
 					icon={IconDelete}
-					class="text-error"
 					aria-label="Delete offer"
 					onclick={() => requestDelete(offer)}
 				/>

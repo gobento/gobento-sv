@@ -1,5 +1,6 @@
 <!-- Address block with an on-demand map and a directions link. -->
 <script lang="ts">
+	import { motionDuration } from '#lib/motion';
 	import { slide } from 'svelte/transition';
 	import IconMapPin from '~icons/fluent/location-24-regular';
 	import IconMap from '~icons/fluent/map-24-regular';
@@ -59,7 +60,7 @@
 		</div>
 
 		{#if isExpanded}
-			<div id={mapId} class="h-52 w-full sm:h-64" transition:slide={{ duration: 220 }}>
+			<div id={mapId} class="h-52 w-full sm:h-64" transition:slide={{ duration: motionDuration(220) }}>
 				{#await import('./MarkedMap.svelte')}
 					<Skeleton class="size-full rounded-none" />
 				{:then { default: MarkedMap }}
@@ -90,7 +91,7 @@
 				class="flex min-h-12 items-center justify-center gap-2 bg-base-200/60 text-sm font-bold transition-colors hover:bg-base-200 hover:text-primary"
 			>
 				<IconDirections class="size-5" />
-				Directions
+				Directions<span class="sr-only"> (opens in a new tab)</span>
 			</a>
 		</div>
 	</div>

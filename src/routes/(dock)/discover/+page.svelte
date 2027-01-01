@@ -1,5 +1,6 @@
 <!-- src/routes/(dock)/discover/+page.svelte -->
 <script lang="ts">
+	import { motionDuration } from '#lib/motion';
 	import { withSearch } from '#lib/paths.js';
 	import { resolve } from '$app/paths';
 	import type { PageData } from './$types';
@@ -310,7 +311,7 @@
 	<header class="flex items-start justify-between gap-3">
 		<div class="min-w-0">
 			<p class="eyebrow">{greeting}</p>
-			<h1 class="mt-1 text-[1.7rem] leading-tight font-extrabold tracking-tight sm:text-4xl">
+			<h1 class="page-title mt-1">
 				Rescue something <span class="text-primary">tasty</span>
 			</h1>
 		</div>
@@ -354,7 +355,7 @@
 			{#if query}
 				<button
 					type="button"
-					class="-me-1 flex size-8 items-center justify-center rounded-full text-base-content/60 hover:bg-base-200"
+					class="-me-1 flex size-11 items-center justify-center rounded-full text-base-content/60 hover:bg-base-200"
 					aria-label="Clear search"
 					onclick={() => (query = '')}
 				>
@@ -492,7 +493,7 @@
 						<div
 							class="surface pressable relative w-44 animate-rise-in overflow-hidden stagger hover:border-primary/30"
 							style:--i={Math.min(index, 8)}
-							animate:flip={{ duration: 300 }}
+							animate:flip={{ duration: motionDuration(300) }}
 						>
 							<a href={resolve('/(dock)/locations/[id]', { id: place.id })} class="block">
 								<div class="aspect-[4/3] bg-base-200">
@@ -567,7 +568,7 @@
 				<div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
 					{#if filtered.length <= 40}
 						{#each filtered as offer, index (offer.id)}
-							<div class="flex" animate:flip={{ duration: 320 }}>
+							<div class="flex" animate:flip={{ duration: motionDuration(320) }}>
 								{@render offerTile(offer, index)}
 							</div>
 						{/each}

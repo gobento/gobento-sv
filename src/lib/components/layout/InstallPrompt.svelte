@@ -5,6 +5,7 @@
 	weeks after being dismissed.
 -->
 <script lang="ts">
+	import { motionDuration } from '#lib/motion';
 	import { onMount } from 'svelte';
 	import { fly } from 'svelte/transition';
 	import IconDownload from '~icons/fluent/arrow-download-24-filled';
@@ -95,7 +96,7 @@
 		class="fixed inset-x-3 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-[2000] mx-auto max-w-sm md:start-64 md:end-auto md:bottom-6 md:mx-0"
 		role="dialog"
 		aria-labelledby="install-title"
-		transition:fly={{ y: 24, duration: 280 }}
+		transition:fly={{ y: 24, duration: motionDuration(280) }}
 	>
 		<div
 			class="flex items-start gap-3 rounded-2xl border border-base-300/70 bg-base-100 p-4 shadow-lift"
@@ -117,7 +118,7 @@
 						<IconShare class="inline size-4 align-text-bottom" aria-label="Share" />
 						then
 						<span class="font-semibold whitespace-nowrap">
-							<IconAddSquare class="inline size-4 align-text-bottom" />
+							<IconAddSquare class="inline size-4 align-text-bottom" aria-hidden="true" />
 							Add to Home Screen</span
 						>.
 					</p>
@@ -125,7 +126,7 @@
 			</div>
 			<button
 				type="button"
-				class="btn -me-1 -mt-1 btn-circle btn-ghost btn-sm"
+				class="btn -me-1 -mt-1 min-h-11 min-w-11 btn-circle btn-ghost btn-sm"
 				aria-label="Not now"
 				onclick={dismiss}
 			>

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { motionDuration } from '#lib/motion';
 	import { resolve } from '$app/paths';
 	import { goto } from '$app/navigation';
 	import { enhance as enhanceForm } from '$app/forms';
@@ -33,6 +34,37 @@
 	let checkMessage = $state('');
 	// The method picker stays folded away: most people pay with their standard method.
 	let choosing = $state(false);
+
+	// Arrow keys move between payment methods and select them, like a native radio group.
+	function onRadioKeydown(event: KeyboardEvent) {
+		const group = event.currentTarget as HTMLElement;
+		const radios = [
+			...group.querySelectorAll<HTMLButtonElement>('[role="radio"]:not(:disabled)')
+		];
+		const index = radios.indexOf(document.activeElement as HTMLButtonElement);
+		let next: number | null = null;
+		switch (event.key) {
+			case 'ArrowDown':
+			case 'ArrowRight':
+				next = index < 0 ? 0 : (index + 1) % radios.length;
+				break;
+			case 'ArrowUp':
+			case 'ArrowLeft':
+				next = index < 0 ? radios.length - 1 : (index - 1 + radios.length) % radios.length;
+				break;
+			case 'Home':
+				next = 0;
+				break;
+			case 'End':
+				next = radios.length - 1;
+				break;
+		}
+		if (next !== null && radios[next]) {
+			event.preventDefault();
+			radios[next].focus();
+			radios[next].click();
+		}
+	}
 
 	// svelte-ignore state_referenced_locally
 	const {
@@ -198,7 +230,9 @@
 						</p>
 					{/if}
 				</div>
-				<p class="tabular text-3xl leading-none font-extrabold tracking-tight">{total}</p>
+				<p class="tabular min-w-0 truncate text-3xl leading-none font-extrabold tracking-tight">
+					{total}
+				</p>
 			</div>
 		</section>
 
@@ -218,7 +252,7 @@
 						>
 							<selected.icon class="size-6" />
 						</div>
-						<div class="min-w-0 flex-1" in:fly={{ x: 12, duration: 250 }}>
+						<div class="min-w-0 flex-1" in:fly={{ x: 12, duration: motionDuration(250) }}>
 							<p id="method-heading" class="text-xs font-bold text-base-content/55">Paying with</p>
 							<p class="font-bold">{selected.label}</p>
 						</div>
@@ -243,7 +277,8 @@
 						role="radiogroup"
 						aria-labelledby="method-heading"
 						class="space-y-2"
-						transition:slide={{ duration: 220 }}
+						onkeydown={onRadioKeydown}
+						transition:slide={{ duration: motionDuration(220) }}
 					>
 						{#each availableMethods as method (method)}
 							{@const meta = METHODS[method]}
@@ -252,6 +287,7 @@
 								type="button"
 								role="radio"
 								aria-checked={active}
+								tabindex={active ? 0 : -1}
 								onclick={() => {
 									$formData.paymentMethod = method;
 									choosing = false;
@@ -303,7 +339,7 @@
 					target="_blank"
 					rel="noreferrer"
 				>
-					Open the Stars invoice
+					Open the Stars invoice<span class="sr-only"> (opens in a new tab)</span>
 				</a>
 				<form
 					method="POST"
@@ -353,7 +389,7 @@
 						loadingLabel={leaving ? 'Opening payment…' : 'Starting payment…'}
 					>
 						{#key $formData.paymentMethod}
-							<span in:fly={{ y: 8, duration: 220 }}
+							<span in:fly={{ y: 8, duration: motionDuration(220) }}
 								>Pay {total}{$formData.paymentMethod === 'tether'
 									? ' with USDT'
 									: $formData.paymentMethod === 'telegram_stars'
