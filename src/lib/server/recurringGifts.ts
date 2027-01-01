@@ -7,7 +7,6 @@
 import { db } from './db';
 import { recurringGifts, pickupRequests, type RecurringGift } from './schema';
 import { and, eq, lte, isNull } from 'drizzle-orm';
-import { randomUUID } from 'crypto';
 import { formatWindowInZone, nextOccurrence, type GiftSchedule } from '#lib/recurringGifts.js';
 import { notifyAccount } from './notifications';
 import { PUBLIC_APP_URL } from '$app/env/private';
@@ -94,7 +93,7 @@ async function materializeGift(gift: RecurringGift, now: Date, horizon: Date): P
 			const inserted = await db
 				.insert(pickupRequests)
 				.values({
-					id: randomUUID(),
+					id: crypto.randomUUID(),
 					businessAccountId: gift.businessAccountId,
 					charityAccountId: gift.charityAccountId,
 					locationId: gift.locationId,

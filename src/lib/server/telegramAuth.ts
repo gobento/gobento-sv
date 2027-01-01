@@ -5,7 +5,7 @@
  * the hash is HMAC-SHA256 over the sorted `key=value` lines, keyed with the
  * SHA-256 of the bot token. Only Telegram and we know the token.
  */
-import { createHash, createHmac, timingSafeEqual } from 'crypto';
+import { timingSafeEqual } from 'node:crypto';
 
 /** A login older than this is refused, so a leaked callback URL can't be replayed later. */
 export const MAX_LOGIN_AGE_S = 10 * 60;
@@ -24,8 +24,8 @@ export function telegramHash(data: Record<string, string>, botToken: string): st
 		.sort()
 		.map((key) => `${key}=${data[key]}`)
 		.join('\n');
-	const secret = createHash('sha256').update(botToken).digest();
-	return createHmac('sha256', secret).update(checkString).digest('hex');
+	const secret = new Bun.CryptoHasher('sha256').update(botToken).digest();
+	return new Bun.CryptoHasher('sha256', secret).update(checkString).digest('hex');
 }
 
 /** The Telegram user when `params` are genuine and fresh, otherwise null. */

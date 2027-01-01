@@ -4,7 +4,7 @@
  * connections) with AES-256-GCM under a key derived from SSO_SECRET_KEY.
  * Format: `v1.<iv>.<ciphertext+tag>`, both base64url.
  */
-import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'crypto';
+import { createCipheriv, createDecipheriv } from 'node:crypto';
 import { SSO_SECRET_KEY } from '$app/env/private';
 import { isOfflineMode } from './mock';
 
@@ -12,7 +12,7 @@ function key(): Buffer | null {
 	// The offline demo has no secrets worth protecting; use a fixed dev key.
 	const material = SSO_SECRET_KEY || (isOfflineMode() ? 'gobento-offline-demo-key' : '');
 	if (!material) return null;
-	return createHash('sha256').update(`gobento-sso:${material}`).digest();
+	return new Bun.CryptoHasher('sha256').update(`gobento-sso:${material}`).digest();
 }
 
 export function canStoreSecrets(): boolean {
@@ -22,7 +22,7 @@ export function canStoreSecrets(): boolean {
 export function sealSecret(plain: string): string {
 	const k = key();
 	if (!k) throw new Error('SSO_SECRET_KEY is not configured');
-	const iv = randomBytes(12);
+	const iv = Buffer.from(crypto.getRandomValues(new Uint8Array(12)));
 	const cipher = createCipheriv('aes-256-gcm', k, iv);
 	const body = Buffer.concat([cipher.update(plain, 'utf8'), cipher.final(), cipher.getAuthTag()]);
 	return `v1.${iv.toString('base64url')}.${body.toString('base64url')}`;

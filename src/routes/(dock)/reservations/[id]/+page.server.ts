@@ -12,7 +12,6 @@ import { alias } from 'drizzle-orm/pg-core';
 import { eq, and, or } from 'drizzle-orm';
 import { error, fail, redirect } from '@sveltejs/kit';
 import type { PageServerLoad, Actions } from './$types';
-import { randomBytes } from 'crypto';
 import { getSignedDownloadUrl } from '#lib/server/backblaze.js';
 import { priceWithMargin } from '#lib/server/payments/currency.js';
 import { getReservationReceipt } from '#lib/server/pdf/getReservationReceipt.js';
@@ -357,7 +356,7 @@ export const actions: Actions = {
 		}
 
 		// Create invite with shareable link
-		const inviteToken = randomBytes(32).toString('hex');
+		const inviteToken = Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString('hex');
 		const expiresAt = new Date(reservation.pickupUntil);
 
 		await db.insert(reservationInvites).values({

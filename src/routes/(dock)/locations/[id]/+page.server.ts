@@ -14,7 +14,6 @@ import { eq, and, sql } from 'drizzle-orm';
 import { error, fail } from '@sveltejs/kit';
 import type { PageServerLoad, Actions } from './$types';
 import { getSignedDownloadUrl } from '#lib/server/backblaze.js';
-import { randomUUID } from 'crypto';
 import * as v from 'valibot';
 import { complaintSchema, COMPLAINT_CATEGORY_LABELS } from '#lib/complaints.js';
 import { notifyComplaint } from '#lib/server/notifications.js';
@@ -161,7 +160,7 @@ export const actions: Actions = {
 
 		try {
 			await db.insert(complaints).values({
-				id: randomUUID(),
+				id: crypto.randomUUID(),
 				reporterAccountId: account.id,
 				businessAccountId: location.businessAccountId,
 				targetType: 'location',
@@ -235,9 +234,9 @@ export const actions: Actions = {
 
 			if (existingSubscription.length === 0) {
 				// Create a push subscription for this user with a unique topic
-				const ntfyTopic = `user-${session.accountId}-${randomUUID().slice(0, 8)}`;
+				const ntfyTopic = `user-${session.accountId}-${crypto.randomUUID().slice(0, 8)}`;
 				await db.insert(pushSubscriptions).values({
-					id: randomUUID(),
+					id: crypto.randomUUID(),
 					accountId: session.accountId,
 					ntfyTopic,
 					isActive: true

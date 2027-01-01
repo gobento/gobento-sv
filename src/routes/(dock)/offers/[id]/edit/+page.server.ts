@@ -6,7 +6,6 @@
  */
 import { error, fail, redirect } from '@sveltejs/kit';
 import { and, eq, sql } from 'drizzle-orm';
-import { randomUUID } from 'node:crypto';
 import type { Actions, PageServerLoad } from './$types';
 import { db } from '#lib/server/db.js';
 import { businessLocations, businessOffers, files, reservations } from '#lib/server/schema.js';
@@ -193,7 +192,7 @@ export const actions: Actions = {
 					field: 'offerImage'
 				});
 			}
-			imageId = randomUUID();
+			imageId = crypto.randomUUID();
 			await db.insert(files).values({
 				id: imageId,
 				key: uploaded.key,

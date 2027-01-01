@@ -8,7 +8,6 @@
  * from the account email once and stored, so no email ever leaves the server.
  */
 import { desc, eq, sql } from 'drizzle-orm';
-import { randomUUID } from 'node:crypto';
 import { db } from './db';
 import { accounts, businessOffers, offerReviews, reservations } from './schema';
 
@@ -179,7 +178,7 @@ export async function createOfferReview(
 		.from(accounts)
 		.where(eq(accounts.id, input.accountId))
 		.limit(1);
-	const id = randomUUID();
+	const id = crypto.randomUUID();
 	try {
 		await db.insert(offerReviews).values({
 			id,

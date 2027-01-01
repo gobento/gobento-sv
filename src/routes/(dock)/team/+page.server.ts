@@ -17,7 +17,6 @@ import { canStoreSecrets, sealSecret } from '#lib/server/secretBox.js';
 import { discover, normaliseIssuer } from '#lib/server/sso.js';
 import { and, eq } from 'drizzle-orm';
 import { error, fail } from '@sveltejs/kit';
-import { randomUUID } from 'crypto';
 
 function requireOwner(locals: App.Locals) {
 	const account = locals.account!;
@@ -124,7 +123,7 @@ export const actions: Actions = {
 			});
 		}
 
-		const accountId = randomUUID();
+		const accountId = crypto.randomUUID();
 		await db.transaction(async (tx) => {
 			await tx.insert(accounts).values({ id: accountId, email, accountType: 'employee' });
 			await tx.insert(employees).values({

@@ -13,7 +13,6 @@ import {
 	userProfiles
 } from '#lib/server/schema.js';
 import { eq } from 'drizzle-orm';
-import { randomUUID } from 'crypto';
 import { welcomeSchema } from './schema';
 import { uploadImageWithPreset } from '#lib/server/backblaze.js';
 
@@ -177,7 +176,7 @@ export const actions = {
 			}
 
 			// Generate file ID and use the storage key from upload
-			const fileId = randomUUID();
+			const fileId = crypto.randomUUID();
 			const storageKey = uploadResult.key;
 
 			// Save file record

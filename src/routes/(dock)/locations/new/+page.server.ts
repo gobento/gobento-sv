@@ -3,7 +3,6 @@ import { db } from '#lib/server/db.js';
 import { businessLocations, businessProfiles, files } from '#lib/server/schema.js';
 import { error, fail, redirect } from '@sveltejs/kit';
 import { eq } from 'drizzle-orm';
-import { randomUUID } from 'crypto';
 import type { Actions, PageServerLoad } from './$types';
 import { uploadImageWithPreset } from '#lib/server/backblaze.js';
 import { parseOpeningHours, serializeOpeningHours } from '#lib/openingHours.js';
@@ -124,7 +123,7 @@ export const actions = {
 		}
 
 		// Create file record in database
-		const fileId = randomUUID();
+		const fileId = crypto.randomUUID();
 		try {
 			await db.insert(files).values({
 				id: fileId,
@@ -140,7 +139,7 @@ export const actions = {
 		}
 
 		// Create location with image reference
-		const locationId = randomUUID();
+		const locationId = crypto.randomUUID();
 		try {
 			await db.insert(businessLocations).values({
 				id: locationId,

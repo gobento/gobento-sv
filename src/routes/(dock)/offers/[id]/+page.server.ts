@@ -16,7 +16,6 @@ import { eq, and, sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import { getSignedDownloadUrl } from '#lib/server/backblaze.js';
 import { priceWithMargin } from '#lib/server/payments/currency.js';
-import { randomUUID } from 'crypto';
 import * as v from 'valibot';
 import { complaintSchema, COMPLAINT_CATEGORY_LABELS } from '#lib/complaints.js';
 import { notifyComplaint } from '#lib/server/notifications.js';
@@ -257,13 +256,13 @@ export const actions: Actions = {
 			const [reservation] = await db
 				.insert(reservations)
 				.values({
-					id: randomUUID(),
+					id: crypto.randomUUID(),
 					offerId: offer.id,
 					userAccountId: account.id,
 					status: 'active',
 					pickupFrom,
 					pickupUntil,
-					claimToken: `CLAIM-${randomUUID()}`
+					claimToken: `CLAIM-${crypto.randomUUID()}`
 				})
 				.returning();
 			reservationId = reservation.id;
@@ -311,7 +310,7 @@ export const actions: Actions = {
 
 		try {
 			await db.insert(complaints).values({
-				id: randomUUID(),
+				id: crypto.randomUUID(),
 				reporterAccountId: account.id,
 				businessAccountId: offer.businessAccountId,
 				targetType: 'offer',

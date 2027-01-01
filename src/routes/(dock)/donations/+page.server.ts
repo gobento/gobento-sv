@@ -14,7 +14,6 @@ import { eq, and, desc, sql, inArray, gt } from 'drizzle-orm';
 import { error, fail } from '@sveltejs/kit';
 import { getSignedDownloadUrl } from '#lib/server/backblaze.js';
 import { notifyAccount } from '#lib/server/notifications.js';
-import { randomUUID } from 'crypto';
 import { PUBLIC_APP_URL } from '$app/env/private';
 import { describeSchedule } from '#lib/recurringGifts.js';
 import { firstOccurrenceFrom, materializeDueGifts } from '#lib/server/recurringGifts.js';
@@ -48,7 +47,7 @@ async function ownPickup(charityAccountId: string, requestId: FormDataEntryValue
 }
 
 function generateClaimToken(): string {
-	return `CLAIM-${randomUUID()}`;
+	return `CLAIM-${crypto.randomUUID()}`;
 }
 
 export const load: PageServerLoad = async ({ locals }) => {
@@ -358,7 +357,7 @@ export const actions: Actions = {
 						const [reservation] = await db
 							.insert(reservations)
 							.values({
-								id: randomUUID(),
+								id: crypto.randomUUID(),
 								offerId: offer.id,
 								userAccountId: account.id,
 								status: 'active',

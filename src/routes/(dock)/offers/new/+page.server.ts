@@ -3,7 +3,6 @@ import { db } from '#lib/server/db.js';
 import { businessLocations, businessOffers, businessProfiles, files } from '#lib/server/schema.js';
 import { error, fail, redirect } from '@sveltejs/kit';
 import { eq } from 'drizzle-orm';
-import { randomUUID } from 'crypto';
 import type { Actions, PageServerLoad } from './$types';
 import { notifyNewOffer } from '#lib/server/notifications.js';
 import { uploadImageWithPreset } from '#lib/server/backblaze.js';
@@ -224,7 +223,7 @@ export const actions = {
 		}
 
 		// Create file record for the uploaded image
-		const imageFileId = randomUUID();
+		const imageFileId = crypto.randomUUID();
 		try {
 			await db.insert(files).values({
 				id: imageFileId,
@@ -244,7 +243,7 @@ export const actions = {
 			const pickupTimeFromFormatted = `${pickupTimeFrom}:00`;
 			const pickupTimeUntilFormatted = `${pickupTimeUntil}:00`;
 
-			const offerId = randomUUID();
+			const offerId = crypto.randomUUID();
 
 			// Insert offer
 			await db.insert(businessOffers).values({

@@ -9,7 +9,6 @@ import {
 } from '#lib/server/schema.js';
 import { eq, and, asc, desc, gt, gte, lte, inArray, isNull, or, sql, type SQL } from 'drizzle-orm';
 import { error, fail } from '@sveltejs/kit';
-import { randomUUID } from 'node:crypto';
 import { getSignedDownloadUrl } from '#lib/server/backblaze.js';
 import { notifyWaitlist } from '#lib/server/waitlist.js';
 import type { PageServerLoad, Actions } from './$types';
@@ -223,7 +222,7 @@ export const actions: Actions = {
 		try {
 			await db.insert(businessOffers).values({
 				...offer,
-				id: randomUUID(),
+				id: crypto.randomUUID(),
 				name: `${offer.name} (copy)`,
 				isActive: false,
 				validUntil: null

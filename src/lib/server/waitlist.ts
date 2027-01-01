@@ -7,7 +7,6 @@
  * unique (offer, account) index makes joining idempotent.
  */
 import { and, eq } from 'drizzle-orm';
-import { randomUUID } from 'node:crypto';
 import { PUBLIC_APP_URL } from '$app/env/private';
 import { db } from './db';
 import { businessOffers, offerWaitlist } from './schema';
@@ -17,7 +16,7 @@ import { notifyAccount } from './notifications';
 export async function joinWaitlist(offerId: string, accountId: string): Promise<boolean> {
 	const inserted = await db
 		.insert(offerWaitlist)
-		.values({ id: randomUUID(), offerId, accountId })
+		.values({ id: crypto.randomUUID(), offerId, accountId })
 		.onConflictDoNothing()
 		.returning({ id: offerWaitlist.id });
 	return inserted.length > 0;

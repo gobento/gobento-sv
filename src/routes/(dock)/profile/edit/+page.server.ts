@@ -14,7 +14,6 @@ import { parseFoodTypes } from '#lib/foodTypes.js';
 import type { BusinessWallet } from '#lib/server/schema.js';
 import { eq } from 'drizzle-orm';
 import { uploadImageWithPreset, getSignedDownloadUrl } from '#lib/server/backblaze.js';
-import { randomUUID } from 'crypto';
 import { PaymentMethodVerifier } from '#lib/server/payments/verification.js';
 
 // Existing confirmation state of the stored payment methods
@@ -103,7 +102,7 @@ async function uploadProfilePicture(
 		return { success: false, error: uploadResult.error || 'Failed to upload profile picture' };
 	}
 
-	const fileId = randomUUID();
+	const fileId = crypto.randomUUID();
 	await db.insert(files).values({
 		id: fileId,
 		key: uploadResult.key,

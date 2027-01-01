@@ -1,7 +1,6 @@
 // src/routes/(dock)/profile/+page.server.ts
 import { error, fail } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
-import { randomBytes } from 'crypto';
 import { PUBLIC_TELEGRAM_LOGIN_BOT } from '$app/env/public';
 import { db } from '#lib/server/db.js';
 import {
@@ -207,7 +206,7 @@ export const load: PageServerLoad = async ({ locals, cookies }) => {
 	// One-time nonce for connecting Telegram from this page (checked in the callback).
 	let telegram = null;
 	if (PUBLIC_TELEGRAM_LOGIN_BOT) {
-		const nonce = randomBytes(18).toString('base64url');
+		const nonce = Buffer.from(crypto.getRandomValues(new Uint8Array(18))).toString('base64url');
 		if (!account.telegramId) {
 			cookies.set('tg_link', nonce, {
 				path: '/auth/callback/telegram',

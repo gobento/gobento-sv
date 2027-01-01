@@ -7,16 +7,14 @@ import { payments } from '#lib/server/schema.js';
 import { eq } from 'drizzle-orm';
 import { PaymentHandler } from '#lib/server/payments/handler.js';
 import { PAYMENT_WEBHOOK_SECRET, ZARINPAL_WEBHOOK_SECRET } from '$app/env/private';
-import crypto from 'crypto';
+import { timingSafeEqual } from 'node:crypto';
 
 /**
  * Verify webhook signature
  */
 function verifySignature(payload: string, signature: string, secret: string): boolean {
-	const hmac = crypto.createHmac('sha256', secret);
-	hmac.update(payload);
-	const digest = hmac.digest('hex');
-	return crypto.timingSafeEqual(Buffer.from(signature), Buffer.from(digest));
+	const digest = new Bun.CryptoHasher('sha256', secret).update(payload).digest('hex');
+	return timingSafeEqual(Buffer.from(signature), Buffer.from(digest));
 }
 
 /**

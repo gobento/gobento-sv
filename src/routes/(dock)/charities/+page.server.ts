@@ -16,7 +16,6 @@ import { error, fail } from '@sveltejs/kit';
 import { getSignedDownloadUrl } from '#lib/server/backblaze.js';
 import { isFoodType, type FoodType } from '#lib/foodTypes.js';
 import { notifyAccount } from '#lib/server/notifications.js';
-import { randomUUID } from 'crypto';
 import { PUBLIC_APP_URL } from '$app/env/private';
 import {
 	isGiftFrequency,
@@ -332,7 +331,7 @@ export const actions: Actions = {
 		}
 
 		await db.insert(recurringGifts).values({
-			id: randomUUID(),
+			id: crypto.randomUUID(),
 			businessAccountId: account.id,
 			charityAccountId,
 			locationId,
@@ -479,7 +478,7 @@ export const actions: Actions = {
 
 		try {
 			await db.insert(pickupRequests).values({
-				id: randomUUID(),
+				id: crypto.randomUUID(),
 				businessAccountId: account.id,
 				charityAccountId,
 				locationId,
