@@ -1,6 +1,4 @@
 // src/lib/server/backblaze.ts
-import sharp from 'sharp';
-import { randomUUID } from 'crypto';
 import {
 	BACKBLAZE_KEY_ID,
 	BACKBLAZE_APPLICATION_KEY,
@@ -28,47 +26,42 @@ export interface UploadResult {
 export interface ImageDimensions {
 	width: number;
 	height: number;
-	fit?: 'cover' | 'contain' | 'fill' | 'inside' | 'outside';
+	// Bun.Image supports fitting within the box or stretching to it; cover/contain are not
+	// available, so callers use 'inside' and let CSS object-cover crop the display.
+	fit?: 'fill' | 'inside';
 	quality?: number; // JPEG quality (1-100)
 }
 
 // Predefined image sizes
 export const IMAGE_SIZES = {
-	logo: { width: 96, height: 96, fit: 'cover' as const, quality: 90 },
-	locationImage: { width: 420, height: 256, fit: 'cover' as const, quality: 85 },
-	offerImage: { width: 800, height: 480, fit: 'cover' as const, quality: 82 }
+	logo: { width: 96, height: 96, fit: 'inside' as const, quality: 90 },
+	locationImage: { width: 420, height: 256, fit: 'inside' as const, quality: 85 },
+	offerImage: { width: 800, height: 480, fit: 'inside' as const, quality: 82 }
 } as const;
 
 /**
- * Resize and optimize an image
+ * Resize and optimize an image with Bun.Image
  * @param buffer - Original image buffer
  * @param dimensions - Target dimensions and options
- * @returns Processed image buffer
+ * @returns Processed image buffer and its content type
  */
-async function processImage(buffer: Buffer, dimensions: ImageDimensions): Promise<Buffer> {
-	const { width, height, fit = 'cover', quality = 85 } = dimensions;
-
-	let sharpInstance = sharp(buffer).resize(width, height, {
-		fit,
-		position: 'center',
-		withoutEnlargement: false
+async function processImage(
+	buffer: Buffer,
+	dimensions: ImageDimensions
+): Promise<{ buffer: Buffer; contentType: string }> {
+	const { width, height, fit = 'inside', quality = 85 } = dimensions;
+	const { format } = await new Bun.Image(buffer, { maxPixels: 24_000_000 }).metadata();
+	const resized = new Bun.Image(buffer, { maxPixels: 24_000_000 }).resize(width, height, {
+		fit
 	});
-
-	// Auto-detect format and optimize
-	const metadata = await sharp(buffer).metadata();
-
-	if (metadata.format === 'png' && !metadata.hasAlpha) {
-		// Convert PNG without transparency to JPEG for smaller size
-		sharpInstance = sharpInstance.jpeg({ quality, progressive: true });
-	} else if (metadata.format === 'png') {
-		// Keep PNG with transparency, but optimize
-		sharpInstance = sharpInstance.png({ compressionLevel: 9, progressive: true });
-	} else {
-		// Default to JPEG
-		sharpInstance = sharpInstance.jpeg({ quality, progressive: true });
-	}
-
-	return await sharpInstance.toBuffer();
+	const isPng = format === 'png';
+	const encoded = isPng
+		? resized.png({ compressionLevel: 9 })
+		: resized.jpeg({ quality, progressive: true });
+	return {
+		buffer: await encoded.buffer(),
+		contentType: isPng ? 'image/png' : 'image/jpeg'
+	};
 }
 
 /**
@@ -92,10 +85,9 @@ export async function uploadFile(
 		// Process image if dimensions provided and file is an image
 		if (dimensions && contentType.startsWith('image/')) {
 			try {
-				processedBuffer = await processImage(buffer, dimensions);
-				// Update content type based on processed image
-				const metadata = await sharp(processedBuffer).metadata();
-				finalContentType = `image/${metadata.format}`;
+				const processed = await processImage(buffer, dimensions);
+				processedBuffer = processed.buffer;
+				finalContentType = processed.contentType;
 			} catch (error) {
 				console.error('Image processing failed, using original:', error);
 				// Continue with original buffer if processing fails
@@ -104,7 +96,7 @@ export async function uploadFile(
 
 		// Generate unique key with file extension
 		const extension = fileName.split('.').pop() || '';
-		const uniqueKey = `${randomUUID()}.${extension}`;
+		const uniqueKey = `${crypto.randomUUID()}.${extension}`;
 
 		if (isOfflineMode()) {
 			putMockFile(uniqueKey, { body: processedBuffer, contentType: finalContentType });

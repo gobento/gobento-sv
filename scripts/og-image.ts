@@ -1,7 +1,6 @@
 // Renders the branded social card (static/og.png) with headless Chromium.
 // Run with: bun scripts/og-image.ts
 import { chromium } from '@playwright/test';
-import sharp from 'sharp';
 import { readdirSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -123,8 +122,8 @@ console.log(
 const shot = await page.screenshot();
 // 1200x630 is the size (and 1.91:1 ratio) link previews expect; resizing to
 // 640x360 squashed the card into 16:9.
-await sharp(shot)
-	.png({ quality: 90, compressionLevel: 9, palette: true })
-	.toFile(join(root, 'static/og.png'));
+await new Bun.Image(shot)
+	.png({ compressionLevel: 9, palette: true })
+	.write(join(root, 'static/og.png'));
 console.log('wrote static/og.png');
 await browser.close();
