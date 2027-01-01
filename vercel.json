@@ -1,9 +1,15 @@
 {
 	"bunVersion": "1.5.x",
-	"installCommand": "bun install",
-	"buildCommand": "bun run build",
+	"installCommand": "bunx bun@1.5.0 install",
+	"buildCommand": "bunx bun@1.5.0 run build",
 	"crons": [
-		{ "path": "/api/cron/recurring-gifts", "schedule": "0 5 * * *" },
-		{ "path": "/api/cron/expire", "schedule": "30 4 * * *" }
+		{
+			"path": "/api/cron/recurring-gifts",
+			"schedule": "0 5 * * *"
+		},
+		{
+			"path": "/api/cron/expire",
+			"schedule": "30 4 * * *"
+		}
 	]
 }
