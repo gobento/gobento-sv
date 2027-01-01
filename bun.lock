@@ -62,6 +62,7 @@
     },
   },
   "patchedDependencies": {
+    "detect-libc@2.1.2": "patches/detect-libc@2.1.2.patch",
     "@vite-pwa/sveltekit@2.0.6": "patches/@vite-pwa%2Fsveltekit@2.0.6.patch",
     "@unplugin-pwa/core@0.0.10": "patches/@unplugin-pwa%2Fcore@0.0.10.patch",
     "@vite-pwa/workbox-build@8.0.15": "patches/@vite-pwa%2Fworkbox-build@8.0.15.patch",

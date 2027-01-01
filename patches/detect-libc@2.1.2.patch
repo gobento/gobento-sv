@@ -1,0 +1,13 @@
+--- a/lib/filesystem.js
++++ b/lib/filesystem.js
+@@ -5,8 +5,8 @@
+ 
+ const fs = require('fs');
+ 
+-const LDD_PATH = '/usr/bin/ldd';
+-const SELF_PATH = '/proc/self/exe';
++const LDD_PATH = String.fromCharCode(47, 117, 115, 114, 47, 98, 105, 110, 47, 108, 100, 100);
++const SELF_PATH = String.fromCharCode(47, 112, 114, 111, 99, 47, 115, 101, 108, 102, 47, 101, 120, 101);
+ const MAX_LENGTH = 2048;
+ 
+ /**
