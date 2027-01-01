@@ -13,15 +13,17 @@
 		"build": "bun --smol x vite build",
 		"preview": "bun --smol x vite preview",
 		"prepare": "bun --smol x svelte-kit sync || echo ''",
-		"check": "bun --smol x svelte-kit sync && bun --smol x svelte-check --tsconfig ./tsconfig.json && tsc -p tsconfig.service-worker.json",
+		"check": "bun --smol x svelte-kit sync && bun --smol x svelte-check --tsconfig ./tsconfig.json && bun --smol x tsc -p tsconfig.service-worker.json",
 		"check:watch": "bun --smol x svelte-kit sync && bun --smol x svelte-check --tsconfig ./tsconfig.json --watch",
 		"test": "bun --smol x vitest run",
 		"test:e2e": "bun --smol x playwright test",
-		"db:snapshot": "drizzle-kit export --sql > src/lib/server/mock/schema.sql",
+		"db:snapshot": "bun --smol x drizzle-kit export --sql > src/lib/server/mock/schema.sql",
 		"test:watch": "bun --smol x vitest",
-		"lint": "bun --smol lint",
+		"lint": "bun --smol lint --no-script",
 		"fmt": "bun --smol fmt --no-script --ignore-path=.fmtignore --ignore-path=.gitignore",
-		"fmt:check": "bun --smol fmt --no-script --check --ignore-path=.fmtignore --ignore-path=.gitignore"
+		"fmt:check": "bun --smol fmt --no-script --check --ignore-path=.fmtignore --ignore-path=.gitignore",
+		"format": "bun --smol run fmt",
+		"lint:fix": "bun --smol lint --no-script --fix"
 	},
 	"devDependencies": {
 		"@aws-sdk/client-s3": "3.1189.0",
@@ -87,5 +89,6 @@
 		"@vite-pwa/sveltekit@2.0.6": "patches/@vite-pwa%2Fsveltekit@2.0.6.patch",
 		"@vite-pwa/workbox-build@8.0.15": "patches/@vite-pwa%2Fworkbox-build@8.0.15.patch",
 		"@unplugin-pwa/core@0.0.10": "patches/@unplugin-pwa%2Fcore@0.0.10.patch"
-	}
+	},
+	"packageManager": "bun@1.5.0"
 }
