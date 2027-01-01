@@ -1,7 +1,8 @@
 // /vite.config.ts
 import { paraglideVitePlugin } from '@inlang/paraglide-js';
 import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
-import adapter from '@sveltejs/adapter-auto';
+import adapterVercel from '@sveltejs/adapter-vercel';
+import adapterBun from '@sveltejs/adapter-bun';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'vite';
 import Icons from 'unplugin-icons/vite';
@@ -15,7 +16,9 @@ export default defineConfig({
 				// adapter-auto only supports some environments, see https://svelte.dev/docs/kit/adapters
 				// for a list. If your environment is not supported or you settled on a
 				// specific environment, switch out the adapter.
-				adapter: adapter(),
+				adapter: process.env.VERCEL
+					? adapterVercel({ runtime: 'bun1.x' })
+					: adapterBun({ buildOptions: { compile: { aot: true } } }),
 				// Look for a new deploy every 5 minutes (plus on focus and on responses).
 				version: { pollInterval: 5 * 60 * 1000 }
 			},
