@@ -32,7 +32,7 @@
 </script>
 
 <div
-	role="tablist"
+	role="group"
 	aria-label={label}
 	class="relative grid rounded-full bg-base-300/60 p-1 {className}"
 	style:grid-template-columns="repeat({options.length}, minmax(0, 1fr))"
@@ -46,9 +46,8 @@
 	{#each options as option (option.value)}
 		<button
 			type="button"
-			role="tab"
-			aria-selected={option.value === value}
-			class="relative z-10 flex min-h-11 items-center justify-center gap-1.5 rounded-full px-3 py-2 text-sm font-bold transition-colors {option.value ===
+			aria-pressed={option.value === value}
+			class="relative z-10 flex min-h-11 items-center justify-center gap-1.5 rounded-full px-2 py-2 text-sm font-bold transition-colors sm:px-3 {option.value ===
 			value
 				? 'text-base-content'
 				: 'text-base-content/55'}"
@@ -57,7 +56,8 @@
 			<span class="truncate">{option.label}</span>
 			{#if option.count !== undefined}
 				<span
-					class="tabular rounded-full px-1.5 text-xs {option.value === value
+					class="tabular hidden rounded-full px-1.5 text-xs min-[400px]:inline {option.value ===
+					value
 						? 'bg-primary/12 text-primary'
 						: 'bg-base-content/8'}">{option.count}</span
 				>

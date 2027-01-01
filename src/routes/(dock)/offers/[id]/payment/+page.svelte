@@ -38,9 +38,7 @@
 	// Arrow keys move between payment methods and select them, like a native radio group.
 	function onRadioKeydown(event: KeyboardEvent) {
 		const group = event.currentTarget as HTMLElement;
-		const radios = [
-			...group.querySelectorAll<HTMLButtonElement>('[role="radio"]:not(:disabled)')
-		];
+		const radios = [...group.querySelectorAll<HTMLButtonElement>('[role="radio"]:not(:disabled)')];
 		const index = radios.indexOf(document.activeElement as HTMLButtonElement);
 		let next: number | null = null;
 		switch (event.key) {

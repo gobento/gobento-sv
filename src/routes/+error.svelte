@@ -76,7 +76,7 @@
 </svelte:head>
 
 <!-- Rendered outside the app shell, so it owns the whole viewport. -->
-<div
+<main
 	class="flex min-h-dvh items-center justify-center px-4 pt-[max(2.5rem,env(safe-area-inset-top))] pb-[max(2.5rem,env(safe-area-inset-bottom))]"
 >
 	<div class="w-full max-w-sm text-center">
@@ -127,4 +127,4 @@
 			{/if}
 		</div>
 	</div>
-</div>
+</main>

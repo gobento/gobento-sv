@@ -103,6 +103,7 @@
 				<a
 					href={resolve(`/(dock)/admin/telemetry?range=${range}`)}
 					class="btn join-item btn-sm {data.range === range ? 'btn-primary' : 'btn-outline'}"
+					aria-current={data.range === range ? 'true' : undefined}
 					data-sveltekit-noscroll>{rangeLabels[range]}</a
 				>
 			{/each}
@@ -204,7 +205,15 @@
 								width={slot}
 								height={plotHeight}
 								fill="transparent"
-								role="presentation"
+								role="img"
+								tabindex="0"
+								aria-label="{data.bucket === 'hour'
+									? formatDateTime(row.bucket)
+									: formatDayMonth(
+											row.bucket
+										)}: {row.requests} requests, {row.errors} errors, p95 {ms(row.p95)}"
+								onfocus={() => (hovered = i)}
+								onblur={() => (hovered = null)}
 								onpointerenter={() => (hovered = i)}
 								onpointerleave={() => (hovered = null)}
 							/>
@@ -221,7 +230,9 @@
 					{#if hoveredRow && hovered !== null}
 						<div
 							class="pointer-events-none absolute top-0 z-10 rounded-box border border-base-300 bg-base-100 px-3 py-2 text-sm shadow"
-							style="left: clamp(0px, calc({((chart.left + hovered * slot + slot / 2) /
+							style="inset-inline-start: clamp(0px, calc({((chart.left +
+								hovered * slot +
+								slot / 2) /
 								chart.width) *
 								100}% - 80px), calc(100% - 160px)); width: 160px"
 						>
@@ -405,7 +416,7 @@
 	</h2>
 	<div class="space-y-2">
 		{#each data.errors as error, i (error.kind + error.message)}
-			<div class="surface-sm card">
+			<div class="surface card">
 				<div class="card-body gap-1 p-4">
 					<div class="flex flex-wrap items-center gap-2">
 						<span

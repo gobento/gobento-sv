@@ -1,5 +1,6 @@
 <!-- src/routes/(dock)/locations/[id]/edit/+page.svelte -->
 <script lang="ts">
+	import { toast } from '#lib/components/ui/toast.svelte.js';
 	import { resolve } from '$app/paths';
 	import { enhance } from '$app/forms';
 	import { goto } from '$app/navigation';
@@ -54,17 +55,17 @@
 		if (!file) return;
 
 		if (!file.type.startsWith('image/')) {
-			alert('Please select an image file');
+			toast.error('Please select an image file');
 			return;
 		}
 
 		if (file.size > MAX_IMAGE_SIZE) {
-			alert('Image size must be less than 5MB');
+			toast.error('Image size must be less than 5MB');
 			return;
 		}
 
 		if (file.size === 0) {
-			alert('Image file is empty');
+			toast.error('Image file is empty');
 			return;
 		}
 
@@ -118,6 +119,7 @@
 			<a
 				href={resolve('/(dock)/locations/[id]', { id: data.location.id })}
 				class="btn btn-circle btn-ghost"
+				aria-label="Back to location"
 			>
 				<IconArrowLeft class="h-6 w-6" />
 			</a>
@@ -148,9 +150,9 @@
 		}}
 		class="surface card border-2"
 	>
-		<div class="card-body p-8">
+		<div class="card-body p-5 sm:p-8">
 			{#if form?.error}
-				<div class="mb-6 alert alert-error">
+				<div role="alert" class="mb-6 alert alert-error">
 					<IconError class="h-6 w-6 shrink-0" />
 					<span class="text-base">{form.error}</span>
 				</div>

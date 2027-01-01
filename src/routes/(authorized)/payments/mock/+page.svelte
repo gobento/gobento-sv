@@ -48,7 +48,7 @@
 					<IconCard class="size-5" />
 				</div>
 				<div class="min-w-0">
-					<p class="leading-tight font-extrabold">Demo Pay</p>
+					<h1 class="leading-tight font-extrabold">Demo Pay</h1>
 					<p class="text-xs text-base-content/55">Simulated payment gateway</p>
 				</div>
 				<span class="ms-auto badge badge-sm font-bold badge-warning">Test mode</span>

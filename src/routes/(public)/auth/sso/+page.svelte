@@ -15,7 +15,7 @@
 
 <svelte:head><title>Company sign-in · GoBento</title></svelte:head>
 
-<div class="flex min-h-dvh items-center justify-center px-4 py-10">
+<div class="flex items-center justify-center px-4 py-10">
 	<div class="w-full max-w-sm">
 		<IconTile icon={IconBuilding} size="xl" class="mx-auto" />
 		<h1 class="mt-4 text-center text-2xl font-extrabold tracking-tight">Company sign-in</h1>

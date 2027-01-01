@@ -59,7 +59,7 @@
 				class="btn mt-4 btn-block gap-2 font-bold shadow-glow btn-primary"
 			>
 				<IconSend class="size-5" />
-				Open Telegram chat
+				Open Telegram chat<span class="sr-only"> (opens in a new tab)</span>
 			</a>
 		</section>
 

@@ -99,10 +99,16 @@
 </script>
 
 {#if problem}
-	<p class="rounded-xl bg-base-200 p-4 text-sm text-base-content/70">{problem}</p>
+	<p role="alert" class="rounded-xl bg-base-200 p-4 text-sm text-base-content/70">{problem}</p>
 {:else}
 	<div class="relative aspect-square w-full overflow-hidden rounded-2xl bg-black">
-		<video bind:this={video} class="h-full w-full object-cover" playsinline muted></video>
+		<video
+			bind:this={video}
+			aria-label="Camera preview for scanning pickup codes"
+			class="h-full w-full object-cover"
+			playsinline
+			muted
+		></video>
 		<div
 			class="pointer-events-none absolute inset-[15%] rounded-2xl border-4 border-white/80"
 		></div>

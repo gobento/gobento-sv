@@ -181,10 +181,12 @@
 			accept={acceptedTypes}
 			class="sr-only"
 			tabindex="-1"
+			aria-label={label}
 			onchange={handleFileSelect}
 			disabled={locked}
 			required={required && !currentUrl}
 			aria-invalid={shownError ? 'true' : undefined}
+			aria-describedby={shownError ? `${id}-error` : undefined}
 		/>
 
 		<div
@@ -274,6 +276,7 @@
 
 		{#if shownError}
 			<p
+				id="{id}-error"
 				class="mt-1.5 flex animate-rise-in items-center gap-1 text-xs font-semibold text-error"
 				role="alert"
 			>

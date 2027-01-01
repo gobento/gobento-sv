@@ -115,9 +115,9 @@
 						</p>
 
 						<!-- Location Name -->
-						<h3 class="mb-3 line-clamp-1 text-xl font-bold">
+						<h2 class="mb-3 line-clamp-1 text-xl font-bold">
 							{favorite.location.name}
-						</h3>
+						</h2>
 
 						<!-- Address -->
 						<div class="mb-4 flex items-start gap-2">

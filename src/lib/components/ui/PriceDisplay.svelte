@@ -42,7 +42,7 @@
 		<span
 			class="tabular text-base-content/50 line-through {size === 'sm' ? 'text-xs' : 'text-base'}"
 		>
-			{formatPrice(originalValue, displayCurrency)}
+			<span class="sr-only">Original price </span>{formatPrice(originalValue, displayCurrency)}
 		</span>
 	</div>
 

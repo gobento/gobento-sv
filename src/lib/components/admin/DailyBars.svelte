@@ -44,7 +44,7 @@
 			viewBox="0 0 {width} {height}"
 			class="h-20 w-full"
 			preserveAspectRatio="none"
-			role="img"
+			role="group"
 			aria-label="{label}, daily"
 		>
 			<line
@@ -69,7 +69,11 @@
 					width={slot}
 					{height}
 					fill="transparent"
-					role="presentation"
+					role="img"
+					tabindex="0"
+					aria-label="{formatDayMonth(row.day)}: {row.value} {unit}"
+					onfocus={() => (hovered = i)}
+					onblur={() => (hovered = null)}
 					onpointerenter={() => (hovered = i)}
 					onpointerleave={() => (hovered = null)}
 				/>

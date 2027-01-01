@@ -198,9 +198,9 @@
 					{data.business.name} - {data.location.name}
 				</div>
 			{:else}
-				<h2 class="truncate text-lg font-bold">
+				<p class="truncate text-lg font-bold">
 					{data.business.name}
-				</h2>
+				</p>
 			{/if}
 			<div class="mt-1 text-sm text-base-content/60">
 				{getBusinessTypeLabel(data.business.businessType)}

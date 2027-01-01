@@ -52,6 +52,7 @@
 	{:else}
 		<div
 			class="pickup-qr w-52 overflow-hidden rounded-2xl bg-white p-2 shadow-sm"
+			role="img"
 			aria-label="Pickup QR code"
 		>
 			{@html svg}

@@ -30,7 +30,7 @@
 	<div class="flex items-start gap-3">
 		<div class="avatar">
 			<div class="w-12 rounded-xl ring ring-base-300">
-				<img src={gift.logoUrl} alt={gift.businessName} />
+				<img src={gift.logoUrl} alt="" />
 			</div>
 		</div>
 		<div class="min-w-0 flex-1">

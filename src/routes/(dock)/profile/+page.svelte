@@ -388,7 +388,9 @@
 			</div>
 
 			<h1 class="page-title mt-3">{displayName}</h1>
-			<p class="text-sm text-base-content/60">{data.account.email}</p>
+			<p class="truncate text-sm text-base-content/60" title={data.account.email}>
+				{data.account.email}
+			</p>
 			{#if orgProfile?.description}
 				<p class="mt-2 max-w-xl text-sm text-base-content/70">{orgProfile.description}</p>
 			{:else if canEdit && !hasProfile && (isBusiness || isCharity)}

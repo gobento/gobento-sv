@@ -1,5 +1,6 @@
 <!-- src/routes/(dock)/locations/new/+page.svelte -->
 <script lang="ts">
+	import { toast } from '#lib/components/ui/toast.svelte.js';
 	import type { GeocodeResult } from '#lib/components/maps/userLocation.js';
 	import { resolve } from '$app/paths';
 	import { enhance } from '$app/forms';
@@ -152,17 +153,17 @@
 		if (!file) return;
 
 		if (!file.type.startsWith('image/')) {
-			alert('Please select an image file');
+			toast.error('Please select an image file');
 			return;
 		}
 
 		if (file.size > MAX_IMAGE_SIZE) {
-			alert('Image size must be less than 5MB');
+			toast.error('Image size must be less than 5MB');
 			return;
 		}
 
 		if (file.size === 0) {
-			alert('Image file is empty');
+			toast.error('Image file is empty');
 			return;
 		}
 
@@ -208,7 +209,7 @@
 >
 	<!-- Address Search Card -->
 	<div class="card mb-6 border-2 border-primary/30 bg-primary/10">
-		<div class="card-body p-8">
+		<div class="card-body p-5 sm:p-8">
 			<div class="mb-4 flex items-center gap-3">
 				<IconSearch class="h-6 w-6 text-primary" />
 				<h2 class="text-2xl font-bold">Search Address</h2>
@@ -276,9 +277,9 @@
 		}}
 		class="surface card border-2"
 	>
-		<div class="card-body p-8">
+		<div class="card-body p-5 sm:p-8">
 			{#if form?.message}
-				<div class="mb-6 alert alert-error">
+				<div role="alert" class="mb-6 alert alert-error">
 					<svg
 						xmlns="http://www.w3.org/2000/svg"
 						class="h-6 w-6 shrink-0 stroke-current"
@@ -512,7 +513,7 @@
 				<input type="hidden" name="country" value={data.businessCountry} />
 
 				{#if selectedLocation}
-					<div class="alert alert-success">
+					<div role="status" class="alert alert-success">
 						<IconMap class="h-6 w-6" />
 						<span class="text-base font-medium">Location coordinates set from search</span>
 					</div>

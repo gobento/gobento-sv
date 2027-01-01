@@ -117,7 +117,7 @@
 	</div>
 
 	{#if page.form?.action?.error}
-		<div class="mb-6 alert animate-soft-pop alert-error">
+		<div role="alert" class="mb-6 alert animate-soft-pop alert-error">
 			<IconInfo class="size-5 shrink-0" />
 			<span>{page.form.action.error}</span>
 		</div>
@@ -270,7 +270,7 @@
 							>
 								<div class="avatar">
 									<div class="w-10 rounded-xl ring ring-base-300">
-										<img src={gift.logoUrl} alt={gift.businessName} />
+										<img src={gift.logoUrl} alt="" />
 									</div>
 								</div>
 								<div class="min-w-0 flex-1">
@@ -301,7 +301,7 @@
 						>
 							<div class="avatar">
 								<div class="w-9 rounded-lg ring ring-base-300">
-									<img src={req.logoUrl} alt={req.businessName} />
+									<img src={req.logoUrl} alt="" />
 								</div>
 							</div>
 							<div class="min-w-0 flex-1">

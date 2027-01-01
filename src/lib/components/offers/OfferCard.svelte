@@ -72,7 +72,6 @@
 	href={resolve('/(dock)/offers/[id]', { id: offer.id })}
 	class="group surface pressable flex animate-rise-in flex-col overflow-hidden stagger hover:border-primary/30 {className}"
 	style:--i={Math.min(index, 8)}
-	aria-label="{offer.name}{business ? ` from ${business.name}` : ''}"
 >
 	<div class="relative aspect-[5/3] overflow-hidden bg-base-200">
 		{#if offer.imageUrl && !imageFailed}
@@ -156,10 +155,12 @@
 			</div>
 		{/if}
 
-		<h3 class="truncate leading-snug font-extrabold tracking-tight">{offer.name}</h3>
+		<h3 class="truncate leading-snug font-extrabold tracking-tight" title={offer.name}>
+			{offer.name}
+		</h3>
 
 		{#if caption}
-			<p class="truncate text-xs text-base-content/60">{caption}</p>
+			<p class="truncate text-xs text-base-content/60" title={caption}>{caption}</p>
 		{/if}
 
 		<div class="mt-auto flex items-end justify-between gap-3 pt-2">
@@ -169,16 +170,18 @@
 					: 'text-base-content/70'}"
 			>
 				<IconClock class="size-4 shrink-0" />
-				<span class="truncate">{pickup.label}</span>
+				<span class="truncate" title={pickup.label}>{pickup.label}</span>
 			</span>
 
-			<span class="flex shrink-0 items-baseline gap-1.5">
+			<span class="flex min-w-0 shrink items-baseline gap-1.5">
 				{#if discount > 0}
-					<span class="tabular text-xs text-base-content/50 line-through">
+					<span class="tabular hidden text-xs text-base-content/50 line-through sm:inline">
 						{formatPrice(offer.originalValue, currency)}
 					</span>
 				{/if}
-				<span class="tabular text-lg leading-none font-extrabold tracking-tight text-primary">
+				<span
+					class="tabular truncate text-lg leading-none font-extrabold tracking-tight text-primary"
+				>
 					{formatPrice(offer.price, currency)}
 				</span>
 			</span>

@@ -52,6 +52,50 @@
 		value = option.value;
 		onchange?.(option.value);
 	}
+
+	function enabledOptions(): HTMLButtonElement[] {
+		return menu
+			? [...menu.querySelectorAll<HTMLButtonElement>('[role="option"]:not(:disabled)')]
+			: [];
+	}
+
+	function onToggle(event: ToggleEvent) {
+		open = event.newState === 'open';
+		// Move focus into the listbox so arrow keys and Enter work right away.
+		if (open) {
+			const options = enabledOptions();
+			const selected = options.find((option) => option.getAttribute('aria-selected') === 'true');
+			(selected ?? options[0])?.focus();
+		}
+	}
+
+	function onMenuKeydown(event: KeyboardEvent) {
+		const options = enabledOptions();
+		if (options.length === 0) return;
+		const index = options.indexOf(document.activeElement as HTMLButtonElement);
+		let next: number | null = null;
+		switch (event.key) {
+			case 'ArrowDown':
+				next = index < 0 ? 0 : (index + 1) % options.length;
+				break;
+			case 'ArrowUp':
+				next = index < 0 ? options.length - 1 : (index - 1 + options.length) % options.length;
+				break;
+			case 'Home':
+				next = 0;
+				break;
+			case 'End':
+				next = options.length - 1;
+				break;
+			case 'Tab':
+				menu?.hidePopover();
+				break;
+		}
+		if (next !== null) {
+			event.preventDefault();
+			options[next].focus();
+		}
+	}
 </script>
 
 {#snippet control()}
@@ -81,7 +125,9 @@
 			popover
 			role="listbox"
 			aria-label={label}
-			ontoggle={(event) => (open = event.newState === 'open')}
+			aria-labelledby={label ? undefined : id}
+			{ontoggle}
+			onkeydown={onMenuKeydown}
 			class="menu mt-1 hidden max-h-72 w-max max-w-[min(20rem,calc(100vw-2rem))] flex-nowrap overflow-y-auto rounded-box border border-base-300 bg-base-100 p-1 shadow-xl open:flex [min-width:anchor-size(width)] [position-anchor:--menu] [position-area:block-end_span-inline-start]"
 		>
 			{#each options as option (option.value)}

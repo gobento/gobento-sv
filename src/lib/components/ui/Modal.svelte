@@ -7,6 +7,8 @@
 	interface Props {
 		open: boolean;
 		title?: string;
+		/** Accessible name when there is no visible title. */
+		ariaLabel?: string;
 		onBack?: (() => void) | null;
 		size?: 'default' | 'small' | 'large';
 		/** `bottom` is a sheet on phones and a centred dialog from `sm` up. */
@@ -20,6 +22,7 @@
 	let {
 		open = $bindable(false),
 		title = '',
+		ariaLabel = 'Dialog',
 		onBack = null,
 		size = 'default',
 		position = 'center',
@@ -73,6 +76,7 @@
 	bind:this={dialog}
 	class="modal {position === 'bottom' ? 'modal-bottom sm:modal-middle' : 'modal-middle'}"
 	aria-labelledby={title ? titleId : undefined}
+	aria-label={title ? undefined : ariaLabel}
 	oncancel={onCancel}
 	onclick={onClick}
 	onclose={() => (open = false)}

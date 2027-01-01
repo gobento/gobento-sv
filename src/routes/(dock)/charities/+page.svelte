@@ -91,13 +91,13 @@
 					</div>
 
 					{#if page.form?.gift?.success}
-						<div class="mb-4 alert animate-soft-pop alert-success">
+						<div role="status" class="mb-4 alert animate-soft-pop alert-success">
 							<IconCheck class="size-5 shrink-0" />
 							<span>Your regular gift was sent. The charity will be notified to accept it.</span>
 						</div>
 					{/if}
 					{#if page.form?.giftAction?.error}
-						<div class="mb-4 alert alert-error">
+						<div role="alert" class="mb-4 alert alert-error">
 							<span>{page.form.giftAction.error}</span>
 						</div>
 					{/if}
@@ -212,7 +212,7 @@
 				</div>
 
 				{#if page.form?.request?.success}
-					<div class="mb-6 alert animate-soft-pop alert-success">
+					<div role="status" class="mb-6 alert animate-soft-pop alert-success">
 						<IconCheck class="size-5 shrink-0" />
 						<span>Your pickup request has been sent.</span>
 					</div>

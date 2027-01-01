@@ -87,4 +87,4 @@
 	});
 </script>
 
-<div bind:this={element} class={className} aria-label="Offers on a map" role="application"></div>
+<div bind:this={element} class={className} aria-label="Offers on a map" role="region"></div>

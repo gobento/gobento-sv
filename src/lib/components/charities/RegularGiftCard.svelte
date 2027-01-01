@@ -30,7 +30,7 @@
 	<div class="flex items-center gap-3">
 		<div class="avatar">
 			<div class="w-10 rounded-xl ring ring-base-300">
-				<img src={gift.logoUrl} alt={gift.charityName} />
+				<img src={gift.logoUrl} alt="" />
 			</div>
 		</div>
 		<div class="min-w-0 flex-1">

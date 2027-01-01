@@ -82,7 +82,7 @@
 								<div
 									class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-base-content/50"
 								>
-									<span>From {complaint.reporterEmail}</span>
+									<span class="break-all">From {complaint.reporterEmail}</span>
 									<span>{formatDate(complaint.createdAt)}</span>
 								</div>
 

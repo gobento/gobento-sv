@@ -60,7 +60,11 @@
 		</div>
 
 		{#if isExpanded}
-			<div id={mapId} class="h-52 w-full sm:h-64" transition:slide={{ duration: motionDuration(220) }}>
+			<div
+				id={mapId}
+				class="h-52 w-full sm:h-64"
+				transition:slide={{ duration: motionDuration(220) }}
+			>
 				{#await import('./MarkedMap.svelte')}
 					<Skeleton class="size-full rounded-none" />
 				{:then { default: MarkedMap }}

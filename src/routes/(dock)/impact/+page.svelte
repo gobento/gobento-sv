@@ -118,7 +118,7 @@
 		<div
 			class="mb-2 inline-flex size-16 items-center justify-center rounded-full bg-linear-to-br from-success to-accent"
 		>
-			<IconLeaf class="size-8 text-white" />
+			<IconLeaf class="size-8 text-accent-content" />
 		</div>
 		<h1 class="page-title">Your Impact Story</h1>
 		<p class="text-lg opacity-70">Every Food rescue makes a difference. One Bento at a time.</p>
@@ -133,7 +133,7 @@
 						<div class="inline-flex rounded-xl p-3 {card.bgColor} w-fit">
 							<card.icon class="size-6 {card.color}" />
 						</div>
-						<h3 class="text-sm font-medium opacity-70">{card.title}</h3>
+						<h2 class="text-sm font-medium opacity-70">{card.title}</h2>
 						<p class="text-lg font-bold">
 							{card.prefix ?? ''}<AnimatedNumber
 								value={card.value}
@@ -174,7 +174,7 @@
 	</div>
 
 	<!-- Community Impact -->
-	<div class="card bg-linear-to-br from-success to-accent text-white">
+	<div class="card bg-linear-to-br from-success to-accent text-accent-content">
 		<div class="card-body">
 			<div class="mb-2 flex items-center gap-3">
 				<IconPeople class="size-8" />
@@ -186,14 +186,14 @@
 			</p>
 			<div class="grid grid-cols-2 gap-4">
 				<div class="rounded-xl bg-white/10 p-4 backdrop-blur-sm">
-					<p class="mb-1 text-sm text-white/70">Your Rank</p>
+					<p class="mb-1 text-sm text-accent-content/70">Your Rank</p>
 					<p class="text-lg font-bold">Top {data.stats.rankPercentile}%</p>
-					<p class="mt-1 text-xs text-white/70">Of all rescuers</p>
+					<p class="mt-1 text-xs text-accent-content/70">Of all rescuers</p>
 				</div>
 				<div class="rounded-xl bg-white/10 p-4 backdrop-blur-sm">
-					<p class="mb-1 text-sm text-white/70">Total Reservations</p>
+					<p class="mb-1 text-sm text-accent-content/70">Total Reservations</p>
 					<p class="text-lg font-bold">{data.stats.totalReservations}</p>
-					<p class="mt-1 text-xs text-white/70">And counting!</p>
+					<p class="mt-1 text-xs text-accent-content/70">And counting!</p>
 				</div>
 			</div>
 		</div>
@@ -232,10 +232,10 @@
 				<div class="mt-4 space-y-3">
 					{#each data.recentActivity as activity, i (i)}
 						<div class="flex items-center justify-between rounded-lg bg-base-200 p-3">
-							<div class="flex items-center gap-3">
-								<IconFood class="size-5 text-primary" />
-								<div>
-									<p class="font-medium">{activity.name}</p>
+							<div class="flex min-w-0 items-center gap-3">
+								<IconFood class="size-5 shrink-0 text-primary" />
+								<div class="min-w-0">
+									<p class="truncate font-medium">{activity.name}</p>
 									{#if activity.claimedAt}
 										<p class="text-xs opacity-60">
 											{formatDate(activity.claimedAt)}
@@ -243,7 +243,7 @@
 									{/if}
 								</div>
 							</div>
-							<div class="badge badge-lg badge-success">
+							<div class="badge shrink-0 badge-lg badge-success">
 								Saved {data.stats.currency === 'EUR' ? '€' : ''}{activity.saved}
 							</div>
 						</div>

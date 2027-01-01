@@ -145,7 +145,7 @@
 				<button
 					type="button"
 					aria-pressed={pastStatus === option.value}
-					class="flex h-9 items-center gap-1.5 rounded-full border px-3 text-sm font-bold transition-colors {pastStatus ===
+					class="flex h-11 items-center gap-1.5 rounded-full border px-3 text-sm font-bold transition-colors {pastStatus ===
 					option.value
 						? 'border-primary bg-primary text-primary-content'
 						: 'border-base-300/70 bg-base-100 text-base-content/75 hover:border-primary/40'}"
@@ -283,10 +283,10 @@
 							</a>
 
 							<div
-								class="flex min-h-12 items-center justify-between gap-2 border-t border-base-300/70 py-1 ps-4 pe-2"
+								class="flex min-h-12 flex-wrap items-center justify-between gap-2 border-t border-base-300/70 py-1 ps-4 pe-2"
 							>
-								<span class="flex items-center gap-2">
-									<span class="tabular font-extrabold">
+								<span class="flex min-w-0 items-center gap-2">
+									<span class="tabular truncate font-extrabold">
 										{reservation.price === null
 											? 'Donation'
 											: formatPrice(reservation.price, reservation.currency)}

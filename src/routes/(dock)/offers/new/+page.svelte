@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { toast } from '#lib/components/ui/toast.svelte.js';
 	import { resolve } from '$app/paths';
 	import { enhance } from '$app/forms';
 	import IconInfo from '~icons/fluent/info-24-regular';
@@ -53,17 +54,17 @@
 		if (!file) return;
 
 		if (!file.type.startsWith('image/')) {
-			alert('Please select an image file');
+			toast.error('Please select an image file');
 			return;
 		}
 
 		if (file.size > MAX_IMAGE_SIZE) {
-			alert('Image size must be less than 5MB');
+			toast.error('Image size must be less than 5MB');
 			return;
 		}
 
 		if (file.size === 0) {
-			alert('Image file is empty');
+			toast.error('Image file is empty');
 			return;
 		}
 
@@ -166,10 +167,9 @@
 					</div>
 				</div>
 
+				<!-- A plain drop region: the button inside handles keyboard and click. -->
 				<div
 					class="relative"
-					role="button"
-					tabindex="-1"
 					ondrop={handleDrop}
 					ondragover={handleDragOver}
 					ondragleave={handleDragLeave}
@@ -551,7 +551,7 @@
 		</div>
 
 		{#if form?.message}
-			<div class="alert alert-error shadow-sm">
+			<div role="alert" class="alert alert-error shadow-sm">
 				<IconInfo class="size-5 shrink-0" />
 				<span class="text-sm">{form.message}</span>
 			</div>

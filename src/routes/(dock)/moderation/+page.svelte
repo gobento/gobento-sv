@@ -68,23 +68,32 @@
 						<dl
 							class="mt-3 grid grid-cols-1 gap-x-6 gap-y-1 text-xs text-base-content/60 sm:grid-cols-2"
 						>
-							<div><span class="font-medium">Email:</span> {item.email}</div>
-							<div><span class="font-medium">Country:</span> {item.country}</div>
+							<div class="min-w-0">
+								<dt class="inline font-medium">Email:</dt>
+								<dd class="inline break-all">{item.email}</dd>
+							</div>
+							<div>
+								<dt class="inline font-medium">Country:</dt>
+								<dd class="inline">{item.country}</dd>
+							</div>
 							{#if item.kind === 'business'}
 								<div class="capitalize">
-									<span class="font-medium">Type:</span>
-									{item.businessType}
+									<dt class="inline font-medium">Type:</dt>
+									<dd class="inline">{item.businessType}</dd>
 								</div>
 							{:else}
 								<div>
-									<span class="font-medium">Reg. number:</span>
-									{item.registrationNumber}
+									<dt class="inline font-medium">Reg. number:</dt>
+									<dd class="inline">{item.registrationNumber}</dd>
 								</div>
-								<div><span class="font-medium">Contact:</span> {item.contactEmail}</div>
+								<div class="min-w-0">
+									<dt class="inline font-medium">Contact:</dt>
+									<dd class="inline break-all">{item.contactEmail}</dd>
+								</div>
 							{/if}
 							<div>
-								<span class="font-medium">Registered:</span>
-								{formatDate(item.registeredAt)}
+								<dt class="inline font-medium">Registered:</dt>
+								<dd class="inline">{formatDate(item.registeredAt)}</dd>
 							</div>
 						</dl>
 

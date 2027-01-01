@@ -30,7 +30,7 @@
 	<div class="flex items-center gap-3">
 		<div class="avatar">
 			<div class="w-12 rounded-xl ring ring-base-300">
-				<img src={charity.logoUrl} alt={charity.name} />
+				<img src={charity.logoUrl} alt="" />
 			</div>
 		</div>
 		<div class="min-w-0 flex-1">
@@ -51,9 +51,11 @@
 		<p class="text-xs text-base-content/50 italic">No food preferences set</p>
 	{/if}
 
-	<div class="flex items-center gap-1.5 text-xs text-base-content/60">
-		<IconMail class="size-4" />
-		<a class="link" href="mailto:{charity.contactEmail}">{charity.contactEmail}</a>
+	<div class="flex min-w-0 items-center gap-1.5 text-xs text-base-content/60">
+		<IconMail class="size-4 shrink-0" />
+		<a class="link truncate" href="mailto:{charity.contactEmail}" title={charity.contactEmail}>
+			{charity.contactEmail}
+		</a>
 	</div>
 
 	<div class="card-actions items-center justify-between">

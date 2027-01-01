@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { toast } from '#lib/components/ui/toast.svelte.js';
 	import type { GeocodeResult } from '#lib/components/maps/userLocation.js';
 	import { SvelteURLSearchParams } from 'svelte/reactivity';
 	import { withSearch } from '#lib/paths.js';
@@ -145,7 +146,7 @@
 				},
 				(error) => {
 					console.error('Geolocation error:', error);
-					alert('Unable to get your location. Please search manually.');
+					toast.error('Unable to get your location. Please search manually.');
 				}
 			);
 		}
@@ -197,12 +198,16 @@
 		updateUrl();
 	}
 
+	let sheetTrigger = $state<HTMLElement | null>(null);
+
 	function closeBottomSheet() {
 		showBottomSheet = false;
 		selectedOffer = null;
+		sheetTrigger?.focus();
 	}
 
 	function openBottomSheet(offer: PageData['offers'][number]) {
+		sheetTrigger = document.activeElement instanceof HTMLElement ? document.activeElement : null;
 		selectedOffer = offer;
 		showBottomSheet = true;
 	}
@@ -304,6 +309,7 @@
 					class="btn btn-square btn-primary"
 					onclick={useCurrentLocation}
 					title="Use current location"
+					aria-label="Use current location"
 				>
 					<IconLocation class="size-5" />
 				</button>
@@ -327,22 +333,20 @@
 					if (!event.currentTarget.contains(event.relatedTarget as Node | null)) filterOpen = false;
 				}}
 			>
-				<div
-					tabindex="0"
-					role="button"
+				<button
+					type="button"
 					class="btn w-full btn-outline"
 					aria-haspopup="menu"
 					aria-expanded={filterOpen}
+					onclick={() => (filterOpen = !filterOpen)}
 				>
 					<IconFilter class="size-5" />
 					Business Type
 					{#if activeFilterCount > 0}
 						<span class="badge badge-sm badge-primary">{activeFilterCount}</span>
 					{/if}
-				</div>
+				</button>
 				<div
-					tabindex="0"
-					role="menu"
 					class="dropdown-content z-[1001] mt-2 w-72 rounded-lg border border-base-300 bg-base-100 p-4 shadow-xl"
 				>
 					<div class="mb-2 font-semibold text-base-content">Filter by Type</div>
@@ -407,7 +411,7 @@
 
 			<!-- Map legend -->
 			<div
-				class="absolute top-4 end-4 start-4 z-1000 flex flex-wrap items-center gap-3 rounded-lg bg-base-100 p-3 shadow-lg md:right-auto"
+				class="absolute top-4 end-4 start-4 z-1000 flex flex-wrap items-center gap-3 rounded-lg bg-base-100 p-3 shadow-lg md:end-auto"
 			>
 				{#if selectedLocation}
 					<div class="flex items-center gap-2">
@@ -434,7 +438,14 @@
 
 			<!-- Bottom Sheet -->
 			<div
-				class="animate-slide-up fixed end-0 bottom-0 start-0 z-2001 max-h-[80vh] overflow-y-auto rounded-t-2xl bg-base-100 shadow-2xl md:bottom-6 md:mx-auto md:max-w-lg md:rounded-2xl"
+				role="dialog"
+				aria-modal="true"
+				aria-label="Offer details"
+				tabindex="-1"
+				onkeydown={(event) => {
+					if (event.key === 'Escape') closeBottomSheet();
+				}}
+				class="animate-slide-up safe-bottom fixed end-0 bottom-0 start-0 z-2001 max-h-[80dvh] overflow-y-auto rounded-t-2xl bg-base-100 shadow-2xl md:bottom-6 md:mx-auto md:max-w-lg md:rounded-2xl"
 			>
 				<!-- Drag Handle -->
 				<div class="flex justify-center py-3">
@@ -447,6 +458,8 @@
 						type="button"
 						class="btn absolute top-4 end-4 btn-circle btn-ghost btn-sm"
 						onclick={closeBottomSheet}
+						aria-label="Close"
+						autofocus
 					>
 						<IconDismiss class="size-5" />
 					</button>
@@ -494,12 +507,12 @@
 						</div>
 
 						{#if timeRemaining && timeRemaining.diff > 0 && timeRemaining.totalMinutes <= 30}
-							<div class="alert alert-error shadow-lg">
+							<div role="alert" class="alert alert-error shadow-lg">
 								<IconTimer class="size-5" />
 								<span class="font-medium">Only {timeRemaining.totalMinutes} minutes left!</span>
 							</div>
 						{:else if timeRemaining && timeRemaining.diff <= 0}
-							<div class="alert alert-error shadow-lg">
+							<div role="alert" class="alert alert-error shadow-lg">
 								<span class="font-medium">Pickup time has ended</span>
 							</div>
 						{/if}

@@ -106,7 +106,19 @@
 				aria-invalid={error ? 'true' : undefined}
 			/>
 
-			<details class="dropdown dropdown-end join-item" bind:open>
+			<details
+				class="dropdown dropdown-end join-item"
+				bind:open
+				ontoggle={(event) => {
+					const details = event.currentTarget as HTMLDetailsElement;
+					// aria-disabled alone does not stop <details> from opening.
+					if (disabled) {
+						details.open = false;
+					} else if (details.open) {
+						details.querySelector<HTMLElement>('[role="dialog"]')?.focus();
+					}
+				}}
+			>
 				<summary
 					class="btn btn-square"
 					aria-label="Pick a date from the calendar"
@@ -120,6 +132,7 @@
 					class="dropdown-content calendar z-[60] mt-2 w-72 rounded-box border border-base-300 bg-base-100 p-3 shadow-xl"
 					role="dialog"
 					aria-label="Choose a date"
+					tabindex="-1"
 				>
 					<div class="mb-2 flex items-center justify-between gap-1">
 						<button
@@ -151,7 +164,7 @@
 						{#each days as cell (cell.date)}
 							<button
 								type="button"
-								class="btn h-9 min-h-0 w-full font-semibold btn-sm {cell.date === value
+								class="btn h-11 w-full font-semibold btn-sm {cell.date === value
 									? 'btn-primary'
 									: 'btn-ghost'} {!cell.inMonth ? 'text-base-content/35' : ''} {cell.date ===
 									today && cell.date !== value

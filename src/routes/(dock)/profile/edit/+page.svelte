@@ -32,6 +32,7 @@
 	const initial = untrack(() => data);
 
 	let saving = $state(false);
+	let fileInput = $state<HTMLInputElement | null>(null);
 	let selectedFile = $state<File | null>(null);
 	let previewUrl = $state<string | null>(initial.profilePictureUrl);
 	let fileInputError = $state<string | null>(null);
@@ -251,6 +252,7 @@
 						</div>
 
 						<input
+							bind:this={fileInput}
 							id="profilePicture"
 							type="file"
 							name="profilePicture"
@@ -261,10 +263,12 @@
 						/>
 
 						<div class="flex items-center gap-6">
-							<label
-								for="profilePicture"
+							<button
+								type="button"
 								class="group relative shrink-0 cursor-pointer"
 								class:pointer-events-none={saving}
+								onclick={() => fileInput?.click()}
+								aria-label="Choose profile picture"
 							>
 								{#if previewUrl}
 									<div class="avatar">
@@ -286,13 +290,18 @@
 								>
 									<IconUpload class="size-7 text-white" />
 								</div>
-							</label>
+							</button>
 
 							<div class="flex flex-col gap-2">
-								<label for="profilePicture" class="btn gap-2 btn-outline btn-sm">
+								<button
+									type="button"
+									class="btn gap-2 btn-outline btn-sm"
+									onclick={() => fileInput?.click()}
+									disabled={saving}
+								>
 									<IconUpload class="size-4" />
 									{selectedFile ? 'Change Picture' : 'Upload Picture'}
-								</label>
+								</button>
 
 								{#if selectedFile}
 									<div class="flex items-center gap-2">
@@ -474,6 +483,8 @@
 											class:scale-110={preferredPaymentMethod === 'iban'}
 											onclick={() => (preferredPaymentMethod = 'iban')}
 											disabled={saving}
+											aria-label="Use bank transfer as the primary payment method"
+											aria-pressed={preferredPaymentMethod === 'iban'}
 											class:fill-current={preferredPaymentMethod === 'iban'}
 											class:opacity-30={preferredPaymentMethod !== 'iban'}
 										>
@@ -488,6 +499,7 @@
 											name="ibanNumber"
 											type="text"
 											bind:value={ibanNumber}
+											aria-label="IBAN"
 											placeholder="DE89 3704 0044 0532 0130 00"
 											class="input-bordered input w-full font-mono text-xs input-sm"
 											required
@@ -569,6 +581,8 @@
 											class:scale-110={preferredPaymentMethod === 'tether'}
 											onclick={() => (preferredPaymentMethod = 'tether')}
 											disabled={saving}
+											aria-label="Use cryptocurrency as the primary payment method"
+											aria-pressed={preferredPaymentMethod === 'tether'}
 											class:fill-current={preferredPaymentMethod === 'tether'}
 											class:opacity-30={preferredPaymentMethod !== 'tether'}
 										>
@@ -583,6 +597,7 @@
 											name="tetherAddress"
 											type="text"
 											bind:value={tetherAddress}
+											aria-label="USDT wallet address"
 											placeholder="0x..."
 											class="input-bordered input w-full font-mono text-xs input-sm"
 											required

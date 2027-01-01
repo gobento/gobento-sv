@@ -388,7 +388,7 @@
 		</div>
 
 		{#if form?.message}
-			<div class="alert alert-error shadow-sm">
+			<div role="alert" class="alert alert-error shadow-sm">
 				<IconInfo class="size-5 shrink-0" />
 				<span class="text-sm">{form.message}</span>
 			</div>

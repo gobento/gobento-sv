@@ -46,8 +46,8 @@
 	{/if}
 
 	{#if status}
-		<p class="text-sm {status.ok ? 'text-success' : 'text-error'}">{status.text}</p>
+		<p role="status" class="text-sm {status.ok ? 'text-success' : 'text-error'}">{status.text}</p>
 	{:else if formError}
-		<p class="text-sm text-error">{formError}</p>
+		<p role="alert" class="text-sm text-error">{formError}</p>
 	{/if}
 </section>

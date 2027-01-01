@@ -165,7 +165,10 @@
 		{/if}
 
 		{#if result && !scanning}
-			<div class="mb-4 alert {result.ok ? 'alert-success' : 'alert-error'}">
+			<div
+				class="mb-4 alert {result.ok ? 'alert-success' : 'alert-error'}"
+				role={result.ok ? 'status' : 'alert'}
+			>
 				{#if result.ok}<IconCheck class="size-6 shrink-0" />{:else}<IconDismiss
 						class="size-6 shrink-0"
 					/>{/if}
@@ -177,10 +180,10 @@
 			</div>
 		{/if}
 
-		<div role="tablist" class="tabs-box mb-6 tabs w-full sm:w-auto">
+		<div role="group" aria-label="Pickup day" class="tabs-box mb-6 tabs w-full sm:w-auto">
 			{#each [0, 1] as const as offset (offset)}
 				<button
-					role="tab"
+					aria-pressed={day === offset}
 					class="tab flex-1 gap-2 {day === offset ? 'tab-active' : ''}"
 					onclick={() => (day = offset)}
 				>

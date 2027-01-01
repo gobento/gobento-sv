@@ -114,6 +114,7 @@
 				<a
 					href={resolve('/(dock)/locations/[id]/edit', { id: data.location.id })}
 					class="btn btn-circle border-0 bg-base-100/90 hover:bg-base-100"
+					aria-label="Edit location"
 				>
 					<IconEdit class="size-6" />
 				</a>
@@ -171,7 +172,7 @@
 	<div class="card-body p-8 pt-20">
 		<div class="flex items-start justify-between gap-6">
 			<div class="min-w-0 flex-1">
-				<h1 class="mb-1 truncate text-2xl font-extrabold tracking-tight">
+				<h1 class="page-title mb-1 truncate">
 					<a href={businessHref} class="link-hover">{data.business.name}</a>
 				</h1>
 				{#if data.rating.count > 0}

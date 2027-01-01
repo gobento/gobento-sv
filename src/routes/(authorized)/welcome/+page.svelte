@@ -360,7 +360,7 @@
 						<div class="flex flex-col items-center gap-1.5">
 							<button
 								type="button"
-								class="flex size-9 items-center justify-center rounded-full border-2 text-sm font-bold transition-all duration-300 {i <
+								class="flex size-11 items-center justify-center rounded-full border-2 text-sm font-bold transition-all duration-300 {i <
 								currentFlowIndex
 									? 'border-primary bg-primary text-primary-content hover:scale-105'
 									: i === currentFlowIndex
@@ -481,7 +481,7 @@
 							</div>
 						{/if}
 						<div class="flex-1">
-							<h3 class="font-semibold">{type.title}</h3>
+							<h2 class="font-semibold">{type.title}</h2>
 							<p class="text-sm text-base-content/60">{type.description}</p>
 						</div>
 						{#if $form.accountType === type.id}

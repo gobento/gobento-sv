@@ -12,7 +12,7 @@ export interface ToastItem {
 	message: string;
 }
 
-const DEFAULT_DURATION = 3500;
+const DEFAULT_DURATION = 6000;
 const MAX_VISIBLE = 3;
 
 let nextId = 1;

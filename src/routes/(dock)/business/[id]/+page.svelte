@@ -48,7 +48,7 @@
 			priority
 		/>
 		<div class="min-w-0 flex-1">
-			<h1 class="truncate text-2xl font-extrabold tracking-tight">{data.business.name}</h1>
+			<h1 class="page-title truncate">{data.business.name}</h1>
 			<p class="text-sm text-base-content/60">
 				{businessTypeLabel(data.business.businessType)} · {cities.join(', ') ||
 					data.business.country}
