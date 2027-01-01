@@ -52,11 +52,8 @@ export default defineConfig({
 		allowedHosts: true,
 		port: 3021,
 		watch: {
-			// Vite resolves chokidar 4 here, which matches string entries as exact
-			// paths - so use a predicate instead of globs. Skip node_modules, git
-			// and everything in .svelte-kit except the generated paraglide files.
 			ignored: (path) =>
-				/[\\/](node_modules|\.git)[\\/]/.test(path) ||
+				/[\\/](node_modules|\.git|build|dist|\.vercel)[\\/]/.test(path) ||
 				(path.includes('.svelte-kit') && !path.includes('paraglide'))
 		}
 	}
