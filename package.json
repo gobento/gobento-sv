@@ -10,7 +10,7 @@
 	},
 	"scripts": {
 		"dev": "BUN_JSC_forceRAMSize=268435456 bun --smol x vite dev --host",
-		"build": "bun --smol --bun x vite build",
+		"build": "bunx bun@1.5.0 --smol --bun x vite build",
 		"preview": "bun --smol x vite preview",
 		"prepare": "bun --smol x svelte-kit sync || echo ''",
 		"check": "bun --smol x svelte-kit sync && bun --smol x svelte-typecheck --checker bun --tsconfig ./tsconfig.json && bun --smol check --no-script -p tsconfig.service-worker.json",
