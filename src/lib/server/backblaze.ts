@@ -1,6 +1,4 @@
 // src/lib/server/backblaze.ts
-import { S3Client, PutObjectCommand, GetObjectCommand } from '@aws-sdk/client-s3';
-import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import sharp from 'sharp';
 import { randomUUID } from 'crypto';
 import {
@@ -13,14 +11,12 @@ import {
 import { isOfflineMode } from './mock';
 import { mockFileUrl, putMockFile } from './mock/storage';
 
-const s3Client = new S3Client({
+const s3Client = new Bun.S3Client({
 	endpoint: BACKBLAZE_ENDPOINT,
 	region: BACKBLAZE_REGION,
-	credentials: {
-		accessKeyId: BACKBLAZE_KEY_ID,
-		secretAccessKey: BACKBLAZE_APPLICATION_KEY
-	},
-	forcePathStyle: true
+	accessKeyId: BACKBLAZE_KEY_ID,
+	secretAccessKey: BACKBLAZE_APPLICATION_KEY,
+	bucket: BACKBLAZE_BUCKET_NAME
 });
 
 export interface UploadResult {
@@ -110,25 +106,12 @@ export async function uploadFile(
 		const extension = fileName.split('.').pop() || '';
 		const uniqueKey = `${randomUUID()}.${extension}`;
 
-		const command = new PutObjectCommand({
-			Bucket: BACKBLAZE_BUCKET_NAME,
-			Key: uniqueKey,
-			Body: processedBuffer,
-			ContentType: finalContentType,
-			CacheControl: 'public, max-age=31536000, immutable',
-			Metadata: {
-				originalName: fileName,
-				uploadedAt: new Date().toISOString(),
-				...(dimensions && { resized: `${dimensions.width}x${dimensions.height}` })
-			}
-		});
-
 		if (isOfflineMode()) {
 			putMockFile(uniqueKey, { body: processedBuffer, contentType: finalContentType });
 			return { success: true, key: uniqueKey };
 		}
 
-		await s3Client.send(command);
+		await s3Client.write(uniqueKey, processedBuffer, { type: finalContentType });
 
 		return {
 			success: true,
@@ -202,14 +185,11 @@ export async function uploadImageWithPreset(
 }
 
 export async function getPresignedUploadUrl(key: string, contentType: string): Promise<string> {
-	const command = new PutObjectCommand({
-		Bucket: BACKBLAZE_BUCKET_NAME,
-		Key: key,
-		ContentType: contentType,
-		CacheControl: 'public, max-age=31536000, immutable'
+	return s3Client.file(key, { type: contentType }).presign({
+		method: 'PUT',
+		expiresIn: 3600,
+		type: contentType
 	});
-
-	return await getSignedUrl(s3Client, command, { expiresIn: 3600 });
 }
 
 /**
@@ -224,13 +204,7 @@ export async function getSignedDownloadUrl(
 ): Promise<string> {
 	if (isOfflineMode()) return mockFileUrl(key);
 
-	const command = new GetObjectCommand({
-		Bucket: BACKBLAZE_BUCKET_NAME,
-		Key: key,
-		ResponseCacheControl: `public, max-age=${expiresIn}, immutable`
-	});
-
-	return await getSignedUrl(s3Client, command, { expiresIn });
+	return s3Client.file(key).presign({ expiresIn });
 }
 
 /**
@@ -241,11 +215,5 @@ export async function getSignedDownloadUrl(
 export async function getSignedDownloadUrlShort(key: string): Promise<string> {
 	if (isOfflineMode()) return mockFileUrl(key);
 
-	const command = new GetObjectCommand({
-		Bucket: BACKBLAZE_BUCKET_NAME,
-		Key: key,
-		ResponseCacheControl: 'public, max-age=3600'
-	});
-
-	return await getSignedUrl(s3Client, command, { expiresIn: 3600 });
+	return s3Client.file(key).presign({ expiresIn: 3600 });
 }

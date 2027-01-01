@@ -8,13 +8,13 @@
  */
 import { PGlite } from '@electric-sql/pglite';
 import { drizzle } from 'drizzle-orm/pglite';
-import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js';
+import type { BunSQLDatabase } from 'drizzle-orm/bun-sql';
 import * as schema from '../schema';
 // Full DDL for the current Drizzle schema. Regenerate with `bun run db:snapshot`
 // after changing schema.ts; schema-snapshot.spec.ts fails when it is stale.
 import ddl from './schema.sql?raw';
 
-export type Database = PostgresJsDatabase<typeof schema>;
+export type Database = BunSQLDatabase<typeof schema>;
 
 export interface MockDatabase {
 	db: Database;

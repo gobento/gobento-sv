@@ -1,6 +1,6 @@
 // src/lib/server/db.ts
-import { drizzle } from 'drizzle-orm/postgres-js';
-import postgres from 'postgres';
+import { drizzle } from 'drizzle-orm/bun-sql';
+import { SQL } from 'bun';
 import { DATABASE_URL } from '$app/env/private';
 import { isOfflineMode } from './mock';
 import type { Database } from './mock/database';
@@ -32,4 +32,4 @@ export const usesMockDatabase = isOfflineMode();
 
 export const db: Database = usesMockDatabase
 	? await mockDatabase()
-	: drizzle(postgres(DATABASE_URL), { schema });
+	: drizzle(new SQL(DATABASE_URL), { schema });
